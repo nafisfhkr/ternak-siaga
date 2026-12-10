@@ -2,6 +2,8 @@
 
 TernakSiaga adalah fondasi DSS untuk perencanaan **alokasi agregat** logistik evakuasi sapi pada satu pilot. Aplikasi ini bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis. Keselamatan manusia didahulukan. Fase 0/0.1 menyediakan `/health`, model/DTO, migration eksplisit, fixture simulasi, dan shell frontend; endpoint bisnis belum aktif.
 
+Rujukan integrasi upstream MAGMA ada di [`docs/MAGMA_INTEGRATION_SPEC.md`](docs/MAGMA_INTEGRATION_SPEC.md), berdasarkan PDF resmi lokal [`docs/MAGMA OPEN API V2.pdf`](docs/MAGMA%20OPEN%20API%20V2.pdf) dan [dokumentasi resmi Postman](https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW#intro). Dokumen tersebut memisahkan API upstream dari kontrak internal FastAPI dan menandai field yang masih menunggu verifikasi payload live.
+
 **Status Phase 0.2:** dukungan Supabase sebagai hosted PostgreSQL ditambahkan **tanpa** menghilangkan PostgreSQL lokal. Keduanya memakai satu codebase, satu engine SQLAlchemy, satu set model, satu riwayat Alembic, dan satu `DATABASE_URL` aktif per environment. Koneksi SQLAlchemy dan migration ke Supabase belum diverifikasi — menunggu eksekusi manual oleh Nafis (lihat checklist di bawah). Supabase MCP adalah alat development read-only, **bukan** dependency runtime.
 
 ## Stack dan struktur
