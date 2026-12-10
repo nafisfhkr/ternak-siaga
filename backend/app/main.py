@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -20,28 +20,37 @@ app.add_middleware(
 )
 
 
-def error_response(status_code: int, code: str, message: str) -> JSONResponse:
+def error_response(
+    status_code: int, code: str, message: str, headers: dict[str, str] | None = None
+) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
         content={"error": {"code": code, "message": message, "details": {}}},
+        headers=headers,
     )
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error(_: Request, __: RequestValidationError) -> JSONResponse:
+def validation_error(_: Request, __: RequestValidationError) -> JSONResponse:
     return error_response(400, "VALIDATION_ERROR", "Permintaan tidak valid.")
 
 
 @app.exception_handler(StarletteHTTPException)
-async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
-    code = {400: "VALIDATION_ERROR", 401: "UNAUTHORIZED", 403: "FORBIDDEN_ROLE", 404: "NOT_FOUND"}.get(
-        exc.status_code, "INTERNAL_ERROR"
-    )
-    return error_response(exc.status_code, code, str(exc.detail))
+def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    code = {
+        400: "VALIDATION_ERROR",
+        401: "UNAUTHORIZED",
+        403: "FORBIDDEN_ROLE",
+        404: "NOT_FOUND",
+        405: "VALIDATION_ERROR",
+        413: "PAYLOAD_TOO_LARGE",
+        429: "RATE_LIMITED",
+    }.get(exc.status_code, "INTERNAL_ERROR")
+    return error_response(exc.status_code, code, str(exc.detail), headers=exc.headers)
 
 
 @app.exception_handler(Exception)
-async def internal_error(_: Request, __: Exception) -> JSONResponse:
+def internal_error(_: Request, __: Exception) -> JSONResponse:
     return error_response(500, "INTERNAL_ERROR", "Terjadi kesalahan internal.")
 
 
@@ -54,5 +63,5 @@ def health() -> HealthResponse:
         inventory_source_mode=settings.inventory_source_mode,
         plan_mode=settings.plan_mode,
         features={"peternak_portal": False, "location_awareness": False},
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )

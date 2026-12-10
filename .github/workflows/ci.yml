@@ -28,6 +28,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://ternak:ternak_ci_only@localhost:5432/ternak_siaga
+      TEST_DATABASE_URL: postgresql+psycopg://ternak:ternak_ci_only@localhost:5432/ternak_siaga
       DEFAULT_VOLCANO_CODE: DEMO-MERAPI
       USE_MAGMA_MOCK: "true"
       MAGMA_SOURCE_MODE: MOCK

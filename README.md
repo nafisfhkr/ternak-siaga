@@ -1,6 +1,8 @@
 # TernakSiaga
 
-TernakSiaga adalah fondasi DSS untuk perencanaan **alokasi agregat** logistik evakuasi sapi pada satu pilot. Aplikasi ini bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis. Keselamatan manusia didahulukan. Phase 0 baru menyediakan `/health`, model/DTO, migration, fixture simulasi, dan halaman frontend awal; endpoint bisnis belum aktif.
+TernakSiaga adalah fondasi DSS untuk perencanaan **alokasi agregat** logistik evakuasi sapi pada satu pilot. Aplikasi ini bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis. Keselamatan manusia didahulukan. Phase 0/0.1 baru menyediakan `/health`, model/DTO, migration eksplisit, fixture simulasi, dan halaman frontend awal; endpoint bisnis belum aktif.
+
+**Status Phase 0.1:** stabilisasi foundation (Ruff, lockfile frontend, migration eksplisit, konsistensi DTO, tes otomatis, CI). Perbaikan dilakukan pada branch lokal `feat/foundation-stabilization`; belum ada commit/push otomatis. Supabase menjadi target Phase 0.2 dan **belum** diintegrasikan pada fase ini.
 
 ## Stack dan struktur
 
@@ -46,31 +48,31 @@ Frontend (terminal lain dari root):
 
 ```sh
 cd frontend
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
-Pada PowerShell, ganti `cp` dengan `Copy-Item`. Buka `http://localhost:3000`. Frontend hanya memakai public base URL backend; tidak ada secret pada `NEXT_PUBLIC_*`.
-
-`package-lock.json` belum dapat dibuat pada environment Phase 0 ini karena npm tidak dapat dijalankan. Jalankan `npm install`, review dependency/lisensi, lalu sertakan lockfile sebelum fondasi dipakai sebagai baseline fitur. Setelah lockfile tersedia, gunakan `npm ci` pada instalasi berikutnya.
+`npm ci` memakai `frontend/package-lock.json` yang sudah dibuat dan direview; gunakan `npm install` hanya saat memperbarui dependency secara sengaja. Pada PowerShell, ganti `cp` dengan `Copy-Item`. Buka `http://localhost:3000`. Frontend hanya memakai public base URL backend; tidak ada secret pada `NEXT_PUBLIC_*`.
 
 ## Verifikasi
 
 ```sh
 cd backend
 python -m pytest -v
-ruff check .
+python -m ruff check .
+alembic upgrade head
 alembic current
 cd ../frontend
+npm ci
+npm run typecheck
 npm run build
-npx tsc --noEmit
 ```
 
-Dari root: `docker compose config` dan `docker compose build`. Tes lokal wajib mock (`USE_MAGMA_MOCK=true`) dan tidak menghubungi MAGMA. Lihat [AGENTS.md](AGENTS.md), [PRD](docs/PRD.md), [API_CONTRACT](docs/API_CONTRACT.md), [CONTRIBUTING](CONTRIBUTING.md), serta [kepatuhan dan lisensi](docs/COMPLIANCE_AND_LICENSES.md).
+Tes database berjalan hanya bila `TEST_DATABASE_URL` disetel ke PostgreSQL test yang terisolasi (lihat `backend/tests/test_database.py`); tanpa itu tes database ditandai **BLOCKED**, bukan lulus. Migration hanya dijalankan pada database lokal/test. Dari root: `docker compose config` dan `docker compose build` (membutuhkan Docker daemon aktif). Tes lokal wajib mock (`USE_MAGMA_MOCK=true`) dan tidak menghubungi MAGMA. Lihat [AGENTS.md](AGENTS.md), [PRD](docs/PRD.md), [API_CONTRACT](docs/API_CONTRACT.md), [CONTRIBUTING](CONTRIBUTING.md), serta [kepatuhan dan lisensi](docs/COMPLIANCE_AND_LICENSES.md).
 
-GitHub Actions pada [.github/workflows/ci.yml](.github/workflows/ci.yml) menjalankan Ruff, migration PostgreSQL 16, pytest, typecheck, dan build pada PR serta push ke `main`/`dev`. CI memakai mode MOCK tanpa credential MAGMA. Job frontend menggunakan `npm ci`, sehingga `frontend/package-lock.json` harus dibuat dan direview sebelum CI dapat lulus. Template deskripsi PR ada di [.github/pull_request_template.md](.github/pull_request_template.md).
+GitHub Actions pada [.github/workflows/ci.yml](.github/workflows/ci.yml) menjalankan Ruff, migration PostgreSQL 16, pytest (termasuk tes DB melalui `TEST_DATABASE_URL`), typecheck, dan build pada PR serta push ke `main`/`dev`. CI memakai mode MOCK tanpa credential MAGMA, tidak mengakses Supabase maupun API MAGMA. Job frontend menggunakan `npm ci` dengan lockfile yang sudah disertakan. Status workflow remote belum diverifikasi pada Phase 0.1 karena tidak ada push; bukti lokal tercatat di [laporan Phase 0.1](docs/implementasi%20plan/phase0.1.md). Template deskripsi PR ada di [.github/pull_request_template.md](.github/pull_request_template.md).
 
 ## Kolaborasi
 
-Workflow target yang **menunggu persetujuan tim**: `main` untuk release, `dev` untuk integrasi, `feat/project-foundation` untuk foundation, lalu `feat/backend-core` (Backend Core dan shared gatekeeper), `feat/engine-solver` (geospatial engine dan solver), `feat/inventory-ops` (inventory, assessment, plans, dan DevOps), serta `feat/frontend-ui` (frontend dan UI/UX). Setelah foundation disetujui dan masuk `dev`, anggota membuat branch dari baseline `dev` yang sama. Detail ownership dan prosedur PR ada di CONTRIBUTING/AGENTS.
+Workflow target yang **menunggu persetujuan tim**: `main` untuk release, `dev` untuk integrasi, `feat/project-foundation` untuk foundation, lalu `feat/backend-core` (Backend Core dan shared gatekeeper), `feat/engine-solver` (geospatial engine dan solver), `feat/inventory-ops` (inventory, assessment, plans, dan DevOps), serta `feat/frontend-ui` (frontend dan UI/UX). Untuk Phase 0.1, branch lokal sementara `feat/foundation-stabilization` dipakai untuk perbaikan foundation sesuai otorisasi ketua; ini bukan perubahan workflow permanen. Setelah foundation disetujui dan masuk `dev`, anggota membuat branch dari baseline `dev` yang sama. Detail ownership dan prosedur PR ada di CONTRIBUTING/AGENTS.
