@@ -32,7 +32,9 @@ export function ErrorBanner({
     code === "REVISION_CONFLICT" ||
     code === "STAGING_CONFLICT" ||
     code === "MAGMA_REFRESH_COOLDOWN" ||
-    code === "SOLVER_BUSY";
+    code === "SOLVER_BUSY" ||
+    code === "ENDPOINT_PENDING" ||
+    code === "BACKEND_UNREACHABLE";
 
   return (
     <div

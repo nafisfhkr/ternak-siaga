@@ -14,6 +14,7 @@ import {
   ApiClientError,
   confirmAssessment,
   evaluatePlan,
+  formatPendingBackendError,
   refreshLocationAssessments,
   solvePlan,
 } from "@/lib/api";
@@ -148,7 +149,7 @@ function VerificationContent() {
       setInitialDirectiveReason(directiveItem?.previous_decision?.reason ?? "");
       setDirectiveConfirmed(false);
     } catch (err) {
-      setError(err);
+      setError(formatPendingBackendError(err, "verifikasi & evaluasi (/api/plans/evaluate)"));
     } finally {
       setLoading(false);
     }
@@ -180,7 +181,7 @@ function VerificationContent() {
       await refreshLocationAssessments(token, { entities });
       await loadEvaluation();
     } catch (err) {
-      setError(err);
+      setError(formatPendingBackendError(err, "verifikasi & evaluasi (/api/plans/evaluate)"));
     } finally {
       setRefreshingLocations(false);
     }

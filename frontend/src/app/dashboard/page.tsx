@@ -19,6 +19,7 @@ import { FreshnessBadge, PlanStatusBadge } from "@/components/StatusBadge";
 import {
   ApiClientError,
   evaluatePlan,
+  formatPendingBackendError,
   getLatestMagma,
   listPlans,
   refreshMagma,
@@ -67,7 +68,11 @@ export default function DashboardPage() {
       setSnapshot(magmaRes.value);
     } else {
       const err = magmaRes.reason;
-      if (err instanceof ApiClientError && err.code === "MAGMA_UNAVAILABLE") {
+      if (
+        err instanceof ApiClientError &&
+        (err.code === "MAGMA_UNAVAILABLE" ||
+          (err.status === 404 && err.code === "NOT_FOUND"))
+      ) {
         setSnapshot(null);
         setMagmaNotice(err);
       } else {
@@ -81,7 +86,10 @@ export default function DashboardPage() {
         setSnapshot(evalRes.value.snapshot);
       }
     } else {
-      setError((prev: unknown) => prev ?? evalRes.reason);
+      setError(
+        (prev: unknown) =>
+          prev ?? formatPendingBackendError(evalRes.reason, "evaluasi & rencana")
+      );
     }
 
     if (plansRes.status === "fulfilled") {
@@ -256,7 +264,9 @@ export default function DashboardPage() {
           {Boolean(magmaNotice) && (
             <ErrorBanner
               error={magmaNotice}
-              title="Pemberitahuan sinkronisasi MAGMA"
+              title="Status snapshot MAGMA"
+              onRetry={() => void handleRefreshMagma()}
+              retryLabel={refreshingMagma ? "Menyegarkan…" : "Ambil Snapshot MAGMA"}
               onDismiss={() => setMagmaNotice(null)}
             />
           )}

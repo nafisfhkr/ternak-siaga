@@ -6,7 +6,13 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PlanDetailPanel } from "@/components/plans/PlanDetailPanel";
-import { approvePlan, getAssessment, getPlan, listPlans } from "@/lib/api";
+import {
+  approvePlan,
+  formatPendingBackendError,
+  getAssessment,
+  getPlan,
+  listPlans,
+} from "@/lib/api";
 import type {
   Plan,
   PlanListItem,
@@ -89,7 +95,7 @@ function PlansContent() {
         setAssessment(null);
       }
     } catch (err) {
-      setError(err);
+      setError(formatPendingBackendError(err, "daftar rencana (/api/plans)"));
     } finally {
       setLoading(false);
     }
@@ -122,7 +128,7 @@ function PlansContent() {
       );
       await loadAll();
     } catch (err) {
-      setError(err);
+      setError(formatPendingBackendError(err, "daftar rencana (/api/plans)"));
     } finally {
       setApproving(false);
     }

@@ -9,6 +9,7 @@ import { GroupsPanel } from "@/components/inventory/GroupsPanel";
 import { SheltersPanel } from "@/components/inventory/SheltersPanel";
 import { VehiclesPanel } from "@/components/inventory/VehiclesPanel";
 import {
+  formatPendingBackendError,
   getLatestMagma,
   listExclusions,
   listGroups,
@@ -52,16 +53,16 @@ export default function InventoryPage() {
     ]);
 
     if (gRes.status === "fulfilled") setGroups(gRes.value.items);
-    else setError((prev: unknown) => prev ?? gRes.reason);
+    else setError((prev: unknown) => prev ?? formatPendingBackendError(gRes.reason, "inventaris (/api/groups)"));
 
     if (vRes.status === "fulfilled") setVehicles(vRes.value.items);
-    else setError((prev: unknown) => prev ?? vRes.reason);
+    else setError((prev: unknown) => prev ?? formatPendingBackendError(vRes.reason, "inventaris (/api/vehicles)"));
 
     if (sRes.status === "fulfilled") setShelters(sRes.value.items);
-    else setError((prev: unknown) => prev ?? sRes.reason);
+    else setError((prev: unknown) => prev ?? formatPendingBackendError(sRes.reason, "inventaris (/api/shelters)"));
 
     if (eRes.status === "fulfilled") setExclusions(eRes.value.items);
-    else setError((prev: unknown) => prev ?? eRes.reason);
+    else setError((prev: unknown) => prev ?? formatPendingBackendError(eRes.reason, "aturan pengecualian (/api/exclusions)"));
 
     if (mRes.status === "fulfilled") setSnapshot(mRes.value);
 

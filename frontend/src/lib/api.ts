@@ -70,6 +70,29 @@ export class ApiClientError extends Error {
   }
 }
 
+export function isEndpointNotImplementedError(err: unknown): boolean {
+  return (
+    err instanceof ApiClientError &&
+    err.status === 404 &&
+    err.code === "NOT_FOUND" &&
+    err.message === "Not Found"
+  );
+}
+
+export function formatPendingBackendError(
+  err: unknown,
+  moduleLabel: string
+): unknown {
+  if (isEndpointNotImplementedError(err)) {
+    return new ApiClientError(
+      404,
+      "ENDPOINT_PENDING",
+      `Endpoint ${moduleLabel} belum terdaftar pada backend aktif (menunggu integrasi router inventaris & rencana).`
+    );
+  }
+  return err;
+}
+
 function wrapMockError(err: unknown): never {
   if (err instanceof MockApiError) {
     throw new ApiClientError(
@@ -119,12 +142,21 @@ async function requestJson<T>(
     headers["Content-Type"] = "application/json";
   }
 
-  const response = await fetch(url.toString(), {
-    method: options.method ?? "GET",
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(url.toString(), {
+      method: options.method ?? "GET",
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiClientError(
+      0,
+      "BACKEND_UNREACHABLE",
+      `Tidak dapat terhubung ke server API (${baseUrl}). Pastikan backend FastAPI berjalan.`
+    );
+  }
 
   if (!response.ok) {
     const retryAfterHeader = response.headers.get("Retry-After");

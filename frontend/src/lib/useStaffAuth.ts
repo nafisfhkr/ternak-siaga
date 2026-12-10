@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getHealth, getStaffMe } from "./api";
+import { ApiClientError, getHealth, getStaffMe } from "./api";
 import {
   clearStaffSession,
   getStaffToken,
@@ -51,11 +51,18 @@ export function useStaffAuth(): StaffAuthState {
           setUser(me);
           saveStaffSession(savedToken, me);
         })
-        .catch(() => {
+        .catch((err) => {
           if (!active) return;
-          clearStaffSession();
-          setToken(null);
-          setUser(null);
+          if (
+            err instanceof ApiClientError &&
+            (err.status === 401 || err.status === 403)
+          ) {
+            clearStaffSession();
+            setToken(null);
+            setUser(null);
+          } else {
+            setHealthError(true);
+          }
         })
         .finally(() => {
           if (active) setReady(true);
