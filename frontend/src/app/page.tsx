@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { getHealth } from "@/lib/api";
 import { getStaffUser } from "@/lib/session";
 import type { HealthResponse, StaffUser } from "@/lib/types";
+import { BrandLogo } from "@/components/BrandLogo";
 import { InventoryBentoSection } from "@/components/InventoryBentoSection";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
 
@@ -125,12 +126,10 @@ export default function Home() {
         >
           <Link
             href="/"
-            className="font-serif text-3xl tracking-tight text-[#000000]"
+            aria-label="TernakSiaga Beranda"
+            className="inline-flex items-center"
           >
-            TernakSiaga
-            <sup className="ml-1 font-sans text-[10px] font-medium tracking-wider text-[#6F6F6F] align-super">
-              DSS
-            </sup>
+            <BrandLogo className="h-8 w-auto sm:h-9" priority />
           </Link>
 
           <ul className="hidden items-center gap-8 md:flex">

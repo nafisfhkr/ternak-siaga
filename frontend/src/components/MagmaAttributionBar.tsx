@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import type { HealthResponse, PlanMode, SourceMeta } from "@/lib/types";
+import { BrandLogo } from "./BrandLogo";
 
 interface MagmaAttributionBarProps {
   variant?: "landing" | "app";
@@ -28,34 +28,21 @@ function formatTimestamp(iso: string | null | undefined): string | null {
   );
 }
 
+function formatFreshnessText(
+  freshness: SourceMeta["freshness"] | null
+): string | null {
+  if (!freshness) return null;
+  if (freshness === "FRESH") return "Data terbaru";
+  if (freshness === "STALE") return "Data kedaluwarsa";
+  return "Sumber tidak tersedia";
+}
+
 export function MagmaAttributionBar({
   variant = "landing",
   health = null,
-  healthError = false,
   source = null,
   planMode,
 }: MagmaAttributionBarProps) {
-  const footerRef = useRef<HTMLElement | null>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    if (variant !== "landing") return;
-    const el = footerRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [variant]);
-
   const effectiveMode = planMode ?? health?.plan_mode ?? "SIMULATION";
   const isMock = source
     ? source.magma_source_mode === "MOCK"
@@ -66,83 +53,44 @@ export function MagmaAttributionBar({
   const sourceBadge =
     source?.source_label ??
     (isMock ? "SIMULASI — bukan data resmi MAGMA" : "MAGMA Indonesia, PVMBG");
-  const freshnessLabel = source?.freshness ?? null;
+  const freshnessText = formatFreshnessText(source?.freshness ?? null);
   const publishedText = formatTimestamp(source?.published_at);
   const fetchedText = formatTimestamp(source?.fetched_at);
   const disclaimerText = source?.disclaimer ?? DEFAULT_DISCLAIMER;
+
+  const sourceLineParts: string[] = [];
+  if (attributionLabel) {
+    sourceLineParts.push(
+      source && sourceBadge !== attributionLabel
+        ? `Sumber: ${attributionLabel} (${sourceBadge})`
+        : `Sumber: ${attributionLabel}`
+    );
+  } else {
+    sourceLineParts.push(sourceBadge);
+  }
+  if (freshnessText) sourceLineParts.push(freshnessText);
+  if (publishedText) sourceLineParts.push(`Publikasi ${publishedText}`);
+  if (fetchedText) sourceLineParts.push(`Diambil ${fetchedText}`);
 
   if (variant === "app") {
     return (
       <footer
         id="kepatuhan"
         aria-label="Atribusi data dan kepatuhan PVMBG"
-        className="rounded-[20px] border border-[#EDF0E9] bg-[#F3F5F0] px-5 py-4 text-xs text-[#7E8B86]"
+        className="border-t border-[#EDF0E9] pt-4 text-[11.5px] leading-relaxed text-[#7E8B86]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#063B36] px-3 py-1 text-[11px] font-semibold text-white">
-              {effectiveMode === "OPERATIONAL" ? "OPERASIONAL" : "SIMULASI"}
-            </span>
-            <span className="font-semibold text-[#11221E]">
-              {attributionLabel ?? sourceBadge}
-              {source && attributionLabel ? ` · ${sourceBadge}` : ""}
-            </span>
-            {freshnessLabel && (
-              <span
-                className={`px-pill ${
-                  freshnessLabel === "STALE"
-                    ? "px-pill-stale"
-                    : freshnessLabel === "UNAVAILABLE"
-                      ? "px-pill-danger"
-                      : ""
-                }`}
-              >
-                {freshnessLabel}
-              </span>
-            )}
-          </div>
-
-          <div
-            className="inline-flex items-center gap-2 rounded-full border border-[#E5E9E0] bg-white px-3 py-1 text-[11px] font-semibold text-[#11221E] tabular-nums"
-            aria-live="polite"
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                health
-                  ? "bg-[#5B8731]"
-                  : healthError
-                    ? "bg-[#D9A726]"
-                    : "bg-[#9AA7A2]"
-              }`}
-              aria-hidden="true"
-            />
-            {health
-              ? "Server terhubung"
-              : healthError
-                ? "Mode pratinjau lokal"
-                : "Memeriksa koneksi…"}
-          </div>
-        </div>
-
-        {(publishedText || fetchedText) && (
-          <p className="mt-2 text-[11px] text-[#5C6B66] tabular-nums">
-            {publishedText ? `Publikasi sumber: ${publishedText}` : ""}
-            {publishedText && fetchedText ? " · " : ""}
-            {fetchedText ? `Diambil: ${fetchedText}` : ""}
-          </p>
-        )}
-
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E8DF] pt-2.5">
-          <p className="max-w-4xl leading-relaxed text-[#5C6B66]">
-            {disclaimerText}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-medium text-[#5C6B66] tabular-nums">
+            {sourceLineParts.join(" · ")}
           </p>
           <Link
             href="/"
-            className="font-semibold text-[#063B36] transition-colors hover:underline"
+            className="shrink-0 font-semibold text-[#063B36] hover:underline"
           >
-            ← Beranda
+            Beranda
           </Link>
         </div>
+        <p className="mt-1 text-[#7E8B86]">{disclaimerText}</p>
       </footer>
     );
   }
@@ -150,51 +98,18 @@ export function MagmaAttributionBar({
   return (
     <footer
       id="kepatuhan"
-      ref={footerRef}
-      className={`px-scope px-footer${inView ? " in-view" : ""}`}
+      className="px-scope px-footer"
       aria-label="Atribusi data dan kepatuhan PVMBG"
     >
       <div className="px-footer-grid">
-        {/* Left: Brand circular emblem */}
         <a
           href="#top"
           aria-label="TernakSiaga kembali ke atas"
-          className="inline-flex items-center gap-3 justify-self-start"
+          className="inline-flex items-center justify-self-start"
         >
-          <svg
-            width="56"
-            height="56"
-            viewBox="0 0 80 80"
-            className="overflow-visible"
-            aria-hidden="true"
-          >
-            <circle
-              cx="40"
-              cy="40"
-              r="37"
-              fill="none"
-              stroke="#111111"
-              strokeWidth="2.4"
-              transform="rotate(-90 40 40)"
-              className="px-f-ring"
-            />
-            <circle cx="26" cy="51" r="5" fill="#111111" />
-            <path
-              d="M33 53 44 30 57 53"
-              fill="none"
-              stroke="#111111"
-              strokeWidth="9.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="px-f-mark"
-            />
-          </svg>
-          <span className="text-lg font-semibold tracking-tight text-[#121410]">
-            TernakSiaga
-          </span>
+          <BrandLogo className="h-7 w-auto" />
         </a>
 
-        {/* Center: Clean navigation links */}
         <nav className="px-f-links" aria-label="Footer">
           <Link href="/">Beranda</Link>
           <Link href="/dashboard">Dashboard</Link>
@@ -203,57 +118,15 @@ export function MagmaAttributionBar({
           <Link href="/rencana">Rencana</Link>
         </nav>
 
-        {/* Right: Mode, freshness & backend /health indicator */}
-        <div
-          className="flex flex-wrap items-center justify-center gap-2 md:justify-self-end"
-          aria-live="polite"
-        >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121410]/10 px-3 py-1.5 text-xs font-semibold text-[#121410]">
-            Mode: {effectiveMode === "OPERATIONAL" ? "OPERASIONAL" : "SIMULASI"}
-          </span>
+        <p className="text-xs font-medium text-[#1d240c] md:justify-self-end">
+          {effectiveMode === "OPERATIONAL"
+            ? "Mode Operasional"
+            : "Mode Simulasi"}
+        </p>
 
-          {freshnessLabel && (
-            <span
-              className={`px-pill ${
-                freshnessLabel === "STALE"
-                  ? "px-pill-stale"
-                  : freshnessLabel === "UNAVAILABLE"
-                    ? "px-pill-danger"
-                    : ""
-              }`}
-            >
-              Status data: {freshnessLabel}
-            </span>
-          )}
-
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#121410]/10 px-3.5 py-1.5 text-xs font-medium text-[#121410] tabular-nums">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                health
-                  ? "bg-[#234d0a]"
-                  : healthError
-                    ? "bg-[#7a3e00]"
-                    : "bg-[#4a5436]"
-              }`}
-              aria-hidden="true"
-            />
-            {health ? (
-              <span>Server terhubung</span>
-            ) : healthError ? (
-              <span>Mode pratinjau lokal</span>
-            ) : (
-              <span>Memeriksa koneksi…</span>
-            )}
-          </div>
-        </div>
-
-        {/* Full-width mandatory PVMBG attribution, timestamps & disclaimer */}
         <div className="col-span-full border-t border-[#121410]/15 pt-5 text-center">
-          <p className="mx-auto max-w-4xl text-xs font-medium leading-relaxed text-[#1d240c]">
-            Sumber: {attributionLabel ?? sourceBadge}
-            {source && attributionLabel ? ` · ${sourceBadge}` : ""}
-            {publishedText ? ` · Publikasi: ${publishedText}` : ""}
-            {fetchedText ? ` · Diambil: ${fetchedText}` : ""}
+          <p className="mx-auto max-w-4xl text-xs font-medium leading-relaxed text-[#1d240c] tabular-nums">
+            {sourceLineParts.join(" · ")}
           </p>
           <p className="mx-auto mt-1.5 max-w-3xl text-xs leading-relaxed text-[#222b0c]">
             {disclaimerText}

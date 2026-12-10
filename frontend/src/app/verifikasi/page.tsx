@@ -342,8 +342,8 @@ function VerificationContent() {
   return (
     <AppShell
       activeNav="verifikasi"
-      title="Verifikasi Bukti & Hitung Rencana"
-      subtitle="Tahap 2 dari 3 — Bandingkan teks rekomendasi resmi MAGMA berdampingan dengan item terdampak, lalu jalankan optimasi alokasi."
+      title="Verifikasi & Hitung Rencana"
+      subtitle="Tinjau rekomendasi MAGMA, periksa item terdampak, lalu hitung alokasi evakuasi."
       user={user}
       onLogout={logout}
       health={health}
@@ -352,9 +352,19 @@ function VerificationContent() {
       planMode={evaluation?.plan_mode ?? health?.plan_mode}
       actions={
         token ? (
-          <Link href="/dashboard" className="px-btn-secondary">
-            Kembali ke Dashboard
-          </Link>
+          <>
+            <button
+              type="button"
+              disabled={loading || submitting}
+              onClick={() => void loadEvaluation()}
+              className="ap-btn-secondary"
+            >
+              {loading ? "Memuat…" : "Muat Ulang"}
+            </button>
+            <Link href="/dashboard" className="ap-btn-secondary">
+              Dashboard
+            </Link>
+          </>
         ) : null
       }
     >
@@ -393,7 +403,7 @@ function VerificationContent() {
             <div className="rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] px-4 py-3 text-xs text-[#11221E]">
               <strong className="text-[#063B36]">Mode Hitung Ulang:</strong>{" "}
               Rencana baru akan dibandingkan terhadap{" "}
-              <strong>Rencana #{parentPlanId}</strong> (<code>diff_vs_parent</code>).
+              <strong>Rencana #{parentPlanId}</strong>.
             </div>
           )}
 
@@ -451,7 +461,7 @@ function VerificationContent() {
           )}
 
           {/* Side-by-Side Workspace */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <MagmaEvidencePanel
                 evaluation={evaluation}
@@ -469,47 +479,14 @@ function VerificationContent() {
                 drafts={drafts}
                 directiveConfirmed={directiveConfirmed}
                 directiveNote={directiveNote}
+                submitting={submitting}
                 onDraftChange={(key, next) =>
                   setDrafts((prev) => ({ ...prev, [key]: next }))
                 }
                 onDirectiveConfirmedChange={setDirectiveConfirmed}
                 onDirectiveNoteChange={setDirectiveNote}
+                onSubmit={() => void handleVerifyAndSolve()}
               />
-            </div>
-          </div>
-
-          {/* Action Footer Bar (Dark Forest-Teal Highlight) */}
-          <div className="ap-aurora-card flex flex-wrap items-center justify-between gap-4 p-5">
-            <div className="text-xs text-white/80 tabular-nums">
-              <p className="font-bold text-white">
-                Revisi Inventaris #{evaluation.fingerprint.inventory_revision} ·
-                Revisi Assessment #{evaluation.fingerprint.assessment_revision}
-              </p>
-              <p className="mt-0.5">
-                Satu klik menyimpan verifikasi resmi lalu menjalankan solver
-                OR-Tools CP-SAT (target maks 5 detik).
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => void loadEvaluation()}
-                className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-white/15 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/25 disabled:opacity-50"
-              >
-                Muat Ulang Pratinjau
-              </button>
-              <button
-                type="button"
-                disabled={submitting || !evaluation.can_confirm}
-                onClick={() => void handleVerifyAndSolve()}
-                className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#F7DF6B] px-5 text-xs font-bold text-[#11221E] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {submitting
-                  ? "Menyimpan & Menghitung…"
-                  : "Verifikasi & Hitung Rencana"}
-              </button>
             </div>
           </div>
         </div>

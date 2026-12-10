@@ -9,7 +9,6 @@ import type {
 interface BadgeSpec {
   label: string;
   tone: "olive" | "stale" | "danger" | "neutral";
-  symbol: string;
 }
 
 function toneClass(tone: BadgeSpec["tone"]): string {
@@ -26,19 +25,14 @@ function toneClass(tone: BadgeSpec["tone"]): string {
 }
 
 function BadgeView({ spec }: { spec: BadgeSpec }) {
-  return (
-    <span className={toneClass(spec.tone)}>
-      <span aria-hidden="true">{spec.symbol}</span>
-      <span>{spec.label}</span>
-    </span>
-  );
+  return <span className={toneClass(spec.tone)}>{spec.label}</span>;
 }
 
 const PLAN_STATUS_MAP: Record<PlanStatus, BadgeSpec> = {
-  DRAFT: { label: "DRAFT — Menunggu Persetujuan", tone: "neutral", symbol: "○" },
-  APPROVED: { label: "DISETUJUI (Internal)", tone: "olive", symbol: "✓" },
-  STALE: { label: "STALE — Perlu Tinjau Ulang", tone: "stale", symbol: "!" },
-  SUPERSEDED: { label: "DIGANTIKAN (Historis)", tone: "neutral", symbol: "↺" },
+  DRAFT: { label: "Menunggu Persetujuan", tone: "neutral" },
+  APPROVED: { label: "Disetujui", tone: "olive" },
+  STALE: { label: "Stale — Tinjau Ulang", tone: "stale" },
+  SUPERSEDED: { label: "Digantikan", tone: "neutral" },
 };
 
 export function PlanStatusBadge({ status }: { status: PlanStatus }) {
@@ -46,9 +40,9 @@ export function PlanStatusBadge({ status }: { status: PlanStatus }) {
 }
 
 const FRESHNESS_MAP: Record<Freshness, BadgeSpec> = {
-  FRESH: { label: "FRESH", tone: "olive", symbol: "●" },
-  STALE: { label: "STALE — Kedaluwarsa", tone: "stale", symbol: "!" },
-  UNAVAILABLE: { label: "TIDAK TERSEDIA", tone: "danger", symbol: "×" },
+  FRESH: { label: "Data Terbaru", tone: "olive" },
+  STALE: { label: "Kedaluwarsa", tone: "stale" },
+  UNAVAILABLE: { label: "Tidak Tersedia", tone: "danger" },
 };
 
 export function FreshnessBadge({ freshness }: { freshness: Freshness }) {
@@ -60,18 +54,18 @@ export function PlanModeBadge({ mode }: { mode: PlanMode }) {
     <BadgeView
       spec={
         mode === "OPERATIONAL"
-          ? { label: "MODE OPERASIONAL", tone: "olive", symbol: "●" }
-          : { label: "SIMULASI — bukan data resmi MAGMA", tone: "stale", symbol: "◆" }
+          ? { label: "Mode Operasional", tone: "olive" }
+          : { label: "SIMULASI — bukan data resmi MAGMA", tone: "stale" }
       }
     />
   );
 }
 
 const STAGING_MAP: Record<Staging["status"], BadgeSpec> = {
-  NONE: { label: "Belum ada laporan baru", tone: "neutral", symbol: "—" },
-  PENDING_REVIEW: { label: "Menunggu Verifikasi Petugas", tone: "stale", symbol: "!" },
-  ACCEPTED: { label: "Laporan Diterima", tone: "olive", symbol: "✓" },
-  REJECTED: { label: "Laporan Ditolak", tone: "danger", symbol: "×" },
+  NONE: { label: "Belum ada laporan", tone: "neutral" },
+  PENDING_REVIEW: { label: "Menunggu Verifikasi", tone: "stale" },
+  ACCEPTED: { label: "Diterima", tone: "olive" },
+  REJECTED: { label: "Ditolak", tone: "danger" },
 };
 
 export function StagingStatusBadge({ status }: { status: Staging["status"] }) {
@@ -79,13 +73,17 @@ export function StagingStatusBadge({ status }: { status: Staging["status"] }) {
 }
 
 const SPATIAL_MAP: Record<SpatialRelation, BadgeSpec> = {
-  INSIDE: { label: "Dalam Geometri Resmi", tone: "danger", symbol: "!" },
-  WITHIN_EXTRACTED_RADIUS: { label: "Dalam Radius Teks (Review)", tone: "stale", symbol: "?" },
-  OUTSIDE: { label: "Di Luar Geometri (Bukan Aman)", tone: "neutral", symbol: "○" },
-  UNKNOWN: { label: "UNKNOWN — Tinjau Manual", tone: "stale", symbol: "?" },
+  INSIDE: { label: "Dalam Zona Resmi", tone: "danger" },
+  WITHIN_EXTRACTED_RADIUS: { label: "Dalam Radius Kutipan", tone: "stale" },
+  OUTSIDE: { label: "Di Luar Geometri (Bukan Aman)", tone: "neutral" },
+  UNKNOWN: { label: "Tinjau Manual", tone: "stale" },
 };
 
-export function SpatialRelationBadge({ relation }: { relation: SpatialRelation }) {
+export function SpatialRelationBadge({
+  relation,
+}: {
+  relation: SpatialRelation;
+}) {
   return <BadgeView spec={SPATIAL_MAP[relation]} />;
 }
 
@@ -98,8 +96,8 @@ export function SolverStatusBadge({
     <BadgeView
       spec={
         overallStatus === "OPTIMAL"
-          ? { label: "OPTIMAL (Terbukti)", tone: "olive", symbol: "✓" }
-          : { label: "FEASIBLE (Solusi Valid)", tone: "stale", symbol: "≈" }
+          ? { label: "Optimal", tone: "olive" }
+          : { label: "Solusi Valid", tone: "stale" }
       }
     />
   );

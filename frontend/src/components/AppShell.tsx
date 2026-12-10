@@ -19,10 +19,10 @@ import {
   PlanAnalyticsIcon,
   PortalFarmerIcon,
   SearchIcon,
-  SparkStarIcon,
   VerifyCheckIcon,
 } from "./AppIcons";
 import { CloseIcon } from "./BentoIcons";
+import { BrandLogo } from "./BrandLogo";
 import { MagmaAttributionBar } from "./MagmaAttributionBar";
 
 export type AppNavKey =
@@ -147,16 +147,11 @@ export function AppShell({
       <div>
         <Link
           href="/"
+          aria-label="TernakSiaga Beranda"
           className="ap-brand"
           onClick={() => setMobileOpen(false)}
         >
-          <span
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#063B36] text-xs font-bold text-[#F7DF6B]"
-            aria-hidden="true"
-          >
-            TS
-          </span>
-          <span>TernakSiaga</span>
+          <BrandLogo className="h-8 w-auto" priority />
         </Link>
 
         <nav aria-label="Navigasi operasional">
@@ -197,14 +192,11 @@ export function AppShell({
         </nav>
       </div>
 
-      {/* Bottom Dark Forest-Teal Aurora Card (Air Pay signature) */}
+      {/* Bottom Dark Forest-Teal Aurora Card */}
       <div className="ap-aurora-card mx-2 mt-6 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold tracking-tight text-white">
-            {isOperational ? "Mode Operasional" : "Mode Simulasi"}
-          </span>
-          <SparkStarIcon className="h-4 w-4 text-[#F7DF6B]" />
-        </div>
+        <span className="block text-sm font-semibold tracking-tight text-white">
+          {isOperational ? "Mode Operasional" : "Mode Simulasi"}
+        </span>
         <p className="mt-1.5 text-[11.5px] leading-relaxed text-white/75">
           {isOperational
             ? "Terhubung dengan bukti MAGMA terverifikasi untuk pilot aktif."
@@ -258,9 +250,10 @@ export function AppShell({
             </button>
             <Link
               href="/"
-              className="text-lg font-bold tracking-tight text-[#11221E]"
+              aria-label="TernakSiaga Beranda"
+              className="inline-flex items-center"
             >
-              TernakSiaga
+              <BrandLogo className="h-6 w-auto sm:h-7" priority />
             </Link>
           </div>
           {user ? (

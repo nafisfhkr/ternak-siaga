@@ -22,20 +22,13 @@ export function KpiDonutCard({
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - safePct / 100);
   const strokeColor = accent === "green" ? "#5B8731" : "#F2D55C";
-  const dotClass = accent === "green" ? "bg-[#5B8731]" : "bg-[#E6C545]";
 
   return (
     <div className="ap-tile flex items-center justify-between gap-3 p-4">
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`}
-            aria-hidden="true"
-          />
-          <span className="truncate text-xs font-semibold text-[#11221E]">
-            {label}
-          </span>
-        </div>
+        <span className="block truncate text-xs font-semibold text-[#11221E]">
+          {label}
+        </span>
         <p className="mt-2 text-2xl font-bold tracking-tight text-[#11221E] tabular-nums">
           {valueText}
         </p>

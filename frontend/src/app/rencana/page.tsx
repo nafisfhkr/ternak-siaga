@@ -6,10 +6,27 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PlanDetailPanel } from "@/components/plans/PlanDetailPanel";
-import { PlanStatusBadge } from "@/components/StatusBadge";
 import { approvePlan, getAssessment, getPlan, listPlans } from "@/lib/api";
-import type { Plan, PlanListItem, PlanningAssessmentDetail } from "@/lib/types";
+import type {
+  Plan,
+  PlanListItem,
+  PlanStatus,
+  PlanningAssessmentDetail,
+} from "@/lib/types";
 import { useStaffAuth } from "@/lib/useStaffAuth";
+
+function formatShortStatus(status: PlanStatus): string {
+  switch (status) {
+    case "APPROVED":
+      return "Disetujui";
+    case "STALE":
+      return "Stale";
+    case "SUPERSEDED":
+      return "Digantikan";
+    default:
+      return "Draft";
+  }
+}
 
 function PlansContent() {
   const router = useRouter();
@@ -111,8 +128,8 @@ function PlansContent() {
   return (
     <AppShell
       activeNav="rencana"
-      title="Hasil Rencana & Persetujuan Koordinator"
-      subtitle="Tahap 3 dari 3 — Tinjau alokasi kapasitas agregat, alasan sisa kebutuhan, selisih antar versi, dan persetujuan internal."
+      title="Hasil Rencana"
+      subtitle="Tinjau hasil alokasi kapasitas, kebutuhan yang belum tertampung, serta persetujuan koordinator."
       user={user}
       onLogout={logout}
       health={health}
@@ -122,11 +139,11 @@ function PlansContent() {
       actions={
         token ? (
           <>
-            <Link href="/dashboard" className="px-btn-secondary">
+            <Link href="/dashboard" className="ap-btn-secondary">
               Dashboard
             </Link>
-            <Link href="/verifikasi" className="px-btn">
-              Verifikasi &amp; Hitung Baru
+            <Link href="/verifikasi" className="ap-btn">
+              Hitung Rencana Baru
             </Link>
           </>
         ) : null
@@ -191,9 +208,12 @@ function PlansContent() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
               {/* Plan History Sidebar */}
-              <aside className="lg:col-span-3" aria-label="Riwayat versi rencana">
+              <aside
+                className="lg:sticky lg:top-6 lg:col-span-3"
+                aria-label="Riwayat versi rencana"
+              >
                 <div className="ap-card p-4">
                   <div className="flex items-center justify-between gap-2 pb-3">
                     <h2 className="ap-section-kicker">
@@ -211,6 +231,19 @@ function PlansContent() {
                   <ul className="space-y-2">
                     {planList.map((item) => {
                       const active = selectedPlan?.id === item.id;
+                      const statusLabel = formatShortStatus(item.status);
+                      const statusCls = active
+                        ? item.status === "STALE"
+                          ? "bg-[#F7DF6B] text-[#11221E]"
+                          : item.status === "APPROVED"
+                            ? "bg-[#5B8731] text-white"
+                            : "bg-white/15 text-white"
+                        : item.status === "STALE"
+                          ? "bg-[#FDF4CF] text-[#6D5100]"
+                          : item.status === "APPROVED"
+                            ? "bg-[#E7F0E2] text-[#1C4A21]"
+                            : "bg-white text-[#5C6B66]";
+
                       return (
                         <li key={item.id}>
                           <button
@@ -226,17 +259,20 @@ function PlansContent() {
                               <span className="text-sm font-bold tabular-nums">
                                 Rencana #{item.id}
                               </span>
-                            </div>
-                            <div className="mt-1.5">
-                              <PlanStatusBadge status={item.status} />
+                              <span
+                                className={`inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${statusCls}`}
+                              >
+                                {statusLabel}
+                              </span>
                             </div>
                             <p
                               className={`mt-2 text-xs tabular-nums ${
                                 active ? "text-white/80" : "text-[#7E8B86]"
                               }`}
                             >
-                              Teralokasi {item.summary.total_allocated}/
-                              {item.summary.total_livestock_ready} siap
+                              {item.summary.total_allocated} /{" "}
+                              {item.summary.total_livestock_ready} ekor
+                              teralokasi
                             </p>
                           </button>
                         </li>
@@ -250,6 +286,7 @@ function PlansContent() {
               <div className="lg:col-span-9">
                 {selectedPlan && (
                   <PlanDetailPanel
+                    key={selectedPlan.id}
                     plan={selectedPlan}
                     assessment={assessment}
                     userRole={user?.role ?? null}

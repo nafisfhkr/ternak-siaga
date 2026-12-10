@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  FreshnessBadge,
-  PlanModeBadge,
-  SpatialRelationBadge,
-} from "@/components/StatusBadge";
+import { useState } from "react";
+import { SpatialRelationBadge } from "@/components/StatusBadge";
 import { splitTextWithHighlights } from "@/lib/contractUtils";
 import type { EvaluateResponse, Highlight } from "@/lib/types";
 
@@ -15,20 +12,14 @@ interface MagmaEvidencePanelProps {
   onRefreshLocations: () => void;
 }
 
-const EXTRACTION_MODE_LABELS: Record<EvaluateResponse["extraction_mode"], string> = {
-  OFFICIAL_GEOMETRY: "Jalur A — Geometri Resmi",
-  REGEX_EXTRACTION: "Jalur B — Ekstraksi Pola Teks",
-  MANUAL_ONLY: "Jalur C — Tinjauan Manual Penuh",
-};
-
-function highlightStyle(type: Highlight["entity_type"]): string {
+function highlightClassOnDark(type: Highlight["entity_type"]): string {
   switch (type) {
     case "RADIUS_KM":
-      return "rounded bg-[#FDF4CF] px-1 font-semibold text-[#664C00]";
+      return "rounded bg-[#F7DF6B]/25 px-1 font-semibold text-[#F7DF6B]";
     case "SECTOR":
-      return "rounded bg-[#e7efcf] px-1 font-semibold text-[#063B36]";
+      return "rounded bg-[#B4CD52]/25 px-1 font-semibold text-[#E8F6B8]";
     case "RIVER_AREA":
-      return "rounded bg-[#dbeafe] px-1 font-semibold text-[#1e3a8a]";
+      return "rounded bg-white/20 px-1 font-semibold text-white";
   }
 }
 
@@ -38,6 +29,8 @@ export function MagmaEvidencePanel({
   refreshingLocations,
   onRefreshLocations,
 }: MagmaEvidencePanelProps) {
+  const [locTab, setLocTab] = useState<"groups" | "shelters">("groups");
+
   const snapshot = evaluation.snapshot;
   const sourceText = evaluation.source_text ?? snapshot?.recommendation_text ?? "";
   const segments = splitTextWithHighlights(sourceText, evaluation.highlights);
@@ -49,47 +42,64 @@ export function MagmaEvidencePanel({
     evaluation.inventory.shelters.map((s) => [s.id, s.name])
   );
 
-  return (
-    <section className="space-y-5" aria-label="Bukti resmi MAGMA dan konteks lokasi">
-      {/* Official MAGMA Text + Highlights */}
-      <div className="px-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[#11221E]">
-            Bukti Sumber MAGMA &amp; Ekstraksi Teks
-          </h2>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {snapshot ? (
-              <FreshnessBadge freshness={snapshot.source.freshness} />
-            ) : (
-              <FreshnessBadge freshness="UNAVAILABLE" />
-            )}
-            <PlanModeBadge mode={evaluation.plan_mode} />
-          </div>
-        </div>
+  const sourceLabel =
+    snapshot?.source.attribution ??
+    snapshot?.source.source_label ??
+    "Sumber belum tersedia";
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#7E8B86]">
-          <span className="px-pill px-pill-neutral">
-            {EXTRACTION_MODE_LABELS[evaluation.extraction_mode]}
-          </span>
-          {evaluation.max_extracted_radius_km !== null && (
-            <span className="px-pill px-pill-stale tabular-nums">
-              Radius kutipan maks: {evaluation.max_extracted_radius_km} km
-              (kandidat review)
+  const activeList =
+    locTab === "groups"
+      ? evaluation.group_assessments.map((ga) => ({
+          key: `ga-${ga.entity_id}`,
+          name: groupMap.get(ga.entity_id) ?? `Kelompok #${ga.entity_id}`,
+          relation: ga.spatial_relation,
+          distanceKm: ga.distance_to_volcano_km,
+          bearing: ga.bearing_from_volcano,
+          note: ga.note,
+          krb: ga.location_evidence,
+        }))
+      : evaluation.shelter_assessments.map((sa) => ({
+          key: `sa-${sa.entity_id}`,
+          name: shelterMap.get(sa.entity_id) ?? `Shelter #${sa.entity_id}`,
+          relation: sa.spatial_relation,
+          distanceKm: sa.distance_to_volcano_km,
+          bearing: sa.bearing_from_volcano,
+          note: sa.note,
+          krb: sa.location_evidence,
+        }));
+
+  return (
+    <section
+      className="space-y-5 lg:sticky lg:top-6"
+      aria-label="Bukti MAGMA dan konteks lokasi lereng"
+    >
+      {/* Card 1: Dark Forest-Teal Aurora Card — Official MAGMA Recommendation */}
+      <div className="ap-aurora-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold tracking-wider text-white/70 uppercase">
+              Rekomendasi MAGMA
+            </p>
+            <h2 className="mt-1 text-lg font-bold tracking-tight text-white">
+              {snapshot?.volcano_name ?? "Aktivitas Gunung Api"}
+            </h2>
+          </div>
+
+          {snapshot?.status_level && (
+            <span className="inline-flex rounded-full bg-[#F7DF6B] px-3 py-1 text-[11px] font-bold text-[#11221E]">
+              {snapshot.status_level}
             </span>
           )}
         </div>
 
-        <div className="mt-4 rounded-2xl border border-[#EDF0E9] bg-white p-4">
-          <p className="text-xs font-semibold tracking-wide text-[#063B36] uppercase">
-            Teks Rekomendasi Asli ({snapshot?.source.attribution ?? snapshot?.source.source_label ?? "Tidak tersedia"})
-          </p>
+        <div className="mt-4 rounded-2xl border border-white/12 bg-white/8 p-4">
           {sourceText ? (
-            <p className="mt-2 text-sm leading-relaxed text-[#11221E]">
+            <p className="text-[13.5px] leading-relaxed text-white/95">
               {segments.map((seg, idx) =>
                 seg.highlight ? (
                   <mark
                     key={idx}
-                    className={highlightStyle(seg.highlight.entity_type)}
+                    className={highlightClassOnDark(seg.highlight.entity_type)}
                     title={seg.highlight.entity_type}
                   >
                     {seg.text}
@@ -100,131 +110,110 @@ export function MagmaEvidencePanel({
               )}
             </p>
           ) : (
-            <p className="mt-2 text-sm text-[#664C00]">
+            <p className="text-sm leading-relaxed text-[#F7DF6B]">
               Teks rekomendasi tidak tersedia. Tinjau secara manual dari kanal
               resmi PVMBG/BPBD.
             </p>
           )}
-
-          {evaluation.highlights.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EDF0E9] pt-3 text-[11px] text-[#7E8B86]">
-              <span className="rounded bg-[#e7efcf] px-2 py-0.5 font-medium text-[#063B36]">
-                Sektor arah
-              </span>
-              <span className="rounded bg-[#FDF4CF] px-2 py-0.5 font-medium text-[#664C00]">
-                Radius jarak (km)
-              </span>
-              <span className="rounded bg-[#dbeafe] px-2 py-0.5 font-medium text-[#1e3a8a]">
-                Sungai / wilayah
-              </span>
-            </div>
-          )}
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#7E8B86]">
-          {evaluation.disclaimer}
-        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-3 text-[11.5px] text-white/75 tabular-nums">
+          <span>{sourceLabel}</span>
+          {evaluation.max_extracted_radius_km !== null && (
+            <span className="font-semibold text-[#F7DF6B]">
+              Radius kutipan maks {evaluation.max_extracted_radius_km} km
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Distance & Location Awareness (KRB) Context */}
-      <div className="px-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-semibold text-[#11221E]">
-              Konteks Lokasi &amp; KRB (Terpisah dari Izin Operasional)
-            </h3>
-            <p className="text-xs text-[#7E8B86]">
-              Jarak Haversine ke titik referensi gunung dan bukti KRB hanya
-              sebagai bahan pertimbangan petugas. Status <code>OUTSIDE</code>{" "}
-              bukan jaminan aman.
-            </p>
-          </div>
+      {/* Card 2: Compact Hairline Distance & KRB Context */}
+      <div className="ap-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="ap-section-kicker">Jarak &amp; Zona Lereng</h3>
           {locationAwarenessEnabled && (
             <button
               type="button"
               onClick={onRefreshLocations}
               disabled={refreshingLocations}
-              className="px-btn-secondary min-h-[36px] px-3.5 text-xs"
+              className="cursor-pointer text-xs font-semibold text-[#063B36] hover:underline disabled:opacity-50"
             >
-              {refreshingLocations ? "Memuat KRB…" : "Segarkan Bukti KRB"}
+              {refreshingLocations ? "Memuat KRB…" : "Segarkan KRB"}
             </button>
           )}
         </div>
 
-        <div className="mt-4 space-y-2.5">
-          {evaluation.group_assessments.map((ga) => {
-            const name = groupMap.get(ga.entity_id) ?? `Kelompok #${ga.entity_id}`;
-            const krb = ga.location_evidence;
-            return (
-              <div
-                key={`ga-${ga.entity_id}`}
-                className="rounded-2xl border border-[#EDF0E9] bg-white p-3.5 text-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#11221E]">
-                    {name}
-                  </span>
-                  <SpatialRelationBadge relation={ga.spatial_relation} />
-                </div>
+        <div
+          className="mt-3 inline-flex rounded-xl bg-[#F3F5F0] p-1"
+          role="tablist"
+          aria-label="Filter konteks lokasi"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={locTab === "groups"}
+            onClick={() => setLocTab("groups")}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              locTab === "groups"
+                ? "bg-[#063B36] text-white"
+                : "text-[#7E8B86] hover:text-[#11221E]"
+            }`}
+          >
+            Kelompok ({evaluation.group_assessments.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={locTab === "shelters"}
+            onClick={() => setLocTab("shelters")}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              locTab === "shelters"
+                ? "bg-[#063B36] text-white"
+                : "text-[#7E8B86] hover:text-[#11221E]"
+            }`}
+          >
+            Shelter ({evaluation.shelter_assessments.length})
+          </button>
+        </div>
 
-                <p className="mt-1 text-[#7E8B86] tabular-nums">
-                  Jarak:{" "}
-                  <strong>
-                    {ga.distance_to_volcano_km !== null
-                      ? `${ga.distance_to_volcano_km.toFixed(2)} km`
-                      : "Tidak tersedia"}
-                  </strong>
-                  {ga.bearing_from_volcano
-                    ? ` · Arah ${ga.bearing_from_volcano}`
-                    : ""}
-                </p>
-                <p className="mt-1 text-[#11221E]">{ga.note}</p>
+        <div className="mt-3 divide-y divide-[#EDF0E9]">
+          {activeList.length === 0 ? (
+            <p className="py-5 text-xs text-[#7E8B86]">
+              Belum ada data koordinat pada kategori ini.
+            </p>
+          ) : (
+            activeList.map((row) => {
+              const krbSummary = row.krb
+                ? row.krb.krb_records.length > 0
+                  ? row.krb.krb_records.map((r) => r.label).join(", ")
+                  : row.krb.note
+                : null;
 
-                {krb ? (
-                  <div className="mt-2 rounded-xl bg-[#F3F5F0] px-3 py-2 text-[11px] text-[#5C6B66]">
-                    <strong>Bukti KRB ({krb.status}):</strong>{" "}
-                    {krb.krb_records.length > 0
-                      ? krb.krb_records.map((r) => r.label).join(", ")
-                      : krb.note}
+              return (
+                <div key={row.key} className="py-3.5 first:pt-2 last:pb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#11221E]">
+                      {row.name}
+                    </span>
+                    <SpatialRelationBadge relation={row.relation} />
                   </div>
-                ) : (
-                  <p className="mt-1.5 text-[11px] text-[#664C00]">
-                    Bukti lokasi KRB belum dimuat (UNKNOWN — tinjau manual).
-                  </p>
-                )}
-              </div>
-            );
-          })}
 
-          {evaluation.shelter_assessments.map((sa) => {
-            const name =
-              shelterMap.get(sa.entity_id) ?? `Shelter #${sa.entity_id}`;
-            return (
-              <div
-                key={`sa-${sa.entity_id}`}
-                className="rounded-2xl border border-[#EDF0E9] bg-white p-3.5 text-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#11221E]">
-                    {name}
-                  </span>
-                  <SpatialRelationBadge relation={sa.spatial_relation} />
+                  <p className="mt-1 text-xs text-[#7E8B86] tabular-nums">
+                    {row.distanceKm !== null
+                      ? `${row.distanceKm.toFixed(2)} km dari puncak`
+                      : "Jarak belum tersedia"}
+                    {row.bearing ? ` · Arah ${row.bearing}` : ""}
+                  </p>
+
+                  {krbSummary && (
+                    <p className="mt-1 text-[11.5px] text-[#4F5D58]">
+                      KRB: {krbSummary}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-1 text-[#7E8B86] tabular-nums">
-                  Jarak:{" "}
-                  <strong>
-                    {sa.distance_to_volcano_km !== null
-                      ? `${sa.distance_to_volcano_km.toFixed(2)} km`
-                      : "Tidak tersedia"}
-                  </strong>
-                  {sa.bearing_from_volcano
-                    ? ` · Arah ${sa.bearing_from_volcano}`
-                    : ""}
-                </p>
-                <p className="mt-1 text-[#11221E]">{sa.note}</p>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
     </section>

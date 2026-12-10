@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
 import {
@@ -161,15 +162,10 @@ export default function PeternakPortalPage() {
       <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 py-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[#11221E]"
+          aria-label="TernakSiaga Beranda"
+          className="inline-flex items-center"
         >
-          <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#063B36] text-xs font-bold text-[#F7DF6B]"
-            aria-hidden="true"
-          >
-            TS
-          </span>
-          <span>TernakSiaga</span>
+          <BrandLogo className="h-7 w-auto" priority />
         </Link>
 
         <div className="flex items-center gap-2">

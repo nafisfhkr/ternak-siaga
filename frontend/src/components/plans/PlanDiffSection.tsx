@@ -24,28 +24,15 @@ const CHANGE_BADGE_MAP: Record<
 
 export function PlanDiffSection({ diff }: PlanDiffSectionProps) {
   return (
-    <section className="px-card p-6" aria-label="Perbandingan terhadap rencana sebelumnya">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold text-[#11221E]">
-            Perbandingan terhadap Rencana #{diff.parent_plan_id}
-          </h2>
-          <p className="text-xs text-[#7E8B86]">
-            Selisih kapasitas alokasi dan perubahan keputusan verifikasi dibanding
-            versi sebelumnya.
-          </p>
-        </div>
-        <span className="px-pill px-pill-neutral tabular-nums">
-          Parent Plan #{diff.parent_plan_id}
-        </span>
-      </div>
-
+    <div className="space-y-5" aria-label="Perbandingan terhadap rencana sebelumnya">
       {/* Summary Delta */}
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
-        <div className="rounded-2xl border border-[#EDF0E9] bg-white p-4">
-          <p className="text-xs text-[#7E8B86]">Delta Total Teralokasi</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
+        <div className="ap-tile p-4">
+          <p className="text-xs font-medium text-[#7E8B86]">
+            Selisih Total Teralokasi
+          </p>
           <p
-            className={`mt-1 text-2xl font-semibold ${
+            className={`mt-1 text-2xl font-bold ${
               diff.summary_delta.total_allocated_delta > 0
                 ? "text-[#063B36]"
                 : diff.summary_delta.total_allocated_delta < 0
@@ -57,32 +44,46 @@ export function PlanDiffSection({ diff }: PlanDiffSectionProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#EDF0E9] bg-white p-4">
-          <p className="text-xs text-[#7E8B86]">Delta Sapi Siap Belum Teralokasi</p>
-          <p className="mt-1 text-2xl font-semibold text-[#11221E]">
+        <div className="ap-tile p-4">
+          <p className="text-xs font-medium text-[#7E8B86]">
+            Selisih Belum Teralokasi
+          </p>
+          <p className="mt-1 text-2xl font-bold text-[#11221E]">
             {formatSigned(diff.summary_delta.total_unallocated_ready_delta)} ekor
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#EDF0E9] bg-white p-4">
-          <p className="text-xs text-[#7E8B86]">Delta Kekurangan Shelter</p>
-          <p className="mt-1 text-2xl font-semibold text-[#11221E]">
+        <div className="ap-tile p-4">
+          <p className="text-xs font-medium text-[#7E8B86]">
+            Selisih Kekurangan Shelter
+          </p>
+          <p className="mt-1 text-2xl font-bold text-[#11221E]">
             {formatSigned(diff.summary_delta.shelter_shortfall_delta)} ekor
           </p>
         </div>
       </div>
 
-      {/* Group Changes */}
+      {/* Group Changes Table */}
       {diff.group_changes.length > 0 && (
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
+        <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
-                <th scope="col" className="px-4 py-3 font-semibold">Kelompok</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Sebelumnya</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Sekarang</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Selisih</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Perubahan</th>
+              <tr className="border-b border-[#EDF0E9] text-[11px] font-semibold tracking-wider text-[#7E8B86] uppercase">
+                <th scope="col" className="px-3 py-3">
+                  Kelompok
+                </th>
+                <th scope="col" className="px-3 py-3 text-right">
+                  Sebelumnya
+                </th>
+                <th scope="col" className="px-3 py-3 text-right">
+                  Sekarang
+                </th>
+                <th scope="col" className="px-3 py-3 text-right">
+                  Selisih
+                </th>
+                <th scope="col" className="px-3 py-3 text-right">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
@@ -90,15 +91,19 @@ export function PlanDiffSection({ diff }: PlanDiffSectionProps) {
                 const badge = CHANGE_BADGE_MAP[gc.change_type];
                 return (
                   <tr key={gc.group_id}>
-                    <td className="px-4 py-2.5 font-semibold text-[#11221E]">
+                    <td className="px-3 py-3 font-semibold text-[#11221E]">
                       {gc.group_name}
                     </td>
-                    <td className="px-4 py-2.5">{gc.prev_allocated} ekor</td>
-                    <td className="px-4 py-2.5 font-semibold">{gc.next_allocated} ekor</td>
-                    <td className="px-4 py-2.5 font-semibold">
+                    <td className="px-3 py-3 text-right text-[#7E8B86]">
+                      {gc.prev_allocated} ekor
+                    </td>
+                    <td className="px-3 py-3 text-right font-semibold text-[#11221E]">
+                      {gc.next_allocated} ekor
+                    </td>
+                    <td className="px-3 py-3 text-right font-semibold text-[#063B36]">
                       {formatSigned(gc.delta)}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3 py-3 text-right">
                       <span className={badge.cls}>{badge.label}</span>
                     </td>
                   </tr>
@@ -111,23 +116,22 @@ export function PlanDiffSection({ diff }: PlanDiffSectionProps) {
 
       {/* Constraint Changes */}
       {diff.constraint_changes.length > 0 && (
-        <div className="mt-4 space-y-2">
-          <h3 className="text-xs font-semibold tracking-wide text-[#063B36] uppercase">
-            Perubahan Batasan / Keputusan Terverifikasi
+        <div className="border-t border-[#EDF0E9] pt-4">
+          <h3 className="text-xs font-semibold text-[#11221E]">
+            Perubahan Keputusan Verifikasi
           </h3>
-          {diff.constraint_changes.map((cc, idx) => (
-            <div
-              key={`${cc.item_key}-${idx}`}
-              className="rounded-2xl border border-[#EDF0E9] bg-white px-4 py-3 text-xs"
-            >
-              <p className="font-semibold text-[#11221E]">
-                {cc.item_key}: {cc.previous ?? "—"} → {cc.current ?? "—"}
-              </p>
-              <p className="mt-0.5 text-[#7E8B86]">{cc.reason}</p>
-            </div>
-          ))}
+          <div className="mt-2 divide-y divide-[#EDF0E9]">
+            {diff.constraint_changes.map((cc, idx) => (
+              <div key={`${cc.item_key}-${idx}`} className="py-2.5 text-xs">
+                <p className="font-semibold text-[#11221E]">
+                  {cc.item_key}: {cc.previous ?? "—"} → {cc.current ?? "—"}
+                </p>
+                <p className="mt-0.5 text-[#7E8B86]">{cc.reason}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

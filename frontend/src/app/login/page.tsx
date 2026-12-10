@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { SparkStarIcon, VerifyCheckIcon } from "@/components/AppIcons";
+import { VerifyCheckIcon } from "@/components/AppIcons";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
 import { PlanModeBadge } from "@/components/StatusBadge";
@@ -57,15 +58,10 @@ export default function StaffLoginPage() {
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-[#11221E]"
+          aria-label="TernakSiaga Beranda"
+          className="inline-flex items-center"
         >
-          <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#063B36] text-xs font-bold text-[#F7DF6B]"
-            aria-hidden="true"
-          >
-            TS
-          </span>
-          <span>TernakSiaga</span>
+          <BrandLogo className="h-8 w-auto" priority />
         </Link>
 
         <div className="flex items-center gap-2.5">
@@ -82,10 +78,9 @@ export default function StaffLoginPage() {
           {/* Left Deep Forest-Teal Aurora Panel */}
           <div className="ap-aurora-card flex flex-col justify-between p-7 sm:p-9 md:col-span-5">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#F7DF6B]">
-                <SparkStarIcon className="h-3.5 w-3.5" />
-                <span>Akses Petugas Lapangan</span>
-              </div>
+              <span className="inline-flex rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#F7DF6B]">
+                Akses Petugas Lapangan
+              </span>
 
               <h1 className="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Perencanaan Evakuasi Ternak Terverifikasi
