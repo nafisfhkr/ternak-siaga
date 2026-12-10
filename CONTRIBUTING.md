@@ -16,6 +16,8 @@ Siapkan Python 3.11+, Node.js 20+, npm, PostgreSQL 16/Docker Compose. Setelah re
 | `feat/inventory-ops` | Inventory dan Plans — Echa |
 | `feat/frontend-ui` | Frontend — Arifah |
 
+Catatan Phase 0.1: branch lokal sementara `feat/foundation-stabilization` digunakan oleh Nafis untuk stabilisasi foundation atas otorisasi ketua. Branch ini bukan bagian dari workflow permanen dan belum di-push.
+
 Contoh untuk developer **setelah** foundation disetujui dan masuk `dev` (bukan perintah agent Phase 0):
 
 ```sh

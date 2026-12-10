@@ -6,6 +6,8 @@
 
 **Catatan Phase 0:** referensi companion, ownership `planning_state.py`, dan workflow developer diselaraskan tanpa mengubah kontrak bisnis; freeze tetap menunggu review tim.
 
+**Catatan Phase 0.1:** stabilisasi foundation berjalan pada branch lokal sementara `feat/foundation-stabilization` atas otorisasi ketua (bukan perubahan workflow permanen). Supabase ditunda ke Phase 0.2; tidak ada integrasi cloud, live MAGMA, commit, push, atau deployment oleh agent pada fase ini. Hasil dan blocker tercatat di `docs/implementasi plan/phase0.1.md`.
+
 ## 0. Read first — aturan kerja agent
 
 - Baca file ini dari root, `docs/PRD.md` V1.1, `docs/API_CONTRACT.md` V1.1, `CONTRIBUTING.md`, dan instruksi yang berlaku pada direktori kerja sebelum coding. Baca aturan resmi panitia, NDA dan dokumentasi resmi API sebelum mengerjakan integrasi live; bila belum tersedia, kerjakan mock saja.

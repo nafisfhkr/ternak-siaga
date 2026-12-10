@@ -135,9 +135,9 @@ class ShelterPatch(DTO):
 
 
 class ExclusionCreate(DTO):
-    group_id: StrictInt | None
-    vehicle_id: StrictInt | None
-    shelter_id: StrictInt | None
+    group_id: StrictInt | None = Field(gt=0)
+    vehicle_id: StrictInt | None = Field(gt=0)
+    shelter_id: StrictInt | None = Field(gt=0)
     reason: str = Field(min_length=1, max_length=1000)
 
     @model_validator(mode="after")
@@ -148,7 +148,7 @@ class ExclusionCreate(DTO):
 
 
 class ConfirmAssessmentRequest(DTO):
-    snapshot_id: StrictInt
+    snapshot_id: StrictInt = Field(gt=0)
     expected_fingerprint: Fingerprint
     directive_confirmed: StrictBool
     directive_note: str = Field(min_length=1, max_length=1000)
@@ -157,8 +157,8 @@ class ConfirmAssessmentRequest(DTO):
 
 
 class SolveRequest(DTO):
-    assessment_id: StrictInt
-    parent_plan_id: StrictInt | None = None
+    assessment_id: StrictInt = Field(gt=0)
+    parent_plan_id: StrictInt | None = Field(default=None, gt=0)
 
 
 class PreviewFingerprint(DTO):
@@ -185,7 +185,7 @@ class Blocker(DTO):
 
 
 class EvaluateResponse(DTO):
-    snapshot_id: StrictInt | None
+    snapshot_id: StrictInt | None = Field(gt=0)
     snapshot: MagmaSnapshot | None
     fingerprint: PreviewFingerprint
     plan_mode: PlanMode
@@ -204,8 +204,24 @@ class EvaluateResponse(DTO):
 
 
 __all__ = [
-    "ErrorEnvelope", "HealthResponse", "GroupCreate", "GroupPatch", "VehicleCreate",
-    "VehiclePatch", "ShelterCreate", "ShelterPatch", "ExclusionCreate",
-    "ConfirmAssessmentRequest", "SolveRequest", "EvaluateResponse", "MagmaSnapshot", "LocationEvidence",
-    "LivestockGroup", "Vehicle", "Shelter", "ExclusionRule", "PlanningAssessment", "Plan",
+    "ConfirmAssessmentRequest",
+    "ErrorEnvelope",
+    "EvaluateResponse",
+    "ExclusionCreate",
+    "ExclusionRule",
+    "GroupCreate",
+    "GroupPatch",
+    "HealthResponse",
+    "LivestockGroup",
+    "LocationEvidence",
+    "MagmaSnapshot",
+    "Plan",
+    "PlanningAssessment",
+    "Shelter",
+    "ShelterCreate",
+    "ShelterPatch",
+    "SolveRequest",
+    "Vehicle",
+    "VehicleCreate",
+    "VehiclePatch",
 ]

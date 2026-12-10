@@ -26,13 +26,21 @@ def utc_now():
     return mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
+def updated_now():
+    """Timestamp untuk baris inventaris yang dapat berubah; mendukung expected_updated_at."""
+
+    return mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     username: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[str] = mapped_column(String(20), nullable=False)
-    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"), nullable=False)
     created_at: Mapped[datetime] = utc_now()
     __table_args__ = (CheckConstraint("role IN ('operator','coordinator')", name="ck_users_role"),)
 
@@ -97,7 +105,7 @@ class LivestockGroup(Base):
     auth_version: Mapped[int] = mapped_column(Integer, server_default="0", nullable=False)
     staging: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     staging_revision: Mapped[int] = mapped_column(Integer, server_default="0", nullable=False)
-    updated_at: Mapped[datetime] = utc_now()
+    updated_at: Mapped[datetime] = updated_now()
     __table_args__ = (
         UniqueConstraint("volcano_code", "inventory_source_mode", "group_code", name="uq_group_scope_code"),
         CheckConstraint("verified_count BETWEEN 0 AND 100000", name="ck_group_count"),
@@ -117,7 +125,7 @@ class Vehicle(Base):
     capacity_per_trip: Mapped[int] = mapped_column(Integer, nullable=False)
     remaining_permitted_trips: Mapped[int] = mapped_column(Integer, nullable=False)
     is_available: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    updated_at: Mapped[datetime] = utc_now()
+    updated_at: Mapped[datetime] = updated_now()
     __table_args__ = (
         CheckConstraint("capacity_per_trip BETWEEN 1 AND 100000", name="ck_vehicle_capacity"),
         CheckConstraint("remaining_permitted_trips BETWEEN 0 AND 1000", name="ck_vehicle_trips"),
@@ -135,7 +143,7 @@ class Shelter(Base):
     lng: Mapped[float] = mapped_column(nullable=False)
     remaining_capacity: Mapped[int] = mapped_column(Integer, nullable=False)
     is_verified: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    updated_at: Mapped[datetime] = utc_now()
+    updated_at: Mapped[datetime] = updated_now()
     __table_args__ = (
         CheckConstraint("remaining_capacity BETWEEN 0 AND 100000", name="ck_shelter_capacity"),
         CheckConstraint("lat BETWEEN -90 AND 90 AND lng BETWEEN -180 AND 180", name="ck_shelter_coords"),
@@ -151,7 +159,7 @@ class ExclusionRule(Base):
     vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("vehicles.id", ondelete="CASCADE"))
     shelter_id: Mapped[int | None] = mapped_column(ForeignKey("shelters.id", ondelete="CASCADE"))
     reason: Mapped[str] = mapped_column(Text, nullable=False)
-    updated_at: Mapped[datetime] = utc_now()
+    updated_at: Mapped[datetime] = updated_now()
     __table_args__ = (
         CheckConstraint("group_id IS NOT NULL OR vehicle_id IS NOT NULL OR shelter_id IS NOT NULL", name="ck_exclusion_dimension"),
     )
