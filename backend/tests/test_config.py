@@ -1,7 +1,15 @@
 import pytest
 from pydantic import ValidationError
+from sqlalchemy.pool import NullPool
 
 from app.config import Settings
+from app.database import build_engine
+
+LOCAL_DATABASE_URL = "postgresql+psycopg://ternak:ternak_local_only@localhost:5432/ternak_siaga"
+SUPABASE_DATABASE_URL = (
+    "postgresql+psycopg://postgres.demo-ref:example@aws-0-region.pooler.supabase.com:5432/postgres?sslmode=require"
+)
+ENCODED_PASSWORD_DATABASE_URL = "postgresql+psycopg://user:p%40ss%3Aword@localhost:5432/ternak_siaga"
 
 
 def test_mock_defaults_and_live_rejected() -> None:
@@ -49,3 +57,51 @@ def test_credentials_are_blank_by_default() -> None:
     assert settings.magma_secret_key == ""
     assert settings.token_encryption_key == ""
     assert settings.jwt_secret == ""
+
+
+def test_local_database_url_is_supported() -> None:
+    settings = Settings(_env_file=None, database_url=LOCAL_DATABASE_URL)
+    assert settings.database_url == LOCAL_DATABASE_URL
+    assert settings.database_sslmode is None
+
+
+def test_supabase_session_pooler_url_is_supported() -> None:
+    settings = Settings(_env_file=None, database_url=SUPABASE_DATABASE_URL)
+    assert settings.database_url == SUPABASE_DATABASE_URL
+    assert settings.database_sslmode == "require"
+    assert "pooler.supabase.com" in settings.database_url
+
+
+def test_url_encoded_password_is_supported() -> None:
+    settings = Settings(_env_file=None, database_url=ENCODED_PASSWORD_DATABASE_URL)
+    assert settings.database_url == ENCODED_PASSWORD_DATABASE_URL
+
+
+@pytest.mark.parametrize(
+    "database_url",
+    [
+        "sqlite:///ternak.db",
+        "postgresql://user@localhost/ternak_siaga",
+        "postgresql+psycopg://",
+    ],
+)
+def test_unsupported_database_url_is_rejected(database_url: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url=database_url)
+
+
+def test_no_silent_fallback_between_database_options() -> None:
+    settings = Settings(_env_file=None, database_url=SUPABASE_DATABASE_URL)
+    assert settings.database_url != LOCAL_DATABASE_URL
+
+
+def test_runtime_and_migration_share_one_engine_builder() -> None:
+    runtime = build_engine(LOCAL_DATABASE_URL)
+    migration = build_engine(LOCAL_DATABASE_URL, use_pool=False)
+    try:
+        assert runtime.pool.__class__.__name__ == "QueuePool"
+        assert runtime.pool.size() == 5
+        assert isinstance(migration.pool, NullPool)
+    finally:
+        runtime.dispose()
+        migration.dispose()

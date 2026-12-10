@@ -95,7 +95,28 @@ AGENTS.md menetapkan pandas tidak dipakai. Pemeriksaan metadata menunjukkan `ort
 | Docker Compose build | **BLOCKED** | Docker daemon tidak aktif pada environment ini (`npipe:////./pipe/dockerDesktopLinuxEngine` tidak tersedia). |
 | GitHub Actions remote | NOT RUN | Tidak ada push; hasil lokal tidak diklaim sebagai hasil CI remote. |
 
-## 7. Checklist sebelum submission
+## 7. Phase 0.2 — Supabase, lisensi, dan alat AI
+
+| Item | Keterangan |
+|---|---|
+| Supabase | Penyedia **hosted PostgreSQL**, bukan aplikasi runtime. Tidak memakai Supabase Auth, Data API/REST, GraphQL, SDK, Edge Functions, atau Realtime. FastAPI tetap satu-satunya application API. |
+| PostgreSQL lokal | Image `postgres:16` pada Compose/CI dan binary 17.10 untuk uji disposable; PostgreSQL License. Tetap jalur instalasi OSS untuk juri. |
+| Lisensi tambahan | Tidak ada dependency baru pada Phase 0.2. `psycopg[binary]` (LGPL-3.0-only) sudah tercatat di §1. |
+| Alembic | Satu-satunya migration system; `0001_foundation` tidak diubah. Migration tidak mengelola atau menghapus schema bawaan Supabase (`auth`, `storage`, `realtime`, `vault`, `extensions`). |
+| OpenCode AI agent | Dipakai untuk development, review dokumen/kode, konfigurasi, dan regression test lokal pada Phase 0.1 dan 0.2. Tim bertanggung jawab penuh atas kode dan orisinalitas; bukan LLM runtime aplikasi. |
+| Supabase MCP | Development tool read-only untuk inspeksi metadata, versi PostgreSQL, dan security advisors pada project tim. Tidak dipakai untuk DDL/DML, migrasi cloud, atau membaca data sensitif. Bukan pengganti verifikasi koneksi SQLAlchemy. |
+| Konfigurasi MCP | Tersimpan di config global OpenCode pengguna (`~/.config/opencode/opencode.jsonc`), bukan di repository. OAuth ditangani pengguna; tidak ada API key/token Supabase di source, log, atau prompt. |
+| Data terbatas | Tidak ada token MAGMA, password hash, credential, vault secret, atau payload NDA yang dibaca/ditulis melalui MCP. Data pengujian tetap sintetis dan berlabel SIMULASI. |
+| Temuan keamanan | Temuan `cryptography` PYSEC-2026-3552/3553/3554 + GHSA-537c-gmf6-5ccf dan `postcss` bersarang di Next tetap **belum dimitigasi**; tidak dinyatakan selesai pada Phase 0.2. |
+| Izin cloud | Perubahan permission Supabase/Data API dan eksekusi migration cloud hanya oleh Nafis setelah otorisasi eksplisit. |
+| Hardening database (`0002_database_security`) | RLS diaktifkan pada 12 tabel aplikasi + `alembic_version`, tanpa `FORCE ROW LEVEL SECURITY` dan tanpa policy publik. Grant `anon`/`authenticated`/`service_role`/`PUBLIC` dicabut dari tabel dan sequence aplikasi. Role Supabase hanya disentuh bila ada; PostgreSQL lokal/CI tidak terpengaruh. Downgrade tidak memulihkan grant publik. |
+| Data API | Wajib tetap dinonaktifkan atau diamankan. Tidak ada akses publik ke tabel aplikasi melalui PostgREST. |
+| Role koneksi | `postgres.<PROJECT_REF>` adalah owner **sementara untuk development** dan bukan desain production. Dedicated least-privilege runtime role untuk backend dan pemisahan migration role/runtime role adalah **production release gate**. |
+| Pencegahan regresi grant | Setiap migration baru yang menambah tabel wajib mengaktifkan RLS dan mencabut grant publik/role Supabase. Regression test memeriksa `0002_database_security` sebagai head, RLS aktif, tidak ada grant publik, owner tetap berakses, dan non-owner tidak berakses. |
+| Advisor RLS | `RLS Enabled No Policy` INFO pada 13 tabel adalah kondisi yang disengaja untuk arsitektur backend-only; tidak dinonaktifkan atau disembunyikan. |
+| Temuan dependency outstanding | `cryptography` PYSEC-2026-3552/3553/3554 + GHSA-537c-gmf6-5ccf dan `postcss` bersarang di Next belum dimitigasi; tidak dinyatakan selesai. |
+
+## 8. Checklist sebelum submission
 
 - [ ] Putuskan dan terapkan mitigasi `cryptography` / `postcss` di atas.
 - [ ] Jalankan secret scan Git history tanpa mempublikasikan hasil sensitif.

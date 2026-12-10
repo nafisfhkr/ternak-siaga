@@ -16,6 +16,23 @@ pytestmark = pytest.mark.skipif(
     reason="TEST_DATABASE_URL belum disetel; DB test terisolasi diperlukan",
 )
 
+HEAD_REVISION = "0002_database_security"
+RLS_TABLES = {
+    "users",
+    "magma_tokens",
+    "magma_snapshots",
+    "location_assessments",
+    "livestock_groups",
+    "vehicles",
+    "shelters",
+    "exclusion_rules",
+    "planning_state",
+    "planning_assessments",
+    "plans",
+    "auth_rate_limits",
+    "alembic_version",
+}
+
 TABLES = {
     "users",
     "magma_tokens",
@@ -46,7 +63,7 @@ def connection():
 
 def test_head_revision_applied(connection) -> None:
     version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert version == "0001_foundation"
+    assert version == HEAD_REVISION
 
 
 def test_all_foundation_tables_exist(connection) -> None:
@@ -149,3 +166,46 @@ def test_only_one_approved_plan_per_scope(connection) -> None:
     connection.execute(insert_plan, {"sid": snapshot_id, "aid": assessment_id, "uid": user_id})
     with pytest.raises(IntegrityError), connection.begin_nested():
         connection.execute(insert_plan, {"sid": snapshot_id, "aid": assessment_id, "uid": user_id})
+
+
+def test_rls_enabled_on_application_tables(connection) -> None:
+    enabled = set(
+        connection.execute(
+            text(
+                "SELECT c.relname FROM pg_class c "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                "WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity"
+            )
+        ).scalars()
+    )
+    assert RLS_TABLES <= enabled
+
+
+def test_no_public_privileges_on_application_tables(connection) -> None:
+    grants = connection.execute(
+        text(
+            "SELECT table_name, grantee FROM information_schema.role_table_grants "
+            "WHERE table_schema = 'public' "
+            "AND grantee IN ('PUBLIC', 'anon', 'authenticated', 'service_role')"
+        )
+    ).all()
+    assert grants == []
+
+
+def test_owner_keeps_required_privileges(connection) -> None:
+    for table in TABLES:
+        allowed = connection.execute(
+            text("SELECT has_table_privilege(current_user, :table_name, 'SELECT')"),
+            {"table_name": f"public.{table}"},
+        ).scalar_one()
+        assert allowed is True
+
+
+def test_non_owner_without_grant_cannot_read(connection) -> None:
+    # pg_monitor adalah role bawaan PostgreSQL, tidak memiliki grant pada tabel aplikasi.
+    for table in RLS_TABLES:
+        allowed = connection.execute(
+            text("SELECT has_table_privilege('pg_monitor', :table_name, 'SELECT')"),
+            {"table_name": f"public.{table}"},
+        ).scalar_one()
+        assert allowed is False
