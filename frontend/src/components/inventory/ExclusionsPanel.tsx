@@ -93,10 +93,10 @@ export function ExclusionsPanel({
   return (
     <section className="px-card p-6" aria-label="Aturan pengecualian akses">
       <div>
-        <h2 className="text-lg font-semibold text-[#121410]">
+        <h2 className="text-lg font-semibold text-[#11221E]">
           Aturan Pengecualian (Wildcard Exclusion Rules)
         </h2>
-        <p className="text-xs text-[#4b5243] tabular-nums">
+        <p className="text-xs text-[#7E8B86] tabular-nums">
           {exclusions.length} / {INPUT_BOUNDS.MAX_EXCLUSIONS} aturan aktif ·
           Kosongkan satu/dua dimensi sebagai wildcard (&ldquo;Semua&rdquo;),
           tetapi minimal satu dimensi wajib dipilih.
@@ -105,9 +105,9 @@ export function ExclusionsPanel({
 
       <form
         onSubmit={handleSubmit}
-        className="mt-5 rounded-2xl border border-[#dfe5d5] bg-white p-5"
+        className="mt-5 rounded-2xl border border-[#EDF0E9] bg-white p-5"
       >
-        <h3 className="text-sm font-semibold text-[#121410]">
+        <h3 className="text-sm font-semibold text-[#11221E]">
           Tambah Aturan Pengecualian Baru
         </h3>
 
@@ -115,7 +115,7 @@ export function ExclusionsPanel({
           <div>
             <label
               htmlFor="ex-group"
-              className="block text-xs font-semibold text-[#121410]"
+              className="block text-xs font-semibold text-[#11221E]"
             >
               Kelompok Ternak
             </label>
@@ -123,7 +123,7 @@ export function ExclusionsPanel({
               id="ex-group"
               value={groupId}
               onChange={(e) => setGroupId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-sm"
             >
               <option value="">Semua Kelompok (Wildcard)</option>
               {groups.map((g) => (
@@ -137,7 +137,7 @@ export function ExclusionsPanel({
           <div>
             <label
               htmlFor="ex-vehicle"
-              className="block text-xs font-semibold text-[#121410]"
+              className="block text-xs font-semibold text-[#11221E]"
             >
               Armada Angkut
             </label>
@@ -145,7 +145,7 @@ export function ExclusionsPanel({
               id="ex-vehicle"
               value={vehicleId}
               onChange={(e) => setVehicleId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-sm"
             >
               <option value="">Semua Armada (Wildcard)</option>
               {vehicles.map((v) => (
@@ -159,7 +159,7 @@ export function ExclusionsPanel({
           <div>
             <label
               htmlFor="ex-shelter"
-              className="block text-xs font-semibold text-[#121410]"
+              className="block text-xs font-semibold text-[#11221E]"
             >
               Shelter Pengungsian
             </label>
@@ -167,7 +167,7 @@ export function ExclusionsPanel({
               id="ex-shelter"
               value={shelterId}
               onChange={(e) => setShelterId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-sm"
             >
               <option value="">Semua Shelter (Wildcard)</option>
               {shelters.map((s) => (
@@ -182,7 +182,7 @@ export function ExclusionsPanel({
         <div className="mt-4">
           <label
             htmlFor="ex-reason"
-            className="block text-xs font-semibold text-[#121410]"
+            className="block text-xs font-semibold text-[#11221E]"
           >
             Alasan Operasional
           </label>
@@ -194,7 +194,7 @@ export function ExclusionsPanel({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="mis. Akses jembatan menuju Shelter B tidak dapat dilalui truk"
-            className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
           />
         </div>
 
@@ -209,10 +209,10 @@ export function ExclusionsPanel({
         </div>
       </form>
 
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#eef0ea] bg-white">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#eef0ea] bg-[#fafcf7] text-xs text-[#4d6a10] uppercase">
+            <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
               <th scope="col" className="px-4 py-3 font-semibold">ID</th>
               <th scope="col" className="px-4 py-3 font-semibold">Kelompok</th>
               <th scope="col" className="px-4 py-3 font-semibold">Armada</th>
@@ -221,10 +221,10 @@ export function ExclusionsPanel({
               <th scope="col" className="px-4 py-3 font-semibold text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#eef0ea]">
+          <tbody className="divide-y divide-[#EDF0E9]">
             {exclusions.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-[#4b5243]">
+                <td colSpan={6} className="px-4 py-6 text-center text-[#7E8B86]">
                   Belum ada aturan pengecualian aktif.
                 </td>
               </tr>
@@ -249,12 +249,12 @@ export function ExclusionsPanel({
                       ? (shelterMap.get(rule.shelter_id) ?? `Shelter #${rule.shelter_id}`)
                       : "Semua (Wildcard)"}
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#121410]">{rule.reason}</td>
+                  <td className="px-4 py-3 text-xs text-[#11221E]">{rule.reason}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => void handleDelete(rule)}
-                      className="px-btn-secondary min-h-[34px] border-[#f5b7b7] px-3 text-xs text-[#7f1d1d]"
+                      className="px-btn-secondary min-h-[34px] border-[#F3C0C0] px-3 text-xs text-[#8F1D1D]"
                     >
                       Hapus
                     </button>

@@ -133,26 +133,26 @@ function PlansContent() {
       }
     >
       {!ready ? (
-        <div className="px-card p-6 text-sm text-[#4b5243]">
+        <div className="ap-card p-6 text-sm text-[#7E8B86]">
           Memeriksa sesi petugas…
         </div>
       ) : !token ? (
-        <div className="px-card p-8 text-center">
-          <h2 className="text-xl font-semibold text-[#121410]">
+        <div className="ap-card p-8 text-center">
+          <h2 className="text-lg font-bold text-[#11221E]">
             Masuk Diperlukan untuk Melihat Rencana Evakuasi
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#4b5243]">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#7E8B86]">
             Riwayat rencana dan persetujuan koordinator hanya tersedia bagi
             petugas terautentikasi.
           </p>
           <div className="mt-5 flex justify-center">
-            <Link href="/login" className="px-btn">
+            <Link href="/login" className="ap-btn">
               Masuk sebagai Petugas
             </Link>
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {Boolean(error) && (
             <ErrorBanner
               error={error}
@@ -165,44 +165,44 @@ function PlansContent() {
           {approveNotice && (
             <div
               role="status"
-              className="rounded-2xl border border-[#c8d99e] bg-[#f6f9ef] px-4 py-3 text-sm font-medium text-[#2c3a10]"
+              className="rounded-2xl border border-[#C6DAB9] bg-[#EEF5EA] px-4 py-3 text-sm font-medium text-[#1C4A21]"
             >
               {approveNotice}
             </div>
           )}
 
           {loading && !selectedPlan ? (
-            <div className="px-card p-6 text-sm text-[#4b5243]">
+            <div className="ap-card p-6 text-sm text-[#7E8B86]">
               Memuat riwayat dan detail rencana…
             </div>
           ) : planList.length === 0 ? (
-            <div className="px-card p-8 text-center">
-              <h2 className="text-xl font-semibold text-[#121410]">
+            <div className="ap-card p-8 text-center">
+              <h2 className="text-lg font-bold text-[#11221E]">
                 Belum Ada Rencana Tersimpan
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[#4b5243]">
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#7E8B86]">
                 Jalankan verifikasi dan solver di Tahap 2 terlebih dahulu untuk
                 menghasilkan rencana alokasi pertama.
               </p>
               <div className="mt-5 flex justify-center">
-                <Link href="/verifikasi" className="px-btn">
+                <Link href="/verifikasi" className="ap-btn">
                   Ke Tahap 2: Verifikasi &amp; Hitung
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Plan History Sidebar */}
               <aside className="lg:col-span-3" aria-label="Riwayat versi rencana">
-                <div className="px-card p-4">
+                <div className="ap-card p-4">
                   <div className="flex items-center justify-between gap-2 pb-3">
-                    <h2 className="text-sm font-semibold text-[#121410]">
-                      Riwayat Rencana ({planList.length})
+                    <h2 className="ap-section-kicker">
+                      Riwayat ({planList.length})
                     </h2>
                     <button
                       type="button"
                       onClick={() => void loadAll()}
-                      className="text-xs font-semibold text-[#4d6a10] underline"
+                      className="cursor-pointer text-xs font-semibold text-[#063B36] hover:underline"
                     >
                       Segarkan
                     </button>
@@ -216,21 +216,25 @@ function PlansContent() {
                           <button
                             type="button"
                             onClick={() => void handleSelectPlan(item.id)}
-                            className={`w-full rounded-2xl border p-3 text-left transition-colors ${
+                            className={`w-full cursor-pointer rounded-2xl border p-3.5 text-left transition-all ${
                               active
-                                ? "border-[#4d6a10] bg-white shadow-xs"
-                                : "border-[#eef0ea] bg-white/70 hover:bg-white"
+                                ? "border-[#063B36] bg-[#063B36] text-white shadow-sm"
+                                : "border-[#EDF0E9] bg-[#F3F5F0] text-[#11221E] hover:bg-white"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-[#121410] tabular-nums">
+                              <span className="text-sm font-bold tabular-nums">
                                 Rencana #{item.id}
                               </span>
                             </div>
                             <div className="mt-1.5">
                               <PlanStatusBadge status={item.status} />
                             </div>
-                            <p className="mt-2 text-xs text-[#4b5243] tabular-nums">
+                            <p
+                              className={`mt-2 text-xs tabular-nums ${
+                                active ? "text-white/80" : "text-[#7E8B86]"
+                              }`}
+                            >
                               Teralokasi {item.summary.total_allocated}/
                               {item.summary.total_livestock_ready} siap
                             </p>
@@ -266,7 +270,7 @@ export default function PlansPage() {
   return (
     <Suspense
       fallback={
-        <div className="px-scope mx-auto max-w-7xl p-8 text-sm text-[#4b5243]">
+        <div className="ap-app mx-auto max-w-7xl p-8 text-sm text-[#7E8B86]">
           Memuat halaman hasil rencana…
         </div>
       }

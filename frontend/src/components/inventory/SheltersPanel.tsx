@@ -125,10 +125,10 @@ export function SheltersPanel({
     <section className="px-card p-6" aria-label="Daftar kandang pengungsian">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#121410]">
+          <h2 className="text-lg font-semibold text-[#11221E]">
             Kandang Pengungsian (Shelter)
           </h2>
-          <p className="text-xs text-[#4b5243] tabular-nums">
+          <p className="text-xs text-[#7E8B86] tabular-nums">
             {shelters.length} / {INPUT_BOUNDS.MAX_SHELTERS} shelter terdaftar ·
             Hanya shelter terverifikasi yang dapat masuk optimasi.
           </p>
@@ -146,9 +146,9 @@ export function SheltersPanel({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-5 rounded-2xl border border-[#dfe5d5] bg-white p-5"
+          className="mt-5 rounded-2xl border border-[#EDF0E9] bg-white p-5"
         >
-          <h3 className="text-sm font-semibold text-[#121410]">
+          <h3 className="text-sm font-semibold text-[#11221E]">
             {editing ? `Edit Shelter: ${editing.name}` : "Tambah Shelter Baru"}
           </h3>
 
@@ -156,7 +156,7 @@ export function SheltersPanel({
             <div>
               <label
                 htmlFor="s-name"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Nama Shelter
               </label>
@@ -167,14 +167,14 @@ export function SheltersPanel({
                 maxLength={INPUT_BOUNDS.MAX_NAME_LEN}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="s-cap"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Sisa Kapasitas (ekor)
               </label>
@@ -188,14 +188,14 @@ export function SheltersPanel({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, remaining_capacity: e.target.value }))
                 }
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor="s-lat"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Latitude
               </label>
@@ -206,14 +206,14 @@ export function SheltersPanel({
                 required
                 value={form.lat}
                 onChange={(e) => setForm((f) => ({ ...f, lat: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor="s-lng"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Longitude
               </label>
@@ -224,19 +224,19 @@ export function SheltersPanel({
                 required
                 value={form.lng}
                 onChange={(e) => setForm((f) => ({ ...f, lng: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
               />
             </div>
           </div>
 
-          <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#121410]">
+          <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#11221E]">
             <input
               type="checkbox"
               checked={form.is_verified}
               onChange={(e) =>
                 setForm((f) => ({ ...f, is_verified: e.target.checked }))
               }
-              className="h-4 w-4 accent-[#4d6a10]"
+              className="h-4 w-4 accent-[#063B36]"
             />
             <span>Kelayakan awal kandang sudah terverifikasi</span>
           </label>
@@ -263,10 +263,10 @@ export function SheltersPanel({
         </form>
       )}
 
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#eef0ea] bg-white">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#eef0ea] bg-[#fafcf7] text-xs text-[#4d6a10] uppercase">
+            <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
               <th scope="col" className="px-4 py-3 font-semibold">Nama Shelter</th>
               <th scope="col" className="px-4 py-3 font-semibold">Sisa Kapasitas</th>
               <th scope="col" className="px-4 py-3 font-semibold">Kelayakan</th>
@@ -274,18 +274,18 @@ export function SheltersPanel({
               <th scope="col" className="px-4 py-3 font-semibold text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#eef0ea] tabular-nums">
+          <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
             {shelters.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-[#4b5243]">
+                <td colSpan={5} className="px-4 py-6 text-center text-[#7E8B86]">
                   Belum ada shelter terdaftar.
                 </td>
               </tr>
             ) : (
               shelters.map((s) => (
                 <tr key={s.id}>
-                  <td className="px-4 py-3 font-semibold text-[#121410]">{s.name}</td>
-                  <td className="px-4 py-3 font-semibold text-[#121410]">
+                  <td className="px-4 py-3 font-semibold text-[#11221E]">{s.name}</td>
+                  <td className="px-4 py-3 font-semibold text-[#11221E]">
                     {s.remaining_capacity} ekor
                   </td>
                   <td className="px-4 py-3">
@@ -293,7 +293,7 @@ export function SheltersPanel({
                       {s.is_verified ? "Terverifikasi" : "Belum terverifikasi"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#4b5243]">
+                  <td className="px-4 py-3 text-xs text-[#7E8B86]">
                     {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -308,7 +308,7 @@ export function SheltersPanel({
                       <button
                         type="button"
                         onClick={() => void handleDelete(s)}
-                        className="px-btn-secondary min-h-[34px] border-[#f5b7b7] px-3 text-xs text-[#7f1d1d]"
+                        className="px-btn-secondary min-h-[34px] border-[#F3C0C0] px-3 text-xs text-[#8F1D1D]"
                       >
                         Hapus
                       </button>

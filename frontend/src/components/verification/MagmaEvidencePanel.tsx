@@ -24,9 +24,9 @@ const EXTRACTION_MODE_LABELS: Record<EvaluateResponse["extraction_mode"], string
 function highlightStyle(type: Highlight["entity_type"]): string {
   switch (type) {
     case "RADIUS_KM":
-      return "rounded bg-[#fdecc8] px-1 font-semibold text-[#6b3c00]";
+      return "rounded bg-[#FDF4CF] px-1 font-semibold text-[#664C00]";
     case "SECTOR":
-      return "rounded bg-[#e7efcf] px-1 font-semibold text-[#2c3a10]";
+      return "rounded bg-[#e7efcf] px-1 font-semibold text-[#063B36]";
     case "RIVER_AREA":
       return "rounded bg-[#dbeafe] px-1 font-semibold text-[#1e3a8a]";
   }
@@ -54,7 +54,7 @@ export function MagmaEvidencePanel({
       {/* Official MAGMA Text + Highlights */}
       <div className="px-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[#121410]">
+          <h2 className="text-base font-semibold text-[#11221E]">
             Bukti Sumber MAGMA &amp; Ekstraksi Teks
           </h2>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -67,7 +67,7 @@ export function MagmaEvidencePanel({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#4b5243]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#7E8B86]">
           <span className="px-pill px-pill-neutral">
             {EXTRACTION_MODE_LABELS[evaluation.extraction_mode]}
           </span>
@@ -79,12 +79,12 @@ export function MagmaEvidencePanel({
           )}
         </div>
 
-        <div className="mt-4 rounded-2xl border border-[#e4ead9] bg-white p-4">
-          <p className="text-xs font-semibold tracking-wide text-[#4d6a10] uppercase">
+        <div className="mt-4 rounded-2xl border border-[#EDF0E9] bg-white p-4">
+          <p className="text-xs font-semibold tracking-wide text-[#063B36] uppercase">
             Teks Rekomendasi Asli ({snapshot?.source.attribution ?? snapshot?.source.source_label ?? "Tidak tersedia"})
           </p>
           {sourceText ? (
-            <p className="mt-2 text-sm leading-relaxed text-[#121410]">
+            <p className="mt-2 text-sm leading-relaxed text-[#11221E]">
               {segments.map((seg, idx) =>
                 seg.highlight ? (
                   <mark
@@ -100,18 +100,18 @@ export function MagmaEvidencePanel({
               )}
             </p>
           ) : (
-            <p className="mt-2 text-sm text-[#6b3c00]">
+            <p className="mt-2 text-sm text-[#664C00]">
               Teks rekomendasi tidak tersedia. Tinjau secara manual dari kanal
               resmi PVMBG/BPBD.
             </p>
           )}
 
           {evaluation.highlights.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-[#eef0ea] pt-3 text-[11px] text-[#4b5243]">
-              <span className="rounded bg-[#e7efcf] px-2 py-0.5 font-medium text-[#2c3a10]">
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EDF0E9] pt-3 text-[11px] text-[#7E8B86]">
+              <span className="rounded bg-[#e7efcf] px-2 py-0.5 font-medium text-[#063B36]">
                 Sektor arah
               </span>
-              <span className="rounded bg-[#fdecc8] px-2 py-0.5 font-medium text-[#6b3c00]">
+              <span className="rounded bg-[#FDF4CF] px-2 py-0.5 font-medium text-[#664C00]">
                 Radius jarak (km)
               </span>
               <span className="rounded bg-[#dbeafe] px-2 py-0.5 font-medium text-[#1e3a8a]">
@@ -121,7 +121,7 @@ export function MagmaEvidencePanel({
           )}
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#4b5243]">
+        <p className="mt-3 text-xs leading-relaxed text-[#7E8B86]">
           {evaluation.disclaimer}
         </p>
       </div>
@@ -130,10 +130,10 @@ export function MagmaEvidencePanel({
       <div className="px-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-[#121410]">
+            <h3 className="text-base font-semibold text-[#11221E]">
               Konteks Lokasi &amp; KRB (Terpisah dari Izin Operasional)
             </h3>
-            <p className="text-xs text-[#4b5243]">
+            <p className="text-xs text-[#7E8B86]">
               Jarak Haversine ke titik referensi gunung dan bukti KRB hanya
               sebagai bahan pertimbangan petugas. Status <code>OUTSIDE</code>{" "}
               bukan jaminan aman.
@@ -158,16 +158,16 @@ export function MagmaEvidencePanel({
             return (
               <div
                 key={`ga-${ga.entity_id}`}
-                className="rounded-2xl border border-[#eef0ea] bg-white p-3.5 text-xs"
+                className="rounded-2xl border border-[#EDF0E9] bg-white p-3.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#121410]">
+                  <span className="text-sm font-semibold text-[#11221E]">
                     {name}
                   </span>
                   <SpatialRelationBadge relation={ga.spatial_relation} />
                 </div>
 
-                <p className="mt-1 text-[#4b5243] tabular-nums">
+                <p className="mt-1 text-[#7E8B86] tabular-nums">
                   Jarak:{" "}
                   <strong>
                     {ga.distance_to_volcano_km !== null
@@ -178,17 +178,17 @@ export function MagmaEvidencePanel({
                     ? ` · Arah ${ga.bearing_from_volcano}`
                     : ""}
                 </p>
-                <p className="mt-1 text-[#121410]">{ga.note}</p>
+                <p className="mt-1 text-[#11221E]">{ga.note}</p>
 
                 {krb ? (
-                  <div className="mt-2 rounded-xl bg-[#fafcf7] px-3 py-2 text-[11px] text-[#3d4436]">
+                  <div className="mt-2 rounded-xl bg-[#F3F5F0] px-3 py-2 text-[11px] text-[#5C6B66]">
                     <strong>Bukti KRB ({krb.status}):</strong>{" "}
                     {krb.krb_records.length > 0
                       ? krb.krb_records.map((r) => r.label).join(", ")
                       : krb.note}
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-[11px] text-[#6b3c00]">
+                  <p className="mt-1.5 text-[11px] text-[#664C00]">
                     Bukti lokasi KRB belum dimuat (UNKNOWN — tinjau manual).
                   </p>
                 )}
@@ -202,15 +202,15 @@ export function MagmaEvidencePanel({
             return (
               <div
                 key={`sa-${sa.entity_id}`}
-                className="rounded-2xl border border-[#eef0ea] bg-white p-3.5 text-xs"
+                className="rounded-2xl border border-[#EDF0E9] bg-white p-3.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#121410]">
+                  <span className="text-sm font-semibold text-[#11221E]">
                     {name}
                   </span>
                   <SpatialRelationBadge relation={sa.spatial_relation} />
                 </div>
-                <p className="mt-1 text-[#4b5243] tabular-nums">
+                <p className="mt-1 text-[#7E8B86] tabular-nums">
                   Jarak:{" "}
                   <strong>
                     {sa.distance_to_volcano_km !== null
@@ -221,7 +221,7 @@ export function MagmaEvidencePanel({
                     ? ` · Arah ${sa.bearing_from_volcano}`
                     : ""}
                 </p>
-                <p className="mt-1 text-[#121410]">{sa.note}</p>
+                <p className="mt-1 text-[#11221E]">{sa.note}</p>
               </div>
             );
           })}

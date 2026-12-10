@@ -215,15 +215,15 @@ export function GroupsPanel({
       {/* Staging Review Panel (P1) */}
       {(portalEnabled || pendingStaging.length > 0) && (
         <section
-          className="px-card border-[#e6c667] bg-[#fffdf5] p-5"
+          className="px-card border-[#ECD67A] bg-[#FEFBEB] p-5"
           aria-label="Antrean laporan staging peternak"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#121410]">
+              <h2 className="text-base font-semibold text-[#11221E]">
                 Antrean Verifikasi Laporan Peternak (Staging P1)
               </h2>
-              <p className="text-xs text-[#4b5243]">
+              <p className="text-xs text-[#7E8B86]">
                 Laporan peternak tidak mengubah data solver sebelum Anda klik{" "}
                 <strong>Terima Update</strong>.
               </p>
@@ -234,7 +234,7 @@ export function GroupsPanel({
           </div>
 
           {pendingStaging.length === 0 ? (
-            <p className="mt-3 text-xs text-[#4b5243]">
+            <p className="mt-3 text-xs text-[#7E8B86]">
               Tidak ada laporan staging peternak yang menunggu review saat ini.
             </p>
           ) : (
@@ -245,27 +245,27 @@ export function GroupsPanel({
                 return (
                   <div
                     key={`staging-${g.id}`}
-                    className="rounded-2xl border border-[#e6c667] bg-white p-4"
+                    className="rounded-2xl border border-[#ECD67A] bg-white p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-[#121410]">
+                        <p className="text-sm font-semibold text-[#11221E]">
                           {g.name}{" "}
-                          <span className="text-xs font-normal text-[#4b5243]">
+                          <span className="text-xs font-normal text-[#7E8B86]">
                             ({g.group_code} · Rev #{st.staging_revision})
                           </span>
                         </p>
-                        <p className="mt-1 text-xs text-[#4b5243] tabular-nums">
+                        <p className="mt-1 text-xs text-[#7E8B86] tabular-nums">
                           Terverifikasi saat ini:{" "}
                           <strong>{g.verified_count} ekor</strong> (
                           {g.is_ready ? "Siap" : "Belum siap"}) → Dilaporkan:{" "}
-                          <strong className="text-[#4d6a10]">
+                          <strong className="text-[#063B36]">
                             {st.reported_count ?? "—"} ekor
                           </strong>{" "}
                           ({st.reported_is_ready ? "Siap" : "Belum siap"})
                         </p>
                         {st.reported_notes && (
-                          <p className="mt-1 text-xs text-[#121410]">
+                          <p className="mt-1 text-xs text-[#11221E]">
                             Catatan peternak: &ldquo;{st.reported_notes}&rdquo;
                           </p>
                         )}
@@ -285,7 +285,7 @@ export function GroupsPanel({
                           }))
                         }
                         placeholder="Catatan petugas (wajib jika tolak)"
-                        className="min-h-[38px] min-w-[220px] flex-1 rounded-xl border border-[#d4dec2] px-3 text-xs text-[#121410]"
+                        className="min-h-[38px] min-w-[220px] flex-1 rounded-xl border border-[#DCE2D8] px-3 text-xs text-[#11221E]"
                       />
                       <button
                         type="button"
@@ -299,7 +299,7 @@ export function GroupsPanel({
                         type="button"
                         disabled={busy}
                         onClick={() => void handleRejectStaging(g)}
-                        className="px-btn-secondary min-h-[38px] border-[#f5b7b7] text-xs text-[#7f1d1d]"
+                        className="px-btn-secondary min-h-[38px] border-[#F3C0C0] text-xs text-[#8F1D1D]"
                       >
                         Tolak
                       </button>
@@ -316,10 +316,10 @@ export function GroupsPanel({
       <section className="px-card p-6" aria-label="Daftar kelompok ternak">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-[#121410]">
+            <h2 className="text-lg font-semibold text-[#11221E]">
               Kelompok Ternak Sapi
             </h2>
-            <p className="text-xs text-[#4b5243] tabular-nums">
+            <p className="text-xs text-[#7E8B86] tabular-nums">
               {groups.length} / {INPUT_BOUNDS.MAX_GROUPS} kelompok terdaftar
             </p>
           </div>
@@ -336,9 +336,9 @@ export function GroupsPanel({
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="mt-5 rounded-2xl border border-[#dfe5d5] bg-white p-5"
+            className="mt-5 rounded-2xl border border-[#EDF0E9] bg-white p-5"
           >
-            <h3 className="text-sm font-semibold text-[#121410]">
+            <h3 className="text-sm font-semibold text-[#11221E]">
               {editing
                 ? `Edit Kelompok: ${editing.group_code}`
                 : "Tambah Kelompok Ternak Baru"}
@@ -349,7 +349,7 @@ export function GroupsPanel({
                 <div>
                   <label
                     htmlFor="g-code"
-                    className="block text-xs font-semibold text-[#121410]"
+                    className="block text-xs font-semibold text-[#11221E]"
                   >
                     Kode Kelompok
                   </label>
@@ -363,7 +363,7 @@ export function GroupsPanel({
                       setForm((f) => ({ ...f, group_code: e.target.value }))
                     }
                     placeholder="mis. KLP-DEMO-04"
-                    className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
                   />
                 </div>
               )}
@@ -371,7 +371,7 @@ export function GroupsPanel({
               <div>
                 <label
                   htmlFor="g-name"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   Nama Kelompok
                 </label>
@@ -384,14 +384,14 @@ export function GroupsPanel({
                   onChange={(e) =>
                     setForm((f) => ({ ...f, name: e.target.value }))
                   }
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="g-count"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   Jumlah Sapi (ekor)
                 </label>
@@ -405,14 +405,14 @@ export function GroupsPanel({
                   onChange={(e) =>
                     setForm((f) => ({ ...f, verified_count: e.target.value }))
                   }
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="g-priority"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   Prioritas Awal
                 </label>
@@ -425,7 +425,7 @@ export function GroupsPanel({
                       priority: e.target.value as "1" | "2" | "3",
                     }))
                   }
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-sm"
                 >
                   <option value="3">P3 — Tinggi / Mendesak</option>
                   <option value="2">P2 — Sedang</option>
@@ -436,7 +436,7 @@ export function GroupsPanel({
               <div>
                 <label
                   htmlFor="g-lat"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   Latitude
                 </label>
@@ -449,14 +449,14 @@ export function GroupsPanel({
                   onChange={(e) =>
                     setForm((f) => ({ ...f, lat: e.target.value }))
                   }
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="g-lng"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   Longitude
                 </label>
@@ -469,14 +469,14 @@ export function GroupsPanel({
                   onChange={(e) =>
                     setForm((f) => ({ ...f, lng: e.target.value }))
                   }
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="g-pin"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   {editing ? "Reset PIN 6 Digit (opsional)" : "PIN Portal 6 Digit (opsional)"}
                 </label>
@@ -490,19 +490,19 @@ export function GroupsPanel({
                     setForm((f) => ({ ...f, pin: e.target.value }))
                   }
                   placeholder="Kosongkan jika tidak diisi"
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
             </div>
 
-            <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#121410]">
+            <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#11221E]">
               <input
                 type="checkbox"
                 checked={form.is_ready}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, is_ready: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#4d6a10]"
+                className="h-4 w-4 accent-[#063B36]"
               />
               <span>Kelompok siap dievakuasi</span>
             </label>
@@ -529,10 +529,10 @@ export function GroupsPanel({
           </form>
         )}
 
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-[#eef0ea] bg-white">
+        <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#eef0ea] bg-[#fafcf7] text-xs text-[#4d6a10] uppercase">
+              <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
                 <th scope="col" className="px-4 py-3 font-semibold">Kode</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Kelompok</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Jumlah</th>
@@ -542,28 +542,28 @@ export function GroupsPanel({
                 <th scope="col" className="px-4 py-3 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eef0ea] tabular-nums">
+            <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
               {groups.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-[#4b5243]">
+                  <td colSpan={7} className="px-4 py-6 text-center text-[#7E8B86]">
                     Belum ada kelompok ternak terdaftar.
                   </td>
                 </tr>
               ) : (
                 groups.map((g) => (
                   <tr key={g.id}>
-                    <td className="px-4 py-3 font-semibold text-[#121410]">
+                    <td className="px-4 py-3 font-semibold text-[#11221E]">
                       {g.group_code}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#121410]">{g.name}</p>
+                      <p className="font-medium text-[#11221E]">{g.name}</p>
                       {g.staging && g.staging.status !== "NONE" && (
                         <div className="mt-1">
                           <StagingStatusBadge status={g.staging.status} />
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-[#121410]">
+                    <td className="px-4 py-3 font-semibold text-[#11221E]">
                       {g.verified_count} ekor
                     </td>
                     <td className="px-4 py-3">
@@ -571,10 +571,10 @@ export function GroupsPanel({
                         {g.is_ready ? "Siap" : "Belum siap"}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-semibold text-[#4d6a10]">
+                    <td className="px-4 py-3 font-semibold text-[#063B36]">
                       P{g.priority}
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#4b5243]">
+                    <td className="px-4 py-3 text-xs text-[#7E8B86]">
                       {g.lat.toFixed(4)}, {g.lng.toFixed(4)}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -589,7 +589,7 @@ export function GroupsPanel({
                         <button
                           type="button"
                           onClick={() => void handleDelete(g)}
-                          className="px-btn-secondary min-h-[34px] border-[#f5b7b7] px-3 text-xs text-[#7f1d1d]"
+                          className="px-btn-secondary min-h-[34px] border-[#F3C0C0] px-3 text-xs text-[#8F1D1D]"
                         >
                           Hapus
                         </button>

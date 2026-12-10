@@ -157,86 +157,98 @@ export default function PeternakPortalPage() {
   const portalDisabled = health !== null && !health.features.peternak_portal;
 
   return (
-    <div id="top" className="px-scope flex min-h-screen flex-col bg-[#ffffff]">
-      <header className="border-b border-[#eef0ea] bg-white">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-4">
-          <Link
-            href="/"
-            className="font-serif text-2xl tracking-tight text-[#000000]"
+    <div id="top" className="ap-app flex min-h-screen flex-col p-3 sm:p-5">
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 py-2">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[#11221E]"
+        >
+          <span
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#063B36] text-xs font-bold text-[#F7DF6B]"
+            aria-hidden="true"
           >
-            TernakSiaga
-            <sup className="ml-1 font-sans text-[10px] font-medium tracking-wider text-[#6f6f6f] align-super">
-              PETERNAK
-            </sup>
-          </Link>
+            TS
+          </span>
+          <span>TernakSiaga</span>
+        </Link>
 
-          <div className="flex items-center gap-2">
-            <PlanModeBadge
-              mode={statusData?.plan_mode ?? health?.plan_mode ?? "SIMULATION"}
-            />
-            {token && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="px-btn-secondary min-h-[38px] px-3 text-xs"
-              >
-                Keluar
-              </button>
-            )}
-          </div>
+        <div className="flex items-center gap-2">
+          <PlanModeBadge
+            mode={statusData?.plan_mode ?? health?.plan_mode ?? "SIMULATION"}
+          />
+          {token && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="ap-btn-secondary min-h-[38px] px-3 text-xs"
+            >
+              Keluar
+            </button>
+          )}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-xl flex-1 space-y-5 px-4 py-6">
+      <main className="mx-auto my-2 w-full max-w-xl flex-1 space-y-4 rounded-[26px] border border-[#E8ECE4] bg-white p-4 shadow-[0_12px_36px_rgba(17,34,30,0.035)] sm:p-6">
         {Boolean(error) && (
           <ErrorBanner error={error} onDismiss={() => setError(null)} />
         )}
 
         {portalDisabled ? (
-          <section className="px-card p-6">
+          <section className="ap-card p-6">
             <span className="px-pill px-pill-neutral">FITUR P1 NONAKTIF</span>
-            <h1 className="mt-3 font-serif text-2xl text-[#121410]">
+            <h1 className="mt-3 text-xl font-bold text-[#11221E]">
               Portal Peternak Belum Diaktifkan
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#4b5243]">
+            <p className="mt-2 text-sm leading-relaxed text-[#7E8B86]">
               Server saat ini menonaktifkan fitur portal peternak. Alur utama
               petugas tetap berjalan normal melalui dashboard petugas.
             </p>
             <div className="mt-4">
-              <Link href="/dashboard" className="px-btn-secondary">
+              <Link href="/dashboard" className="ap-btn-secondary">
                 Ke Dashboard Petugas
               </Link>
             </div>
           </section>
         ) : loading ? (
-          <section className="px-card p-6 text-sm text-[#4b5243]">
+          <section className="ap-card p-6 text-sm text-[#7E8B86]">
             Memuat portal peternak…
           </section>
         ) : !token || !statusData ? (
-          <section className="px-card p-6">
-            <span className="px-pill">Portal Kelompok Ternak (P1)</span>
-            <h1 className="mt-3 font-serif text-3xl text-[#121410]">
-              Konfirmasi Kesiapan Ternak
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#4b5243]">
-              Masuk dengan kode kelompok dan PIN 6 digit dari petugas desa
-              untuk melaporkan perubahan jumlah sapi atau melihat jadwal
-              penjemputan yang sudah disetujui.
-            </p>
+          <section className="space-y-5">
+            <div className="ap-aurora-card p-6">
+              <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-[#F7DF6B]">
+                Portal Kelompok Ternak (P1)
+              </span>
+              <h1 className="mt-3 text-2xl font-bold tracking-tight text-white">
+                Konfirmasi Kesiapan Ternak
+              </h1>
+              <p className="mt-2 text-xs leading-relaxed text-white/80">
+                Masuk dengan kode kelompok dan PIN 6 digit dari petugas desa
+                untuk melaporkan perubahan jumlah sapi atau melihat rencana
+                penjemputan yang sudah disetujui.
+              </p>
+            </div>
 
             {mockMode && (
-              <div className="mt-4 rounded-2xl border border-[#dfe5d5] bg-[#f6f9ef] p-3.5 text-xs text-[#2c3a10]">
-                <strong>Simulasi Lokal:</strong> gunakan kode kelompok{" "}
-                <code>KLP-DEMO-01</code> dan PIN 6 digit (mis.{" "}
-                <code>482910</code>).
+              <div className="rounded-2xl bg-[#F3F5F0] p-3.5 text-xs text-[#11221E]">
+                <strong className="text-[#063B36]">Simulasi Lokal:</strong>{" "}
+                gunakan kode kelompok{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-semibold">
+                  KLP-DEMO-01
+                </code>{" "}
+                dan PIN 6 digit (mis.{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-semibold">
+                  482910
+                </code>
+                ).
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="mt-5 space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label
                   htmlFor="peternak-code"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   Kode Kelompok
                 </label>
@@ -247,14 +259,14 @@ export default function PeternakPortalPage() {
                   value={groupCode}
                   onChange={(e) => setGroupCode(e.target.value)}
                   placeholder="mis. KLP-DEMO-01"
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d4dec2] bg-white px-3.5 text-sm text-[#121410]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-sm text-[#11221E] focus:bg-white"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="peternak-pin"
-                  className="block text-xs font-semibold text-[#121410]"
+                  className="block text-xs font-semibold text-[#11221E]"
                 >
                   PIN (6 Digit)
                 </label>
@@ -268,14 +280,14 @@ export default function PeternakPortalPage() {
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
                   placeholder="6 digit angka"
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d4dec2] bg-white px-3.5 text-sm text-[#121410] tabular-nums"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-sm text-[#11221E] tabular-nums focus:bg-white"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={authSubmitting}
-                className="px-btn min-h-[44px] w-full justify-center"
+                className="ap-btn min-h-[44px] w-full justify-center"
               >
                 {authSubmitting ? "Memeriksa PIN…" : "Masuk ke Kelompok"}
               </button>
@@ -283,47 +295,50 @@ export default function PeternakPortalPage() {
           </section>
         ) : (
           <>
-            {/* Own Group Summary */}
-            <section className="px-card p-5" aria-label="Ringkasan kelompok ternak">
+            {/* Own Group Hero Aurora Summary */}
+            <section
+              className="ap-aurora-card p-5"
+              aria-label="Ringkasan kelompok ternak"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#4d6a10] uppercase">
+                <span className="text-xs font-bold tracking-wider text-[#F7DF6B] uppercase">
                   {statusData.group.group_code}
                 </span>
                 {statusData.group.staging && (
                   <StagingStatusBadge status={statusData.group.staging.status} />
                 )}
               </div>
-              <h1 className="mt-2 font-serif text-2xl text-[#121410]">
+              <h1 className="mt-2 text-xl font-bold text-white">
                 {statusData.group.name}
               </h1>
 
-              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-[#eef0ea] bg-white p-4 text-sm tabular-nums">
+              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-white/10 p-4 text-sm tabular-nums">
                 <div>
-                  <dt className="text-xs text-[#4b5243]">Jumlah Terverifikasi</dt>
-                  <dd className="mt-0.5 text-xl font-semibold text-[#121410]">
+                  <dt className="text-[11px] text-white/75">
+                    Jumlah Terverifikasi
+                  </dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-white">
                     {statusData.group.verified_count} ekor
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#4b5243]">Status Kesiapan</dt>
-                  <dd className="mt-0.5 text-base font-semibold text-[#121410]">
+                  <dt className="text-[11px] text-white/75">Status Kesiapan</dt>
+                  <dd className="mt-0.5 text-base font-bold text-[#F7DF6B]">
                     {statusData.group.is_ready ? "Siap Evakuasi" : "Belum Siap"}
                   </dd>
                 </div>
               </dl>
 
               {statusData.group.staging?.review_note && (
-                <p className="mt-3 rounded-xl bg-[#f1f3ee] px-3.5 py-2 text-xs text-[#3d4436]">
+                <p className="mt-3 rounded-xl bg-white/10 px-3.5 py-2 text-xs text-white/90">
                   Catatan petugas: {statusData.group.staging.review_note}
                 </p>
               )}
             </section>
 
             {/* Pickup Plan or STALE Notice */}
-            <section className="px-card p-5" aria-label="Status penjemputan">
-              <h2 className="text-base font-semibold text-[#121410]">
-                Status Penjemputan
-              </h2>
+            <section className="ap-card p-5" aria-label="Status penjemputan">
+              <h2 className="ap-section-kicker">Status Penjemputan</h2>
 
               {statusData.pickup_plan ? (
                 <div className="mt-3 space-y-3">
@@ -331,13 +346,13 @@ export default function PeternakPortalPage() {
                     <span className="px-pill">RENCANA DISETUJUI</span>
                     <PlanModeBadge mode={statusData.pickup_plan.plan_mode} />
                   </div>
-                  <p className="text-xs leading-relaxed text-[#4b5243]">
+                  <p className="text-xs leading-relaxed text-[#7E8B86]">
                     {statusData.pickup_plan.notice}
                   </p>
-                  <p className="text-sm font-medium text-[#121410] tabular-nums">
+                  <p className="text-sm font-medium text-[#11221E] tabular-nums">
                     Dialokasikan:{" "}
-                    <strong>{statusData.pickup_plan.allocated_count}</strong> ekor
-                    · Belum teralokasi:{" "}
+                    <strong>{statusData.pickup_plan.allocated_count}</strong>{" "}
+                    ekor · Belum teralokasi:{" "}
                     <strong>{statusData.pickup_plan.unallocated_count}</strong>{" "}
                     ekor
                   </p>
@@ -345,17 +360,17 @@ export default function PeternakPortalPage() {
                     {statusData.pickup_plan.assignments.map((a, idx) => (
                       <li
                         key={`${a.vehicle_label}-${idx}`}
-                        className="flex items-center justify-between rounded-xl border border-[#eef0ea] bg-white px-3.5 py-2.5 text-sm"
+                        className="flex items-center justify-between rounded-xl bg-[#F3F5F0] px-3.5 py-2.5 text-sm"
                       >
                         <div>
-                          <p className="font-semibold text-[#121410]">
+                          <p className="font-semibold text-[#11221E]">
                             {a.vehicle_label}
                           </p>
-                          <p className="text-xs text-[#4b5243]">
+                          <p className="text-xs text-[#7E8B86]">
                             Tujuan: {a.shelter_name}
                           </p>
                         </div>
-                        <span className="font-semibold text-[#4d6a10] tabular-nums">
+                        <span className="font-bold text-[#063B36] tabular-nums">
                           {a.count} ekor
                         </span>
                       </li>
@@ -367,8 +382,8 @@ export default function PeternakPortalPage() {
                   role="status"
                   className={`mt-3 rounded-2xl border p-4 text-sm ${
                     statusData.plan_notice?.code === "PLAN_STALE"
-                      ? "border-[#e6c667] bg-[#fffbeb] text-[#5c3500]"
-                      : "border-[#eef0ea] bg-white text-[#4b5243]"
+                      ? "border-[#ECD67A] bg-[#FEFBEB] text-[#664C00]"
+                      : "border-[#EDF0E9] bg-[#F3F5F0] text-[#7E8B86]"
                   }`}
                 >
                   {statusData.plan_notice?.message ??
@@ -378,11 +393,12 @@ export default function PeternakPortalPage() {
             </section>
 
             {/* Report Update (Staging Buffer) */}
-            <section className="px-card p-5" aria-label="Kirim pembaruan kesiapan">
-              <h2 className="text-base font-semibold text-[#121410]">
-                Laporkan Pembaruan Kesiapan
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#4b5243]">
+            <section
+              className="ap-card p-5"
+              aria-label="Kirim pembaruan kesiapan"
+            >
+              <h2 className="ap-section-kicker">Laporkan Pembaruan Kesiapan</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#7E8B86]">
                 Laporan masuk ke antrean verifikasi petugas terlebih dahulu
                 sebelum mengubah angka rencana aktif.
               </p>
@@ -390,7 +406,7 @@ export default function PeternakPortalPage() {
               {confirmMessage && (
                 <div
                   role="status"
-                  className="mt-3 rounded-xl border border-[#c8d99e] bg-[#f6f9ef] px-4 py-2.5 text-xs font-medium text-[#2c3a10]"
+                  className="mt-3 rounded-xl border border-[#C6DAB9] bg-[#EEF5EA] px-4 py-2.5 text-xs font-medium text-[#1C4A21]"
                 >
                   {confirmMessage}
                 </div>
@@ -400,7 +416,7 @@ export default function PeternakPortalPage() {
                 <div>
                   <label
                     htmlFor="reported-count"
-                    className="block text-xs font-semibold text-[#121410]"
+                    className="block text-xs font-semibold text-[#11221E]"
                   >
                     Jumlah Sapi Saat Ini (ekor)
                   </label>
@@ -412,16 +428,16 @@ export default function PeternakPortalPage() {
                     required
                     value={reportedCount}
                     onChange={(e) => setReportedCount(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d4dec2] bg-white px-3.5 text-sm text-[#121410] tabular-nums"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-sm text-[#11221E] tabular-nums focus:bg-white"
                   />
                 </div>
 
-                <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-[#eef0ea] bg-white px-3.5 py-2 text-sm text-[#121410]">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl bg-[#F3F5F0] px-3.5 py-2 text-sm text-[#11221E]">
                   <input
                     type="checkbox"
                     checked={reportedReady}
                     onChange={(e) => setReportedReady(e.target.checked)}
-                    className="h-4 w-4 accent-[#4d6a10]"
+                    className="h-4 w-4 accent-[#063B36]"
                   />
                   <span>Ternak sudah siap di titik kumpul untuk diangkut</span>
                 </label>
@@ -429,7 +445,7 @@ export default function PeternakPortalPage() {
                 <div>
                   <label
                     htmlFor="reported-notes"
-                    className="block text-xs font-semibold text-[#121410]"
+                    className="block text-xs font-semibold text-[#11221E]"
                   >
                     Catatan Lapangan (opsional)
                   </label>
@@ -440,26 +456,29 @@ export default function PeternakPortalPage() {
                     value={reportedNotes}
                     onChange={(e) => setReportedNotes(e.target.value)}
                     placeholder="mis. 4 ekor tambahan sudah di kandang komunal barat"
-                    className="mt-1.5 w-full rounded-xl border border-[#d4dec2] bg-white p-3 text-sm text-[#121410]"
+                    className="mt-1.5 w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] p-3 text-sm text-[#11221E] focus:bg-white"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={confirmSubmitting}
-                  className="px-btn min-h-[44px] w-full justify-center"
+                  className="ap-btn min-h-[44px] w-full justify-center"
                 >
-                  {confirmSubmitting ? "Mengirim laporan…" : "Kirim Laporan Kesiapan"}
+                  {confirmSubmitting
+                    ? "Mengirim laporan…"
+                    : "Kirim Laporan Kesiapan"}
                 </button>
               </form>
             </section>
 
             {/* MAGMA Summary */}
-            <section className="px-card p-5" aria-label="Ringkasan aktivitas MAGMA">
+            <section
+              className="ap-card p-5"
+              aria-label="Ringkasan aktivitas MAGMA"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-[#121410]">
-                  Ringkasan Aktivitas MAGMA
-                </h2>
+                <h2 className="ap-section-kicker">Ringkasan Aktivitas MAGMA</h2>
                 {statusData.magma_summary ? (
                   <FreshnessBadge
                     freshness={statusData.magma_summary.source.freshness}
@@ -470,8 +489,8 @@ export default function PeternakPortalPage() {
               </div>
 
               {statusData.magma_summary ? (
-                <div className="mt-3 space-y-2 text-xs leading-relaxed text-[#4b5243]">
-                  <p className="font-semibold text-[#121410]">
+                <div className="mt-3 space-y-2 text-xs leading-relaxed text-[#7E8B86]">
+                  <p className="font-semibold text-[#11221E]">
                     {statusData.magma_summary.volcano_name} ·{" "}
                     {statusData.magma_summary.status_level ??
                       "Tingkat aktivitas belum tercantum"}
@@ -482,7 +501,7 @@ export default function PeternakPortalPage() {
                   </p>
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-[#4b5243]">
+                <p className="mt-2 text-xs text-[#7E8B86]">
                   Ringkasan aktivitas resmi belum tersedia. Tetap ikuti arahan
                   petugas dan kanal resmi PVMBG.
                 </p>
@@ -490,14 +509,17 @@ export default function PeternakPortalPage() {
             </section>
           </>
         )}
-      </main>
 
-      <MagmaAttributionBar
-        health={health}
-        healthError={healthError}
-        source={statusData?.magma_summary?.source ?? null}
-        planMode={statusData?.plan_mode ?? health?.plan_mode}
-      />
+        <div className="pt-2">
+          <MagmaAttributionBar
+            variant="app"
+            health={health}
+            healthError={healthError}
+            source={statusData?.magma_summary?.source ?? null}
+            planMode={statusData?.plan_mode ?? health?.plan_mode}
+          />
+        </div>
+      </main>
     </div>
   );
 }

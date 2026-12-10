@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getHealth } from "@/lib/api";
-import type { HealthResponse } from "@/lib/types";
+import { getStaffUser } from "@/lib/session";
+import type { HealthResponse, StaffUser } from "@/lib/types";
 import { InventoryBentoSection } from "@/components/InventoryBentoSection";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
 
@@ -12,20 +14,23 @@ const VIDEO_URL =
 const FADE_DURATION = 0.5;
 
 const NAV_ITEMS = [
-  { label: "Beranda", href: "#beranda", active: true },
-  { label: "Inventaris", href: "#inventaris", active: false },
-  { label: "Logistik", href: "#logistik", active: false },
-  { label: "Skenario", href: "#skenario", active: false },
-  { label: "Kepatuhan", href: "#kepatuhan", active: false },
+  { label: "Beranda", href: "#beranda", active: true, isRoute: false },
+  { label: "Dashboard", href: "/dashboard", active: false, isRoute: true },
+  { label: "Inventaris", href: "/inventaris", active: false, isRoute: true },
+  { label: "Verifikasi", href: "/verifikasi", active: false, isRoute: true },
+  { label: "Rencana", href: "/rencana", active: false, isRoute: true },
 ] as const;
 
 export default function Home() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
+  const [staffUser, setStaffUser] = useState<StaffUser | null>(null);
 
-  // Fetch backend /health cleanly (never contacts MAGMA upstream from browser)
+  // Check existing staff session & fetch backend /health (never contacts MAGMA from browser)
   useEffect(() => {
+    setStaffUser(getStaffUser());
+
     let active = true;
     getHealth()
       .then((res) => {
@@ -100,8 +105,11 @@ export default function Home() {
     };
   }, []);
 
+  const appEntryHref = staffUser ? "/dashboard" : "/login";
+  const showPeternakPortal = health?.features.peternak_portal ?? false;
+
   return (
-    <div className="relative min-h-screen w-full bg-[#FFFFFF]">
+    <div id="top" className="relative min-h-screen w-full bg-[#FFFFFF]">
       <a
         href="#beranda"
         className="visually-hidden fixed top-3 left-3 z-50 rounded-full bg-[#000000] px-4 py-2 text-xs text-[#FFFFFF]"
@@ -115,37 +123,58 @@ export default function Home() {
           aria-label="Utama"
           className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 sm:px-8"
         >
-          <a
-            href="#beranda"
+          <Link
+            href="/"
             className="font-serif text-3xl tracking-tight text-[#000000]"
           >
             TernakSiaga
             <sup className="ml-1 font-sans text-[10px] font-medium tracking-wider text-[#6F6F6F] align-super">
               DSS
             </sup>
-          </a>
+          </Link>
 
           <ul className="hidden items-center gap-8 md:flex">
             {NAV_ITEMS.map((item) => (
               <li key={item.label}>
-                <a
-                  href={item.href}
-                  className={`text-sm transition-colors hover:text-[#000000] ${
-                    item.active ? "text-[#000000]" : "text-[#6F6F6F]"
-                  }`}
-                >
-                  {item.label}
-                </a>
+                {item.isRoute ? (
+                  <Link
+                    href={item.href}
+                    className={`text-sm transition-colors hover:text-[#000000] ${
+                      item.active ? "text-[#000000]" : "text-[#6F6F6F]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <a
+                    href={item.href}
+                    className={`text-sm transition-colors hover:text-[#000000] ${
+                      item.active ? "text-[#000000]" : "text-[#6F6F6F]"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                )}
               </li>
             ))}
+            {showPeternakPortal && (
+              <li>
+                <Link
+                  href="/peternak"
+                  className="text-sm text-[#6F6F6F] transition-colors hover:text-[#000000]"
+                >
+                  Portal Peternak
+                </Link>
+              </li>
+            )}
           </ul>
 
-          <a
-            href="#inventaris"
+          <Link
+            href={appEntryHref}
             className="rounded-full bg-[#000000] px-6 py-2.5 text-sm text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03]"
           >
-            Lihat Simulasi
-          </a>
+            {staffUser ? "Buka Dashboard" : "Masuk Petugas"}
+          </Link>
         </nav>
       </header>
 
@@ -196,17 +225,20 @@ export default function Home() {
               ternak.
             </p>
 
-            <a
-              href="#inventaris"
+            <Link
+              href={appEntryHref}
               className="animate-fade-rise-delay-2 mt-12 inline-flex items-center justify-center rounded-full bg-[#000000] px-14 py-5 text-base text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03]"
             >
-              Jelajahi Inventaris
-            </a>
+              {staffUser ? "Buka Dashboard" : "Masuk ke Aplikasi"}
+            </Link>
           </div>
         </section>
 
         {/* Bento Grid: Inventaris Ternak, Armada, Shelter & Pengecualian Lereng */}
-        <InventoryBentoSection />
+        <InventoryBentoSection
+          isLoggedIn={Boolean(staffUser)}
+          showPeternakPortal={showPeternakPortal}
+        />
       </main>
 
       {/* Mandatory Compliance & Live /health Attribution Footer */}

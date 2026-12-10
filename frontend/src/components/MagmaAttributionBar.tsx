@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { HealthResponse, PlanMode, SourceMeta } from "@/lib/types";
 
 interface MagmaAttributionBarProps {
+  variant?: "landing" | "app";
   health?: HealthResponse | null;
   healthError?: boolean;
   source?: SourceMeta | null;
@@ -28,6 +29,7 @@ function formatTimestamp(iso: string | null | undefined): string | null {
 }
 
 export function MagmaAttributionBar({
+  variant = "landing",
   health = null,
   healthError = false,
   source = null,
@@ -37,6 +39,7 @@ export function MagmaAttributionBar({
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
+    if (variant !== "landing") return;
     const el = footerRef.current;
     if (!el) return;
 
@@ -51,7 +54,7 @@ export function MagmaAttributionBar({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [variant]);
 
   const effectiveMode = planMode ?? health?.plan_mode ?? "SIMULATION";
   const isMock = source
@@ -67,6 +70,82 @@ export function MagmaAttributionBar({
   const publishedText = formatTimestamp(source?.published_at);
   const fetchedText = formatTimestamp(source?.fetched_at);
   const disclaimerText = source?.disclaimer ?? DEFAULT_DISCLAIMER;
+
+  if (variant === "app") {
+    return (
+      <footer
+        id="kepatuhan"
+        aria-label="Atribusi data dan kepatuhan PVMBG"
+        className="rounded-[20px] border border-[#EDF0E9] bg-[#F3F5F0] px-5 py-4 text-xs text-[#7E8B86]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#063B36] px-3 py-1 text-[11px] font-semibold text-white">
+              {effectiveMode === "OPERATIONAL" ? "OPERASIONAL" : "SIMULASI"}
+            </span>
+            <span className="font-semibold text-[#11221E]">
+              {attributionLabel ?? sourceBadge}
+              {source && attributionLabel ? ` · ${sourceBadge}` : ""}
+            </span>
+            {freshnessLabel && (
+              <span
+                className={`px-pill ${
+                  freshnessLabel === "STALE"
+                    ? "px-pill-stale"
+                    : freshnessLabel === "UNAVAILABLE"
+                      ? "px-pill-danger"
+                      : ""
+                }`}
+              >
+                {freshnessLabel}
+              </span>
+            )}
+          </div>
+
+          <div
+            className="inline-flex items-center gap-2 rounded-full border border-[#E5E9E0] bg-white px-3 py-1 text-[11px] font-semibold text-[#11221E] tabular-nums"
+            aria-live="polite"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                health
+                  ? "bg-[#5B8731]"
+                  : healthError
+                    ? "bg-[#D9A726]"
+                    : "bg-[#9AA7A2]"
+              }`}
+              aria-hidden="true"
+            />
+            {health
+              ? "Server terhubung"
+              : healthError
+                ? "Mode pratinjau lokal"
+                : "Memeriksa koneksi…"}
+          </div>
+        </div>
+
+        {(publishedText || fetchedText) && (
+          <p className="mt-2 text-[11px] text-[#5C6B66] tabular-nums">
+            {publishedText ? `Publikasi sumber: ${publishedText}` : ""}
+            {publishedText && fetchedText ? " · " : ""}
+            {fetchedText ? `Diambil: ${fetchedText}` : ""}
+          </p>
+        )}
+
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E8DF] pt-2.5">
+          <p className="max-w-4xl leading-relaxed text-[#5C6B66]">
+            {disclaimerText}
+          </p>
+          <Link
+            href="/"
+            className="font-semibold text-[#063B36] transition-colors hover:underline"
+          >
+            ← Beranda
+          </Link>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer

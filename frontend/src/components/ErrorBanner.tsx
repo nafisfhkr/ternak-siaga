@@ -39,8 +39,8 @@ export function ErrorBanner({
       role="alert"
       className={`rounded-[18px] border p-4 text-sm ${
         isWarningTone
-          ? "border-[#e6c667] bg-[#fffbeb] text-[#5c3500]"
-          : "border-[#f5b7b7] bg-[#fef2f2] text-[#7f1d1d]"
+          ? "border-[#ECD67A] bg-[#FEFBEB] text-[#664C00]"
+          : "border-[#F3C0C0] bg-[#FDF2F2] text-[#8F1D1D]"
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">

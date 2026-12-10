@@ -123,8 +123,8 @@ export function VehiclesPanel({
     <section className="px-card p-6" aria-label="Daftar armada angkut">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#121410]">Armada Angkut</h2>
-          <p className="text-xs text-[#4b5243] tabular-nums">
+          <h2 className="text-lg font-semibold text-[#11221E]">Armada Angkut</h2>
+          <p className="text-xs text-[#7E8B86] tabular-nums">
             {vehicles.length} / {INPUT_BOUNDS.MAX_VEHICLES} armada terdaftar
           </p>
         </div>
@@ -141,9 +141,9 @@ export function VehiclesPanel({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-5 rounded-2xl border border-[#dfe5d5] bg-white p-5"
+          className="mt-5 rounded-2xl border border-[#EDF0E9] bg-white p-5"
         >
-          <h3 className="text-sm font-semibold text-[#121410]">
+          <h3 className="text-sm font-semibold text-[#11221E]">
             {editing ? `Edit Armada: ${editing.label}` : "Tambah Armada Baru"}
           </h3>
 
@@ -151,7 +151,7 @@ export function VehiclesPanel({
             <div>
               <label
                 htmlFor="v-label"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Label Armada
               </label>
@@ -163,14 +163,14 @@ export function VehiclesPanel({
                 value={form.label}
                 onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
                 placeholder="mis. Truk 06 (simulasi)"
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="v-cap"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Kapasitas / Trip (ekor)
               </label>
@@ -184,14 +184,14 @@ export function VehiclesPanel({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, capacity_per_trip: e.target.value }))
                 }
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor="v-trips"
-                className="block text-xs font-semibold text-[#121410]"
+                className="block text-xs font-semibold text-[#11221E]"
               >
                 Sisa Trip Diizinkan
               </label>
@@ -208,19 +208,19 @@ export function VehiclesPanel({
                     remaining_permitted_trips: e.target.value,
                   }))
                 }
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
               />
             </div>
           </div>
 
-          <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#121410]">
+          <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#11221E]">
             <input
               type="checkbox"
               checked={form.is_available}
               onChange={(e) =>
                 setForm((f) => ({ ...f, is_available: e.target.checked }))
               }
-              className="h-4 w-4 accent-[#4d6a10]"
+              className="h-4 w-4 accent-[#063B36]"
             />
             <span>Armada tersedia untuk penugasan</span>
           </label>
@@ -247,10 +247,10 @@ export function VehiclesPanel({
         </form>
       )}
 
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#eef0ea] bg-white">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#eef0ea] bg-[#fafcf7] text-xs text-[#4d6a10] uppercase">
+            <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
               <th scope="col" className="px-4 py-3 font-semibold">Armada</th>
               <th scope="col" className="px-4 py-3 font-semibold">Kap / Trip</th>
               <th scope="col" className="px-4 py-3 font-semibold">Sisa Trip</th>
@@ -259,20 +259,20 @@ export function VehiclesPanel({
               <th scope="col" className="px-4 py-3 font-semibold text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#eef0ea] tabular-nums">
+          <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
             {vehicles.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-[#4b5243]">
+                <td colSpan={6} className="px-4 py-6 text-center text-[#7E8B86]">
                   Belum ada armada terdaftar.
                 </td>
               </tr>
             ) : (
               vehicles.map((v) => (
                 <tr key={v.id}>
-                  <td className="px-4 py-3 font-semibold text-[#121410]">{v.label}</td>
+                  <td className="px-4 py-3 font-semibold text-[#11221E]">{v.label}</td>
                   <td className="px-4 py-3">{v.capacity_per_trip} ekor</td>
                   <td className="px-4 py-3">{v.remaining_permitted_trips}</td>
-                  <td className="px-4 py-3 font-semibold text-[#4d6a10]">
+                  <td className="px-4 py-3 font-semibold text-[#063B36]">
                     {v.total_effective_capacity} ekor
                   </td>
                   <td className="px-4 py-3">
@@ -292,7 +292,7 @@ export function VehiclesPanel({
                       <button
                         type="button"
                         onClick={() => void handleDelete(v)}
-                        className="px-btn-secondary min-h-[34px] border-[#f5b7b7] px-3 text-xs text-[#7f1d1d]"
+                        className="px-btn-secondary min-h-[34px] border-[#F3C0C0] px-3 text-xs text-[#8F1D1D]"
                       >
                         Hapus
                       </button>

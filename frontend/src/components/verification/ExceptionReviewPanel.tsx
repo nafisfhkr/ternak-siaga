@@ -99,14 +99,14 @@ export function ExceptionReviewPanel({
         key={item.item_key}
         className={`rounded-2xl border p-4 ${
           draft.inspected
-            ? "border-[#c8d99e] bg-white"
-            : "border-[#e6c667] bg-[#fffdf5]"
+            ? "border-[#C6DAB9] bg-white"
+            : "border-[#ECD67A] bg-[#FEFBEB]"
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="text-sm font-semibold text-[#121410]">{label}</p>
-            <p className="mt-0.5 text-xs text-[#4b5243]">
+            <p className="text-sm font-semibold text-[#11221E]">{label}</p>
+            <p className="mt-0.5 text-xs text-[#7E8B86]">
               {item.reason_codes.length > 0
                 ? item.reason_codes.map(formatReviewReasonCode).join(" · ")
                 : item.status === "REUSABLE"
@@ -123,7 +123,7 @@ export function ExceptionReviewPanel({
                   overrideReusable: false,
                 })
               }
-              className="text-xs font-semibold text-[#4d6a10] underline"
+              className="text-xs font-semibold text-[#063B36] underline"
             >
               Gunakan Keputusan Lama Saja
             </button>
@@ -131,14 +131,14 @@ export function ExceptionReviewPanel({
         </div>
 
         {forcedExcludeReason && (
-          <p className="mt-2 rounded-xl bg-[#fdecc8] px-3 py-1.5 text-xs font-medium text-[#6b3c00]">
+          <p className="mt-2 rounded-xl bg-[#FDF4CF] px-3 py-1.5 text-xs font-medium text-[#664C00]">
             {forcedExcludeReason}
           </p>
         )}
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="block text-[11px] font-semibold text-[#121410]">
+            <label className="block text-[11px] font-semibold text-[#11221E]">
               Keputusan
             </label>
             {isMetaDirective ? (
@@ -150,7 +150,7 @@ export function ExceptionReviewPanel({
                     action: e.target.value as "CONFIRM",
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-xs"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-xs"
               >
                 <option value="CONFIRM">CONFIRM (Konfirmasi)</option>
               </select>
@@ -169,7 +169,7 @@ export function ExceptionReviewPanel({
                         : null,
                   });
                 }}
-                className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-xs disabled:bg-[#f1f3ee]"
+                className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-xs disabled:bg-[#F3F5F0]"
               >
                 <option value="INCLUDE">INCLUDE — Izinkan ke Solver</option>
                 <option value="EXCLUDE">EXCLUDE — Kecualikan</option>
@@ -181,7 +181,7 @@ export function ExceptionReviewPanel({
             !forcedExcludeReason &&
             draft.action === "INCLUDE" && (
               <div>
-                <label className="block text-[11px] font-semibold text-[#121410]">
+                <label className="block text-[11px] font-semibold text-[#11221E]">
                   Prioritas Terverifikasi
                 </label>
                 <select
@@ -192,7 +192,7 @@ export function ExceptionReviewPanel({
                       priority: Number(e.target.value) as 1 | 2 | 3,
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-xs"
                 >
                   <option value={3}>P3 — Tinggi / Darurat</option>
                   <option value={2}>P2 — Sedang</option>
@@ -202,7 +202,7 @@ export function ExceptionReviewPanel({
             )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#121410]">
+            <label className="block text-[11px] font-semibold text-[#11221E]">
               Masa Berlaku Keputusan
             </label>
             <select
@@ -213,7 +213,7 @@ export function ExceptionReviewPanel({
                   validHours: Number(e.target.value),
                 })
               }
-              className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-xs tabular-nums"
+              className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-xs tabular-nums"
             >
               <option value={2}>2 jam dari sekarang</option>
               <option value={4}>4 jam dari sekarang</option>
@@ -223,7 +223,7 @@ export function ExceptionReviewPanel({
         </div>
 
         <div className="mt-3">
-          <label className="block text-[11px] font-semibold text-[#121410]">
+          <label className="block text-[11px] font-semibold text-[#11221E]">
             Alasan / Dasar Verifikasi (Wajib)
           </label>
           <input
@@ -238,11 +238,11 @@ export function ExceptionReviewPanel({
               })
             }
             placeholder="Catat dasar kondisi lapangan atau arahan berwenang"
-            className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white px-3 py-2 text-xs"
+            className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 py-2 text-xs"
           />
         </div>
 
-        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#121410]">
+        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#11221E]">
           <input
             type="checkbox"
             checked={draft.inspected}
@@ -252,7 +252,7 @@ export function ExceptionReviewPanel({
                 inspected: e.target.checked,
               })
             }
-            className="h-4 w-4 accent-[#4d6a10]"
+            className="h-4 w-4 accent-[#063B36]"
           />
           <span>Saya sudah memeriksa bukti item ini secara langsung</span>
         </label>
@@ -266,10 +266,10 @@ export function ExceptionReviewPanel({
       <div className="px-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-[#121410]">
+            <h2 className="text-base font-semibold text-[#11221E]">
               Item Memerlukan Verifikasi ({needsReviewItems.length})
             </h2>
-            <p className="text-xs text-[#4b5243]">
+            <p className="text-xs text-[#7E8B86]">
               Tidak ada persetujuan otomatis — centang pemeriksaan setelah
               meninjau bukti di panel kiri.
             </p>
@@ -282,7 +282,7 @@ export function ExceptionReviewPanel({
 
         <div className="mt-4 space-y-3">
           {needsReviewItems.length === 0 ? (
-            <div className="rounded-2xl border border-[#c8d99e] bg-[#f6f9ef] p-4 text-xs text-[#2c3a10]">
+            <div className="rounded-2xl border border-[#C6DAB9] bg-[#F3F5F0] p-4 text-xs text-[#063B36]">
               Tidak ada item baru yang wajib ditinjau ulang. Anda dapat memakai
               keputusan sebelumnya atau mengubah item tertentu di bawah.
             </div>
@@ -296,10 +296,10 @@ export function ExceptionReviewPanel({
       <div className="px-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-[#121410]">
+            <h3 className="text-base font-semibold text-[#11221E]">
               Keputusan Sebelumnya yang Masih Berlaku ({reusableItems.length})
             </h3>
-            <p className="text-xs text-[#4b5243]">
+            <p className="text-xs text-[#7E8B86]">
               Otomatis dirujuk kembali tanpa mengisi ulang, kecuali Anda klik{" "}
               <strong>Ubah</strong>.
             </p>
@@ -331,13 +331,13 @@ export function ExceptionReviewPanel({
                 return (
                   <div
                     key={item.item_key}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#eef0ea] bg-white px-4 py-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EDF0E9] bg-white px-4 py-3 text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-[#121410]">
+                      <p className="font-semibold text-[#11221E]">
                         {getItemLabel(item, evaluation)}
                       </p>
-                      <p className="mt-0.5 text-[#4b5243]">
+                      <p className="mt-0.5 text-[#7E8B86]">
                         Keputusan sebelumnya:{" "}
                         <strong>
                           {prev?.action ?? "REUSE"}
@@ -372,10 +372,10 @@ export function ExceptionReviewPanel({
 
       {/* Directive Confirmation */}
       <div className="px-card p-5">
-        <h3 className="text-base font-semibold text-[#121410]">
+        <h3 className="text-base font-semibold text-[#11221E]">
           Konfirmasi Arahan Operasional
         </h3>
-        <p className="mt-1 text-xs text-[#4b5243]">
+        <p className="mt-1 text-xs text-[#7E8B86]">
           Wajib diisi untuk menyimpan verifikasi sebelum optimasi solver
           dijalankan.
         </p>
@@ -384,7 +384,7 @@ export function ExceptionReviewPanel({
           <div>
             <label
               htmlFor="directive-note"
-              className="block text-xs font-semibold text-[#121410]"
+              className="block text-xs font-semibold text-[#11221E]"
             >
               Catatan / Referensi Arahan Berwenang
             </label>
@@ -396,16 +396,16 @@ export function ExceptionReviewPanel({
               value={directiveNote}
               onChange={(e) => onDirectiveNoteChange(e.target.value)}
               placeholder="mis. Koordinasi BPBD setempat atau catatan latihan simulasi"
-              className="mt-1 w-full rounded-xl border border-[#d4dec2] bg-white p-3 text-sm text-[#121410]"
+              className="mt-1 w-full rounded-xl border border-[#DCE2D8] bg-white p-3 text-sm text-[#11221E]"
             />
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#e4ead9] bg-white p-3.5 text-xs leading-relaxed text-[#121410]">
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#EDF0E9] bg-white p-3.5 text-xs leading-relaxed text-[#11221E]">
             <input
               type="checkbox"
               checked={directiveConfirmed}
               onChange={(e) => onDirectiveConfirmedChange(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#4d6a10]"
+              className="mt-0.5 h-4 w-4 accent-[#063B36]"
             />
             <span>
               Saya menyatakan seluruh item terdampak, aturan pengecualian, dan

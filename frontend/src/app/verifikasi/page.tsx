@@ -359,26 +359,26 @@ function VerificationContent() {
       }
     >
       {!ready ? (
-        <div className="px-card p-6 text-sm text-[#4b5243]">
+        <div className="ap-card p-6 text-sm text-[#7E8B86]">
           Memeriksa sesi petugas…
         </div>
       ) : !token ? (
-        <div className="px-card p-8 text-center">
-          <h2 className="text-xl font-semibold text-[#121410]">
+        <div className="ap-card p-8 text-center">
+          <h2 className="text-lg font-bold text-[#11221E]">
             Masuk Diperlukan untuk Verifikasi &amp; Optimasi
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#4b5243]">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#7E8B86]">
             Konfirmasi assessment dan eksekusi solver hanya tersedia bagi
             petugas terautentikasi.
           </p>
           <div className="mt-5 flex justify-center">
-            <Link href="/login" className="px-btn">
+            <Link href="/login" className="ap-btn">
               Masuk sebagai Petugas
             </Link>
           </div>
         </div>
       ) : loading && !evaluation ? (
-        <div className="px-card p-6 text-sm text-[#4b5243]">
+        <div className="ap-card p-6 text-sm text-[#7E8B86]">
           Menyiapkan evaluasi bukti dan inventaris…
         </div>
       ) : !evaluation ? (
@@ -388,11 +388,12 @@ function VerificationContent() {
           onRetry={() => void loadEvaluation()}
         />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {parentPlanId !== null && (
-            <div className="rounded-2xl border border-[#dfe5d5] bg-[#f6f9ef] px-4 py-3 text-xs text-[#2c3a10]">
-              <strong>Mode Hitung Ulang:</strong> Rencana baru akan dibandingkan
-              terhadap <strong>Rencana #{parentPlanId}</strong> (<code>diff_vs_parent</code>).
+            <div className="rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] px-4 py-3 text-xs text-[#11221E]">
+              <strong className="text-[#063B36]">Mode Hitung Ulang:</strong>{" "}
+              Rencana baru akan dibandingkan terhadap{" "}
+              <strong>Rencana #{parentPlanId}</strong> (<code>diff_vs_parent</code>).
             </div>
           )}
 
@@ -402,7 +403,7 @@ function VerificationContent() {
                 <div
                   key={b.code}
                   role="alert"
-                  className="rounded-2xl border border-[#f5b7b7] bg-[#fef2f2] px-4 py-3 text-xs text-[#7f1d1d]"
+                  className="rounded-2xl border border-[#F3C0C0] bg-[#FDF2F2] px-4 py-3 text-xs text-[#8F1D1D]"
                 >
                   <strong className="mr-2">{b.code}:</strong>
                   {b.message}
@@ -424,7 +425,7 @@ function VerificationContent() {
           {confirmedAssessmentId !== null && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6c667] bg-[#fffbeb] p-4 text-xs text-[#5c3500]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECD67A] bg-[#FEFBEB] p-4 text-xs text-[#664C00]"
             >
               <div>
                 <p className="font-semibold">
@@ -440,7 +441,7 @@ function VerificationContent() {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleRetrySolveOnly()}
-                className="px-btn"
+                className="ap-btn"
               >
                 {submitting
                   ? "Menjalankan Solver…"
@@ -450,7 +451,7 @@ function VerificationContent() {
           )}
 
           {/* Side-by-Side Workspace */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <MagmaEvidencePanel
                 evaluation={evaluation}
@@ -477,16 +478,16 @@ function VerificationContent() {
             </div>
           </div>
 
-          {/* Sticky Action Footer Bar */}
-          <div className="px-card flex flex-wrap items-center justify-between gap-4 p-5">
-            <div className="text-xs text-[#4b5243] tabular-nums">
-              <p className="font-semibold text-[#121410]">
+          {/* Action Footer Bar (Dark Forest-Teal Highlight) */}
+          <div className="ap-aurora-card flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="text-xs text-white/80 tabular-nums">
+              <p className="font-bold text-white">
                 Revisi Inventaris #{evaluation.fingerprint.inventory_revision} ·
                 Revisi Assessment #{evaluation.fingerprint.assessment_revision}
               </p>
               <p className="mt-0.5">
-                Satu klik di bawah akan menyimpan verifikasi resmi lalu
-                menjalankan solver OR-Tools CP-SAT (target maks 5 detik).
+                Satu klik menyimpan verifikasi resmi lalu menjalankan solver
+                OR-Tools CP-SAT (target maks 5 detik).
               </p>
             </div>
 
@@ -495,7 +496,7 @@ function VerificationContent() {
                 type="button"
                 disabled={submitting}
                 onClick={() => void loadEvaluation()}
-                className="px-btn-secondary"
+                className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-white/15 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/25 disabled:opacity-50"
               >
                 Muat Ulang Pratinjau
               </button>
@@ -503,7 +504,7 @@ function VerificationContent() {
                 type="button"
                 disabled={submitting || !evaluation.can_confirm}
                 onClick={() => void handleVerifyAndSolve()}
-                className="px-btn"
+                className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#F7DF6B] px-5 text-xs font-bold text-[#11221E] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting
                   ? "Menyimpan & Menghitung…"
@@ -521,7 +522,7 @@ export default function VerificationPage() {
   return (
     <Suspense
       fallback={
-        <div className="px-scope mx-auto max-w-7xl p-8 text-sm text-[#4b5243]">
+        <div className="ap-app mx-auto max-w-7xl p-8 text-sm text-[#7E8B86]">
           Memuat halaman verifikasi…
         </div>
       }

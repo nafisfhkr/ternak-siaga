@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   SIMULATION_SCENARIOS,
@@ -78,7 +79,7 @@ interface WorkflowStep {
   badgeClass: string;
   title: string;
   body: string;
-  detailKey: DetailCardKey;
+  href: string;
   actionLabel: string;
 }
 
@@ -89,8 +90,8 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
     badgeClass: "px-step-badge-1",
     title: "Data ternak & bukti MAGMA siap",
     body: "Inventaris kelompok sapi, armada angkut, dan shelter disiapkan sebelum bencana, berdampingan dengan teks rekomendasi MAGMA dan konteks KRB.",
-    detailKey: "groups",
-    actionLabel: "Lihat kelompok ternak",
+    href: "/dashboard",
+    actionLabel: "Buka Dashboard",
   },
   {
     num: "02",
@@ -98,8 +99,8 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
     badgeClass: "px-step-badge-2",
     title: "Verifikasi perubahan & hitung alokasi",
     body: "Petugas cukup meninjau data yang berubah, menetapkan prioritas serta pembatasan akses lereng, lalu menjalankan optimasi alokasi CP-SAT.",
-    detailKey: "shelters",
-    actionLabel: "Lihat kapasitas shelter",
+    href: "/verifikasi",
+    actionLabel: "Buka Verifikasi & Hitung",
   },
   {
     num: "03",
@@ -107,12 +108,20 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
     badgeClass: "px-step-badge-3",
     title: "Tinjau hasil & persetujuan koordinator",
     body: "Koordinator memeriksa hasil alokasi dan sisa kapasitas sebelum menyetujui. Jika kondisi lereng atau shelter berubah, rencana lama otomatis tidak berlaku.",
-    detailKey: "exclusions",
-    actionLabel: "Lihat aturan pengecualian",
+    href: "/rencana",
+    actionLabel: "Lihat Hasil Rencana",
   },
 ];
 
-export function InventoryBentoSection() {
+interface InventoryBentoSectionProps {
+  isLoggedIn?: boolean;
+  showPeternakPortal?: boolean;
+}
+
+export function InventoryBentoSection({
+  isLoggedIn = false,
+  showPeternakPortal = false,
+}: InventoryBentoSectionProps) {
   const [scenarioId, setScenarioId] = useState<ScenarioId>("NORMAL");
   const [activeDetail, setActiveDetail] = useState<DetailCardKey | null>(null);
   const [countProgress, setCountProgress] = useState<number>(0);
@@ -425,14 +434,10 @@ export function InventoryBentoSection() {
                 </div>
 
                 <div className="px-step-foot">
-                  <button
-                    type="button"
-                    className="px-step-action"
-                    onClick={() => setActiveDetail(step.detailKey)}
-                  >
+                  <Link href={step.href} className="px-step-action">
                     <span>{step.actionLabel}</span>
                     <ArrowUpRightIcon className="h-3.5 w-3.5" />
-                  </button>
+                  </Link>
                 </div>
               </li>
             ))}
@@ -481,20 +486,27 @@ export function InventoryBentoSection() {
             kandang pengungsian yang tercatat pada skenario saat ini.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveDetail("groups")}
+            <Link
+              href={isLoggedIn ? "/dashboard" : "/login"}
               className="px-btn"
             >
-              <span>Lihat Rincian Data</span>
+              <span>{isLoggedIn ? "Buka Dashboard" : "Masuk ke Aplikasi"}</span>
               <ArrowUpRightIcon className="h-3.5 w-3.5" />
-            </button>
-            <a
-              href="#inventaris"
-              className="inline-flex h-[38px] items-center rounded-full border border-[#121410]/20 bg-white/80 px-4 text-xs font-semibold text-[#121410] transition-colors hover:bg-white"
+            </Link>
+            <Link
+              href="/inventaris"
+              className="inline-flex h-[40px] items-center rounded-full border border-[#121410]/20 bg-white/80 px-5 text-xs font-semibold text-[#121410] transition-colors hover:bg-white"
             >
-              Ubah Skenario
-            </a>
+              Kelola Inventaris
+            </Link>
+            {showPeternakPortal && (
+              <Link
+                href="/peternak"
+                className="inline-flex h-[40px] items-center rounded-full border border-[#121410]/20 bg-white/80 px-5 text-xs font-semibold text-[#121410] transition-colors hover:bg-white"
+              >
+                Portal Peternak
+              </Link>
+            )}
           </div>
         </div>
       </section>
@@ -727,13 +739,23 @@ export function InventoryBentoSection() {
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#eef0ea] pt-4 text-xs text-[#4b5243]">
               <span>Data simulasi — bukan keluaran resmi MAGMA Indonesia.</span>
-              <button
-                type="button"
-                onClick={() => setActiveDetail(null)}
-                className="px-btn"
-              >
-                Tutup
-              </button>
+              <div className="flex items-center gap-2.5">
+                <Link
+                  href="/inventaris"
+                  className="px-btn-secondary"
+                  onClick={() => setActiveDetail(null)}
+                >
+                  <span>Kelola di Inventaris</span>
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setActiveDetail(null)}
+                  className="px-btn"
+                >
+                  Tutup
+                </button>
+              </div>
             </div>
           </div>
         )}
