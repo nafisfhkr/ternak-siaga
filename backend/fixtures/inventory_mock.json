@@ -1,0 +1,13 @@
+{
+  "source_label": "SIMULASI — inventaris sintetis",
+  "groups": [
+    {"id": 10, "group_code": "KLP-DEMO-01", "name": "Kelompok Ternak A (simulasi)", "species": "sapi", "lat": -7.58, "lng": 110.45, "verified_count": 60, "is_ready": true, "priority": 3, "staging": null, "updated_at": "2026-12-10T05:00:00Z"}
+  ],
+  "vehicles": [
+    {"id": 1, "label": "Truk 01 (simulasi)", "compatible_species": "sapi", "capacity_per_trip": 6, "remaining_permitted_trips": 4, "is_available": true, "total_effective_capacity": 24, "updated_at": "2026-12-10T05:00:00Z"}
+  ],
+  "shelters": [
+    {"id": 1, "name": "Shelter A (simulasi)", "compatible_species": "sapi", "lat": -7.66, "lng": 110.42, "remaining_capacity": 60, "is_verified": true, "updated_at": "2026-12-10T05:00:00Z"}
+  ],
+  "exclusions": []
+}

@@ -1,0 +1,211 @@
+"""HTTP DTO untuk kontrak internal V1.1; model response bersama di contracts."""
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import Field, StrictBool, StrictInt, model_validator
+
+from app.services.contracts import (
+    DTO,
+    EntityAssessment,
+    ExclusionRule,
+    Fingerprint,
+    Highlight,
+    InventorySourceMode,
+    LivestockGroup,
+    LocationEvidence,
+    MagmaSnapshot,
+    MagmaSourceMode,
+    Plan,
+    PlanMode,
+    PlanningAssessment,
+    ReviewDecision,
+    ReviewItem,
+    Shelter,
+    Vehicle,
+)
+
+
+class ErrorBody(DTO):
+    code: str
+    message: str
+    details: dict[str, Any]
+
+
+class ErrorEnvelope(DTO):
+    error: ErrorBody
+
+
+class Features(DTO):
+    peternak_portal: StrictBool
+    location_awareness: StrictBool
+
+
+class HealthResponse(DTO):
+    status: Literal["ok"]
+    service: Literal["ternaksiaga-api"]
+    magma_source_mode: MagmaSourceMode
+    inventory_source_mode: InventorySourceMode
+    plan_mode: PlanMode
+    features: Features
+    timestamp: datetime
+
+
+class GroupCreate(DTO):
+    group_code: str = Field(min_length=1, max_length=40)
+    name: str = Field(min_length=1, max_length=120)
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lng: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    verified_count: StrictInt = Field(ge=0, le=100000)
+    is_ready: StrictBool
+    priority: Literal[1, 2, 3]
+    species: Literal["sapi"] = "sapi"
+    pin: str | None = None
+
+
+class GroupPatch(DTO):
+    expected_updated_at: datetime
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    lat: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    lng: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+    verified_count: StrictInt | None = Field(default=None, ge=0, le=100000)
+    is_ready: StrictBool | None = None
+    priority: Literal[1, 2, 3] | None = None
+    pin: str | None = None
+
+    @model_validator(mode="after")
+    def coordinates_together(self) -> "GroupPatch":
+        fields = self.model_fields_set
+        if any(getattr(self, field) is None for field in fields if field != "expected_updated_at"):
+            raise ValueError("PATCH fields cannot be null")
+        if ("lat" in fields) != ("lng" in fields):
+            raise ValueError("lat and lng must be updated together")
+        return self
+
+
+class VehicleCreate(DTO):
+    label: str = Field(min_length=1, max_length=120)
+    compatible_species: Literal["sapi"] = "sapi"
+    capacity_per_trip: StrictInt = Field(ge=1, le=100000)
+    remaining_permitted_trips: StrictInt = Field(ge=0, le=1000)
+    is_available: StrictBool
+
+
+class VehiclePatch(DTO):
+    expected_updated_at: datetime
+    label: str | None = Field(default=None, min_length=1, max_length=120)
+    compatible_species: Literal["sapi"] | None = None
+    capacity_per_trip: StrictInt | None = Field(default=None, ge=1, le=100000)
+    remaining_permitted_trips: StrictInt | None = Field(default=None, ge=0, le=1000)
+    is_available: StrictBool | None = None
+
+    @model_validator(mode="after")
+    def no_null_updates(self) -> "VehiclePatch":
+        if any(getattr(self, field) is None for field in self.model_fields_set if field != "expected_updated_at"):
+            raise ValueError("PATCH fields cannot be null")
+        return self
+
+
+class ShelterCreate(DTO):
+    name: str = Field(min_length=1, max_length=120)
+    compatible_species: Literal["sapi"] = "sapi"
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lng: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    remaining_capacity: StrictInt = Field(ge=0, le=100000)
+    is_verified: StrictBool
+
+
+class ShelterPatch(DTO):
+    expected_updated_at: datetime
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    compatible_species: Literal["sapi"] | None = None
+    lat: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    lng: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+    remaining_capacity: StrictInt | None = Field(default=None, ge=0, le=100000)
+    is_verified: StrictBool | None = None
+
+    @model_validator(mode="after")
+    def coordinates_together(self) -> "ShelterPatch":
+        fields = self.model_fields_set
+        if any(getattr(self, field) is None for field in fields if field != "expected_updated_at"):
+            raise ValueError("PATCH fields cannot be null")
+        if ("lat" in fields) != ("lng" in fields):
+            raise ValueError("lat and lng must be updated together")
+        return self
+
+
+class ExclusionCreate(DTO):
+    group_id: StrictInt | None
+    vehicle_id: StrictInt | None
+    shelter_id: StrictInt | None
+    reason: str = Field(min_length=1, max_length=1000)
+
+    @model_validator(mode="after")
+    def has_dimension(self) -> "ExclusionCreate":
+        if self.group_id is self.vehicle_id is self.shelter_id is None:
+            raise ValueError("At least one exclusion dimension is required")
+        return self
+
+
+class ConfirmAssessmentRequest(DTO):
+    snapshot_id: StrictInt
+    expected_fingerprint: Fingerprint
+    directive_confirmed: StrictBool
+    directive_note: str = Field(min_length=1, max_length=1000)
+    decisions: list[ReviewDecision]
+    reuse_decision_refs: list[str]
+
+
+class SolveRequest(DTO):
+    assessment_id: StrictInt
+    parent_plan_id: StrictInt | None = None
+
+
+class PreviewFingerprint(DTO):
+    snapshot_content_hash: str | None
+    inventory_revision: StrictInt = Field(ge=0)
+    assessment_revision: StrictInt = Field(ge=0)
+
+
+class PreviewInventory(DTO):
+    groups: list[LivestockGroup]
+    vehicles: list[Vehicle]
+    shelters: list[Shelter]
+    exclusions: list[ExclusionRule]
+
+
+class ReviewSummary(DTO):
+    needs_review: StrictInt = Field(ge=0)
+    reusable: StrictInt = Field(ge=0)
+
+
+class Blocker(DTO):
+    code: str
+    message: str
+
+
+class EvaluateResponse(DTO):
+    snapshot_id: StrictInt | None
+    snapshot: MagmaSnapshot | None
+    fingerprint: PreviewFingerprint
+    plan_mode: PlanMode
+    extraction_mode: Literal["OFFICIAL_GEOMETRY", "REGEX_EXTRACTION", "MANUAL_ONLY"]
+    source_text: str | None
+    highlights: list[Highlight]
+    max_extracted_radius_km: float | None
+    group_assessments: list[EntityAssessment]
+    shelter_assessments: list[EntityAssessment]
+    inventory: PreviewInventory
+    review_items: list[ReviewItem]
+    review_summary: ReviewSummary
+    can_confirm: StrictBool
+    blockers: list[Blocker]
+    disclaimer: str
+
+
+__all__ = [
+    "ErrorEnvelope", "HealthResponse", "GroupCreate", "GroupPatch", "VehicleCreate",
+    "VehiclePatch", "ShelterCreate", "ShelterPatch", "ExclusionCreate",
+    "ConfirmAssessmentRequest", "SolveRequest", "EvaluateResponse", "MagmaSnapshot", "LocationEvidence",
+    "LivestockGroup", "Vehicle", "Shelter", "ExclusionRule", "PlanningAssessment", "Plan",
+]

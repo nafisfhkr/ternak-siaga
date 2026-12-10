@@ -1,0 +1,25 @@
+{
+  "id": 4,
+  "volcano_code": "DEMO-MERAPI",
+  "volcano_name": "Gunung pilot (simulasi)",
+  "volcano_lat": null,
+  "volcano_lng": null,
+  "status_level": null,
+  "recommendation_text": null,
+  "geometry_geojson": null,
+  "content_hash": "fixture-phase0-v1",
+  "source": {
+    "magma_source_mode": "MOCK",
+    "freshness": "FRESH",
+    "attribution": null,
+    "source_label": "SIMULASI — bukan data resmi MAGMA",
+    "source_ref": "fixture:phase0-v1",
+    "published_at": null,
+    "fetched_at": "2026-12-10T05:55:00Z",
+    "last_checked_at": "2026-12-10T05:55:00Z",
+    "sync_status": "OK",
+    "disclaimer": "TernakSiaga bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis."
+  },
+  "inventory_source_mode": "SIMULATION",
+  "plan_mode": "SIMULATION"
+}

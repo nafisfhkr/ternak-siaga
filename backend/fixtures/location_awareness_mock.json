@@ -1,0 +1,12 @@
+{
+  "id": null,
+  "entity_type": "GROUP",
+  "entity_id": 10,
+  "lat": -7.58,
+  "lng": 110.45,
+  "status": "UNKNOWN",
+  "krb_records": [],
+  "source": null,
+  "needs_operator_review": true,
+  "note": "SIMULASI: bukti lokasi tidak tersedia; tinjau secara manual."
+}
