@@ -1,7 +1,8 @@
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import parse_qs, urlparse
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +21,22 @@ class Settings(BaseSettings):
     enable_peternak_portal: bool = False
     enable_location_awareness: bool = False
     cors_origins: list[str] = ["http://localhost:3000"]
+
+    @field_validator("database_url")
+    @classmethod
+    def validate_database_url(cls, value: str) -> str:
+        """Satu format URL untuk PostgreSQL lokal maupun Supabase hosted PostgreSQL."""
+        parsed = urlparse(value)
+        if parsed.scheme != "postgresql+psycopg":
+            raise ValueError("DATABASE_URL wajib memakai driver postgresql+psycopg")
+        if not parsed.hostname:
+            raise ValueError("DATABASE_URL wajib menyertakan host")
+        return value
+
+    @property
+    def database_sslmode(self) -> str | None:
+        """Nilai sslmode pada URL; None berarti tidak ditentukan (konfigurasi lokal)."""
+        return parse_qs(urlparse(self.database_url).query).get("sslmode", [None])[0]
 
     @model_validator(mode="after")
     def phase_zero_is_mock_only(self) -> "Settings":

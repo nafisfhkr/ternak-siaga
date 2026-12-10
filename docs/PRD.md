@@ -189,7 +189,9 @@ flowchart TD
 | Assessment | Python, Regex, Haversine, Shapely jika geometri resmi tersedia | Bukti dan konteks lokasi, verifikasi manusia, revision. |
 | Optimization | OR-Tools CP-SAT | Alokasi agregat, penjelasan, plan diff. |
 | Storage | PostgreSQL | Inventaris, bukti, token, assessment dan versi rencana. |
-| DevOps | GitHub, Docker, Docker Compose; Vercel frontend + Render backend/DB | Reproducible deployment; HTTPS online. |
+| DevOps | GitHub, Docker, Docker Compose; Vercel frontend + Render backend; Supabase hosted PostgreSQL | Reproducible deployment; HTTPS online. |
+
+**Catatan Phase 0.2 (keputusan database):** Supabase hosted PostgreSQL dipakai untuk development tim dan deployment online; PostgreSQL lokal tetap alternatif OSS wajib untuk juri, pengujian terisolasi, dan instalasi mandiri. CI tetap memakai PostgreSQL lokal dan tidak mengakses cloud. Keduanya memakai satu codebase, satu engine SQLAlchemy, satu set model, dan satu riwayat Alembic; satu `DATABASE_URL` aktif per environment, tanpa silent fallback. Supabase MCP adalah development tool read-only, bukan dependency runtime. Supabase hanya penyedia PostgreSQL — tidak ada Supabase Auth, Data API, GraphQL, SDK, Edge Functions, atau Realtime dalam runtime. Alembic tetap satu-satunya migration system dan tidak mengelola schema bawaan Supabase. Data terbatas MAGMA tidak boleh disimpan di cloud tanpa izin NDA/retensi/distribusi. Tidak ada perubahan kontrak HTTP atau business logic, sehingga `docs/API_CONTRACT.md` V1.1 tidak diubah.
 
 Pengembangan lokal memakai `.venv`, `requirements.txt` ramping tanpa pandas/torch/spacy/scipy, `pwdlib[argon2]` (memory_cost=19456, time_cost=2, parallelism=1; bcrypt murni alternatif, tanpa passlib). Render `--workers 1`, solver `num_search_workers=1`. Batas RAM 512 MB adalah asumsi desain awal; ukur saat runtime dan sesuaikan deployment jika tidak cukup. Leaflet dimuat pada client (wrapper client + `next/dynamic` dengan `ssr: false`). OSM dengan atribusi dan pemakaian tile sesuai ketentuan; peta punya fallback berupa tabel.
 
