@@ -77,18 +77,19 @@ Kendala yang harus dijawab dalam sprint 10–13 Desember:
 | Jangan mencoba endpoint yang tidak didokumentasikan | 13:36:22–13:36:51 | Adapter hanya menggunakan endpoint terdokumentasi. |
 | Visualisasi rekomendasi teks boleh dengan tetap menampilkan teks asli | 13:37:46–13:38:35 | Side-by-side verification; tidak menciptakan zonasi resmi. |
 
-### B. Remaining Technical Questions (belum dikonfirmasi)
+### B. Remaining Technical Questions and Verification Status
 
 Dokumentasi: https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW#intro
 
-Isi detail Postman belum berhasil diverifikasi pada audit sebelumnya. Tidak ada live call yang dilakukan dalam revisi ini. Jangan mengarang endpoint, HTTP method, format login, kode gunung, path JSON atau kuota. Sebelum mengaktifkan mode live, Nafis perlu mencatat dari dokumentasi/contoh resmi:
+Audit PDF resmi pada Pre-Phase 1 memverifikasi dokumentasi endpoint, method, auth boundary, token lifecycle, quota, pagination, Location Awareness, dan WMS. Tidak ada live call yang dilakukan oleh agent. Status berikut harus dibedakan:
 
-- URL/method/auth/parameter, contoh sukses dan error untuk login, aktivitas/rekomendasi, Location Awareness dan (bila dipakai) peta resmi.
-- Identitas gunung pilot, koordinat resmi, timezone/timestamp sumber, bentuk rekomendasi, makna setiap atribut KRB serta kemungkinan banyak hasil/layer atau no coverage.
-- Apakah rekomendasi terkini memiliki geometri terstruktur yang relevan. Jika tidak ada, Jalur A tetap sebagai extension point dan tidak perlu dipaksakan.
-- Token expiry, kuota endpoint, ketentuan cache/retensi dan pembatasan distribusi sesuai NDA, serta cara akses layer peta. Aturan 1 login/jam sudah pasti; TTL cache 5 menit dan cooldown 30 detik adalah kebijakan internal usulan, bukan kuota resmi.
+- **DOCUMENTATION VERIFIED:** endpoint dan bentuk yang tertulis di PDF, termasuk login stakeholder, token subscription-period/`expired_at`, quota `/api/v2` 60/menit dan 5.000/hari, Location Awareness 60/detik per IP, reference volcano, VAR, dan WMS.
+- **LIVE PAYLOAD VERIFIED:** belum dilakukan. Nama field recommendation VAR yang tepat, payload aktual, kode pilot resmi, layer WMS yang diizinkan, dan kesesuaian mapping dengan akses tim masih menunggu controlled smoke test berotorisasi.
+- **APPLICATION POLICY:** guard internal satu percobaan login/jam termasuk gagal, cache TTL, cooldown, pacing, retention, dan mode isolation bukan klaim quota upstream.
 
-Gate live: payload nyata berhasil dinormalisasi dengan fixture/contract test, akses resmi tersedia, NDA dipenuhi, dan tidak ada akses endpoint di luar dokumentasi. Skeleton, DTO internal dan solver tidak perlu menunggu gate tersebut.
+Pertanyaan tersisa hanya yang memerlukan payload/izin live: identitas dan koordinat pilot, nama field recommendation, metadata publication aktual, remark/advisory retention, geometri machine-readable resmi, layer WMS, serta ketentuan NDA untuk retensi/distribusi. Official pilot code dan actual payload dapat diverifikasi melalui authorized minimal smoke test; keduanya bukan prasyarat mustahil sebelum smoke test pertama.
+
+Gate smoke test: akses resmi/NDA, secret di environment aman, allowlist, request minimum, logging aman, dan review Nafis. Gate operasional LIVE terpisah: mapping payload lulus review, cache/error/attribution/security tests lulus, retention/distribution disetujui, dan deployment yang disetujui siap. Mock-first Phase 1 tidak menunggu gate operasional LIVE.
 
 ## Scope & Priority
 
@@ -505,6 +506,10 @@ Demo P0: health → dashboard → bukti MAGMA asli / fixture berlabel → review
 - `docs/API_CONTRACT.md` V1.1 — kontrak internal aktif; v1.0 adalah riwayat pra-briefing.
 - `Klinik MAGMA Api Hackathon 2026 - PVMBG(1).txt` — transkrip TM 10 Desember; timestamp dicantumkan pada tabel temuan. Transkrip otomatis mungkin mengandung kesalahan pengenalan suara; konfirmasi ketentuan yang belum jelas melalui dokumen/panitia.
 - `Peraturan_MAGMA_API_Hack_2026.pdf` — ketentuan kompetisi yang telah dibahas; ikuti versi final panitia dan NDA.
-- Dokumentasi resmi MAGMA Open API V2: https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW#intro — detail endpoint/payload masih gate verifikasi.
+- Dokumentasi resmi MAGMA Open API V2: https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW#intro — endpoint dan aturan yang tertulis di PDF sudah DOCUMENTATION VERIFIED; payload aktual tetap LIVE PAYLOAD VERIFIED: PENDING.
 
-**Keputusan yang masih perlu persetujuan tim:** prioritas P1 portal peternak, branch `dev`, TTL Location Awareness, endpoint/field assessment baru, dan target UX. Semuanya adalah usulan revisi internal, bukan ketentuan tambahan panitia. Setelah review, freeze shared DTO/schema, lalu mulai feature branches. Skeleton dasar boleh segera dibuat tanpa kredensial; implementasi live hanya setelah payload/akses resmi diverifikasi. Nama Engine Lead (Firdaus/Putra) menunggu konfirmasi ketua.
+### Pre-Phase 1 MAGMA documentation alignment
+
+`docs/MAGMA_INTEGRATION_SPEC.md` menjadi rujukan mapping upstream berdasarkan `docs/MAGMA OPEN API V2.pdf`. PDF memverifikasi login stakeholder, token subscription-period, quota `/api/v2` 60/menit dan 5.000/hari, reference volcano, VAR, Location Awareness, dan WMS. Field recommendation pada VAR belum memiliki nama eksplisit pada tabel response sehingga tetap nullable dan menunggu live payload verification. Location Awareness hanya konteks KRB/advisory; `volcano_advisory` bukan KRB level dan `volcano=null` bukan jaminan aman. WMS menghasilkan image, bukan machine-readable polygon. Kontrak internal, solver objectives, product value proposition, dan acceptance criteria tidak berubah.
+
+**Keputusan yang masih perlu persetujuan tim:** prioritas P1 portal peternak, branch `dev`, TTL Location Awareness, endpoint/field assessment baru, dan target UX. Semuanya adalah usulan revisi internal, bukan ketentuan tambahan panitia. Foundation skeleton, shared DTO, migration, dan mock sudah tersedia pada baseline; perubahan kontrak tetap memerlukan gatekeeper. Nama Engine Lead (Firdaus/Putra) menunggu konfirmasi ketua.

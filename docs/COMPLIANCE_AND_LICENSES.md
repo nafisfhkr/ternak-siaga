@@ -125,3 +125,13 @@ AGENTS.md menetapkan pandas tidak dipakai. Pemeriksaan metadata menunjukkan `ort
 - [ ] Lengkapi NDA, dokumentasi resmi MAGMA, kuota, dan izin retensi/distribusi sebelum live.
 - [ ] Review lisensi `pwdlib[argon2]` secara manual (metadata tidak mendeklarasikan).
 - [ ] Ukur RAM dan E2E saat feature branch selesai.
+
+## 9. MAGMA Open API V2 alignment
+
+Dokumentasi resmi lokal `docs/MAGMA OPEN API V2.pdf` telah dibaca untuk Pre-Phase 1 dan diringkas di [MAGMA_INTEGRATION_SPEC.md](MAGMA_INTEGRATION_SPEC.md). Hanya endpoint yang terdokumentasi yang boleh digunakan. Hazard API memakai Bearer token; Geospatial API/WMS tidak memerlukan bearer. Credentials, token, query login, dan payload terbatas tetap server-side dan tidak boleh masuk source, log, fixture, screenshot, cloud storage, atau prompt AI tanpa izin NDA.
+
+Status terbaru: endpoint, auth boundary, token subscription-period/`expired_at`, quota, pagination, Location Awareness, dan WMS adalah **DOCUMENTATION VERIFIED**. Payload aktual, exact VAR recommendation key, official pilot code, authorized layer, machine-readable geometry, dan NDA retention/distribution tetap **LIVE PAYLOAD VERIFIED: PENDING**. Catatan audit historis yang sebelumnya menyebut dokumentasi upstream belum diverifikasi tidak dihapus; status ini menjadi koreksi terbarunya. Controlled authorized smoke test dan operational LIVE enablement adalah dua gate berbeda.
+
+Quota resmi `/api/v2` adalah 60 request/menit dan 5.000 request/hari per app ID, reset harian 00:00 UTC/07:00 WIB, dengan `Retry-After`; Location Awareness memiliki limit 60 request/detik per caller IP. Aplikasi tetap menggunakan guard login internal satu percobaan/jam termasuk gagal, cache-first, pacing, bounded concurrency, dan tanpa retry loop. Quota resmi tidak menghapus batas kompetisi atau kebutuhan otorisasi live.
+
+Attribution live/historical wajib `MAGMA Indonesia, PVMBG` beserta waktu sumber bila tersedia, `fetched_at`, freshness, dan disclaimer non-resmi TernakSiaga. Mock wajib berlabel simulasi. Public API tidak otomatis berarti penyimpanan, retensi, redistribusi, atau cloud hosting data MAGMA diizinkan; NDA dan instruksi panitia tetap menjadi gate.
