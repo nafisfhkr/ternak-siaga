@@ -41,6 +41,24 @@ class Features(DTO):
     location_awareness: StrictBool
 
 
+class LoginRequest(DTO):
+    username: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class StaffUser(DTO):
+    id: StrictInt = Field(gt=0)
+    username: str
+    role: Literal["operator", "coordinator"]
+
+
+class LoginResponse(DTO):
+    access_token: str
+    token_type: Literal["bearer"]
+    expires_in_sec: StrictInt = Field(gt=0)
+    user: StaffUser
+
+
 class HealthResponse(DTO):
     status: Literal["ok"]
     service: Literal["ternaksiaga-api"]
@@ -214,6 +232,8 @@ __all__ = [
     "HealthResponse",
     "LivestockGroup",
     "LocationEvidence",
+    "LoginRequest",
+    "LoginResponse",
     "MagmaSnapshot",
     "Plan",
     "PlanningAssessment",
@@ -221,6 +241,7 @@ __all__ = [
     "ShelterCreate",
     "ShelterPatch",
     "SolveRequest",
+    "StaffUser",
     "Vehicle",
     "VehicleCreate",
     "VehiclePatch",
