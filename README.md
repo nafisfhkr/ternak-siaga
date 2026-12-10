@@ -73,4 +73,4 @@ GitHub Actions pada [.github/workflows/ci.yml](.github/workflows/ci.yml) menjala
 
 ## Kolaborasi
 
-Workflow target yang **menunggu persetujuan tim**: `main` untuk release, `dev` untuk integrasi, `feat/project-foundation` untuk foundation, lalu `feat/backend-core` (Nafis), `feat/engine-solver` (Engine Lead), `feat/inventory-ops` (Echa), dan `feat/frontend-ui` (Arifah). Nama Engine Lead menunggu konfirmasi ketua. Setelah foundation disetujui dan masuk `dev`, anggota membuat branch dari baseline `dev` yang sama. Detail ownership dan PR ada di CONTRIBUTING/AGENTS.
+Workflow target yang **menunggu persetujuan tim**: `main` untuk release, `dev` untuk integrasi, `feat/project-foundation` untuk foundation, lalu `feat/backend-core` (Backend Core dan shared gatekeeper), `feat/engine-solver` (geospatial engine dan solver), `feat/inventory-ops` (inventory, assessment, plans, dan DevOps), serta `feat/frontend-ui` (frontend dan UI/UX). Setelah foundation disetujui dan masuk `dev`, anggota membuat branch dari baseline `dev` yang sama. Detail ownership dan prosedur PR ada di CONTRIBUTING/AGENTS.
