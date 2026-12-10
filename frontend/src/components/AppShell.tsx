@@ -32,10 +32,10 @@ interface AppShellProps {
 }
 
 const NAV_LINKS: Array<{ key: AppNavKey; label: string; href: string }> = [
-  { key: "dashboard", label: "1. Dashboard", href: "/dashboard" },
+  { key: "dashboard", label: "Dashboard", href: "/dashboard" },
   { key: "inventaris", label: "Inventaris", href: "/inventaris" },
-  { key: "verifikasi", label: "2. Verifikasi & Hitung", href: "/verifikasi" },
-  { key: "rencana", label: "3. Hasil & Persetujuan", href: "/rencana" },
+  { key: "verifikasi", label: "Verifikasi & Hitung", href: "/verifikasi" },
+  { key: "rencana", label: "Hasil Rencana", href: "/rencana" },
 ];
 
 export function AppShell({
