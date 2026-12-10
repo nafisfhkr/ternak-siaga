@@ -20,14 +20,20 @@ import { INPUT_BOUNDS } from "@/lib/contractUtils";
 import {
   clearPeternakSession,
   getPeternakToken,
+  getStaffUser,
   savePeternakSession,
 } from "@/lib/session";
-import type { HealthResponse, PeternakStatusResponse } from "@/lib/types";
+import type {
+  HealthResponse,
+  PeternakStatusResponse,
+  StaffUser,
+} from "@/lib/types";
 
 export default function PeternakPortalPage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [token, setToken] = useState<string | null>(null);
+  const [activeStaffUser, setActiveStaffUser] = useState<StaffUser | null>(null);
   const [statusData, setStatusData] = useState<PeternakStatusResponse | null>(
     null
   );
@@ -74,6 +80,7 @@ export default function PeternakPortalPage() {
     let active = true;
     const saved = getPeternakToken();
     if (saved) setToken(saved);
+    setActiveStaffUser(getStaffUser());
 
     getHealth()
       .then((res) => {
@@ -106,6 +113,7 @@ export default function PeternakPortalPage() {
         pin: pin.trim(),
       });
       savePeternakSession(res.access_token, res.group);
+      setActiveStaffUser(null);
       setToken(res.access_token);
       setPin("");
       await loadStatus(res.access_token);
@@ -218,6 +226,25 @@ export default function PeternakPortalPage() {
                 penjemputan yang sudah disetujui.
               </p>
             </div>
+
+            {activeStaffUser && (
+              <div className="rounded-2xl border border-[#ECD67A] bg-[#FEFBEB] p-3.5 text-xs leading-relaxed text-[#664C00]">
+                Anda sedang masuk sebagai{" "}
+                <strong>
+                  {activeStaffUser.role === "coordinator"
+                    ? "Koordinator"
+                    : "Operator"}
+                </strong>{" "}
+                ({activeStaffUser.username}). Masuk dengan PIN peternak di sini
+                akan otomatis mengakhiri sesi petugas.{" "}
+                <Link
+                  href="/dashboard"
+                  className="font-semibold text-[#063B36] underline"
+                >
+                  Kembali ke Dashboard
+                </Link>
+              </div>
+            )}
 
             {mockMode && (
               <div className="rounded-2xl bg-[#F3F5F0] p-3.5 text-xs text-[#5C6B66]">

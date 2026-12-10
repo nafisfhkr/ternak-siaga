@@ -194,6 +194,18 @@ export default function StaffLoginPage() {
                 {submitting ? "Memeriksa kredensial…" : "Masuk"}
               </button>
             </form>
+
+            {health?.features.peternak_portal && (
+              <p className="mt-5 border-t border-[#EDF0E9] pt-4 text-center text-xs text-[#7E8B86]">
+                Perwakilan kelompok ternak?{" "}
+                <Link
+                  href="/peternak"
+                  className="font-semibold text-[#063B36] hover:underline"
+                >
+                  Masuk lewat Portal Peternak
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </main>

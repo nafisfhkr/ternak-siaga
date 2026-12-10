@@ -15,7 +15,10 @@ import type {
 } from "@/lib/types";
 import { useStaffAuth } from "@/lib/useStaffAuth";
 
-function formatShortStatus(status: PlanStatus): string {
+function formatShortStatus(
+  status: PlanStatus,
+  isCoordinator: boolean
+): string {
   switch (status) {
     case "APPROVED":
       return "Disetujui";
@@ -24,7 +27,7 @@ function formatShortStatus(status: PlanStatus): string {
     case "SUPERSEDED":
       return "Digantikan";
     default:
-      return "Draft";
+      return isCoordinator ? "Perlu Setujui" : "Draft";
   }
 }
 
@@ -125,11 +128,17 @@ function PlansContent() {
     }
   }
 
+  const isCoordinator = user?.role === "coordinator";
+
   return (
     <AppShell
       activeNav="rencana"
       title="Hasil Rencana"
-      subtitle="Tinjau hasil alokasi kapasitas, kebutuhan yang belum tertampung, serta persetujuan koordinator."
+      subtitle={
+        isCoordinator
+          ? "Tinjau hasil alokasi kapasitas dan sahkan rencana draft menjadi rencana aktif."
+          : "Tinjau hasil perhitungan alokasi dan bandingkan perubahan versi; persetujuan final dilakukan Koordinator."
+      }
       user={user}
       onLogout={logout}
       health={health}
@@ -219,14 +228,19 @@ function PlansContent() {
                   <ul className="space-y-2">
                     {planList.map((item) => {
                       const active = selectedPlan?.id === item.id;
-                      const statusLabel = formatShortStatus(item.status);
+                      const statusLabel = formatShortStatus(
+                        item.status,
+                        isCoordinator
+                      );
+                      const needsCoordSignoff =
+                        isCoordinator && item.status === "DRAFT";
                       const statusCls = active
-                        ? item.status === "STALE"
+                        ? item.status === "STALE" || needsCoordSignoff
                           ? "bg-[#F7DF6B] text-[#11221E]"
                           : item.status === "APPROVED"
                             ? "bg-[#5B8731] text-white"
                             : "bg-white/15 text-white"
-                        : item.status === "STALE"
+                        : item.status === "STALE" || needsCoordSignoff
                           ? "bg-[#FDF4CF] text-[#6D5100]"
                           : item.status === "APPROVED"
                             ? "bg-[#E7F0E2] text-[#1C4A21]"

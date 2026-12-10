@@ -15,7 +15,6 @@ import {
   LogoutIcon,
   MenuIcon,
   PlanAnalyticsIcon,
-  PortalFarmerIcon,
   SearchIcon,
   VerifyCheckIcon,
 } from "./AppIcons";
@@ -27,8 +26,7 @@ export type AppNavKey =
   | "dashboard"
   | "inventaris"
   | "verifikasi"
-  | "rencana"
-  | "peternak";
+  | "rencana";
 
 interface AppShellProps {
   activeNav: AppNavKey;
@@ -110,8 +108,6 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const showPeternakPortal = health?.features.peternak_portal ?? false;
-
   function handleQuickSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const q = searchQuery.trim().toLowerCase();
@@ -124,8 +120,6 @@ export function AppShell({
       q.includes("setuju")
     ) {
       router.push("/rencana");
-    } else if (q.includes("peternak") || q.includes("portal")) {
-      router.push("/peternak");
     } else {
       router.push("/inventaris");
     }
@@ -160,22 +154,6 @@ export function AppShell({
               </li>
             );
           })}
-
-          {showPeternakPortal && (
-            <li>
-              <Link
-                href="/peternak"
-                onClick={() => setMobileOpen(false)}
-                className={`ap-nav-item${
-                  activeNav === "peternak" ? " is-active" : ""
-                }`}
-                aria-current={activeNav === "peternak" ? "page" : undefined}
-              >
-                <PortalFarmerIcon className="h-[18px] w-[18px] shrink-0" />
-                <span>Portal Peternak</span>
-              </Link>
-            </li>
-          )}
         </ul>
       </nav>
     </div>

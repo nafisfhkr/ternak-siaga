@@ -147,6 +147,9 @@ export default function DashboardPage() {
     (g) => g.staging?.status === "PENDING_REVIEW"
   );
   const latestPlan = plans[0] ?? null;
+  const isCoordinator = user?.role === "coordinator";
+  const draftPlans = plans.filter((p) => p.status === "DRAFT");
+  const activeApprovedPlan = plans.find((p) => p.status === "APPROVED") ?? null;
 
   // Percentage calculations for Air Pay SVG Donut Gauges
   const shelterCoveragePct =
@@ -197,8 +200,20 @@ export default function DashboardPage() {
   return (
     <AppShell
       activeNav="dashboard"
-      title="Dashboard Kesiapsiagaan"
-      subtitle="Pantau aktivitas gunung api, kesiapan kapasitas armada & shelter, serta item yang perlu ditinjau."
+      title={
+        !user
+          ? "Dashboard Kesiapsiagaan"
+          : isCoordinator
+            ? "Dashboard Koordinator"
+            : "Dashboard Operator"
+      }
+      subtitle={
+        !user
+          ? "Pantau aktivitas gunung api dan kesiapan kapasitas evakuasi ternak."
+          : isCoordinator
+            ? "Tinjau kecukupan kapasitas dan rencana evakuasi yang menunggu persetujuan final."
+            : "Kelola kesiapan inventaris, laporan peternak, serta verifikasi perubahan lapangan."
+      }
       user={user}
       onLogout={logout}
       health={health}
@@ -245,6 +260,39 @@ export default function DashboardPage() {
               onDismiss={() => setMagmaNotice(null)}
             />
           )}
+
+          {/* Coordinator Approval Spotlight Banner (only when a DRAFT plan awaits sign-off) */}
+          {isCoordinator && draftPlans.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#DCE6D4] bg-[#F3F5F0] px-5 py-4">
+              <div>
+                <p className="text-sm font-bold text-[#11221E]">
+                  {draftPlans.length} rencana menunggu persetujuan Anda
+                </p>
+                <p className="mt-0.5 text-xs text-[#5C6B66] tabular-nums">
+                  Rencana #{draftPlans[0].id} · teralokasi{" "}
+                  {draftPlans[0].summary.total_allocated}/
+                  {draftPlans[0].summary.total_livestock_ready} ekor sapi siap
+                  untuk disahkan.
+                </p>
+              </div>
+              <Link
+                href={`/rencana?id=${draftPlans[0].id}`}
+                className="ap-btn"
+              >
+                Tinjau &amp; Setujui
+              </Link>
+            </div>
+          )}
+
+          {isCoordinator &&
+            draftPlans.length === 0 &&
+            latestPlan?.status === "STALE" && (
+              <div className="rounded-[20px] border border-[#ECD67A] bg-[#FEFBEB] px-5 py-3.5 text-xs text-[#664C00]">
+                Rencana aktif sebelumnya (Rencana #{latestPlan.id}) berstatus{" "}
+                <strong>STALE</strong> — menunggu hasil verifikasi &amp; hitung
+                ulang sebelum persetujuan baru.
+              </div>
+            )}
 
           {/* AIR PAY 2-COLUMN ASYMMETRIC DASHBOARD GRID */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -317,47 +365,96 @@ export default function DashboardPage() {
                 )}
               </section>
 
-              {/* Activity & Review History Card */}
+              {/* Role-Focused Left Lower Card */}
               <section
                 className="ap-card flex-1 p-5"
-                aria-label="Daftar pengecualian dan rencana terakhir"
+                aria-label={
+                  isCoordinator
+                    ? "Antrean persetujuan dan riwayat rencana"
+                    : "Tugas lapangan dan item perlu diverifikasi"
+                }
               >
                 <h2 className="ap-section-kicker">
-                  Perlu Tinjauan &amp; Riwayat
+                  {isCoordinator
+                    ? "Antrean Persetujuan & Riwayat Rencana"
+                    : "Tugas Lapangan & Verifikasi"}
                 </h2>
 
-                  {(evaluation?.blockers ?? []).length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      {evaluation?.blockers.map((b) => (
-                        <div
-                          key={b.code}
-                          className="rounded-xl border border-[#F3C0C0] bg-[#FDF2F2] px-3.5 py-2.5 text-xs text-[#8F1D1D]"
-                        >
-                          <strong className="mr-1.5">{b.code}:</strong>
-                          {b.message}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {pendingStagingGroups.length > 0 && (
-                    <div className="mt-3 rounded-xl border border-[#ECD67A] bg-[#FEFBEB] px-3.5 py-2.5 text-xs text-[#664C00]">
-                      <strong>
-                        {pendingStagingGroups.length} laporan peternak (P1)
-                      </strong>{" "}
-                      menunggu review di{" "}
-                      <Link
-                        href="/inventaris"
-                        className="font-semibold underline"
+                {(evaluation?.blockers ?? []).length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {evaluation?.blockers.map((b) => (
+                      <div
+                        key={b.code}
+                        className="rounded-xl border border-[#F3C0C0] bg-[#FDF2F2] px-3.5 py-2.5 text-xs text-[#8F1D1D]"
                       >
-                        Inventaris
-                      </Link>
-                      .
-                    </div>
-                  )}
+                        <strong className="mr-1.5">{b.code}:</strong>
+                        {b.message}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
+                {!isCoordinator && pendingStagingGroups.length > 0 && (
+                  <div className="mt-3 rounded-xl border border-[#ECD67A] bg-[#FEFBEB] px-3.5 py-2.5 text-xs text-[#664C00]">
+                    <strong>
+                      {pendingStagingGroups.length} laporan peternak
+                    </strong>{" "}
+                    menunggu review di{" "}
+                    <Link
+                      href="/inventaris"
+                      className="font-semibold underline"
+                    >
+                      Inventaris
+                    </Link>
+                    .
+                  </div>
+                )}
+
+                {isCoordinator ? (
                   <div className="mt-4 divide-y divide-[#EDF0E9]">
-                    {/* Latest Plan Row */}
+                    {loading && plans.length === 0 ? (
+                      <p className="py-4 text-xs text-[#7E8B86]">
+                        Memuat riwayat rencana…
+                      </p>
+                    ) : plans.length === 0 ? (
+                      <p className="py-4 text-xs text-[#7E8B86]">
+                        Belum ada rencana tersimpan. Rencana yang dihitung
+                        operator akan muncul di sini untuk disetujui.
+                      </p>
+                    ) : (
+                      plans.slice(0, 4).map((p) => (
+                        <Link
+                          key={p.id}
+                          href={`/rencana?id=${p.id}`}
+                          className="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-[#F3F5F0]/60"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="ap-icon-box">
+                              <PlanAnalyticsIcon className="h-[18px] w-[18px]" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[#11221E]">
+                                Rencana #{p.id}
+                              </p>
+                              <div className="mt-0.5">
+                                <PlanStatusBadge status={p.status} />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="shrink-0 text-right tabular-nums">
+                            <p className="text-sm font-bold text-[#11221E]">
+                              {p.summary.total_allocated} ekor
+                            </p>
+                            <p className="text-[11px] text-[#7E8B86]">
+                              kurang {p.summary.shelter_shortfall}
+                            </p>
+                          </div>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-4 divide-y divide-[#EDF0E9]">
                     {latestPlan && (
                       <Link
                         href={`/rencana?id=${latestPlan.id}`}
@@ -387,10 +484,9 @@ export default function DashboardPage() {
                       </Link>
                     )}
 
-                    {/* Needs-review Exception Items */}
                     {loading && !evaluation ? (
                       <p className="py-4 text-xs text-[#7E8B86]">
-                        Memuat evaluasi perubahan…
+                        Memuat daftar verifikasi…
                       </p>
                     ) : needsReviewItems.length === 0 ? (
                       <div className="py-4 text-xs text-[#5B8731]">
@@ -421,12 +517,13 @@ export default function DashboardPage() {
                             </div>
                           </div>
                           <span className="px-pill px-pill-stale shrink-0">
-                            Tinjau
+                            Verifikasi
                           </span>
                         </Link>
                       ))
                     )}
                   </div>
+                )}
               </section>
             </div>
 
@@ -442,9 +539,15 @@ export default function DashboardPage() {
                     Statistik Kapasitas &amp; Kesiapan
                   </h2>
                   <span className="rounded-xl bg-[#F3F5F0] px-3 py-1.5 text-xs font-semibold text-[#11221E] tabular-nums">
-                    {needsReviewItems.length > 0
-                      ? `${needsReviewItems.length} perlu tinjauan`
-                      : "Semua siap"}
+                    {isCoordinator
+                      ? draftPlans.length > 0
+                        ? `${draftPlans.length} draft menunggu persetujuan`
+                        : activeApprovedPlan
+                          ? `Rencana #${activeApprovedPlan.id} aktif`
+                          : "Belum ada rencana aktif"
+                      : needsReviewItems.length > 0
+                        ? `${needsReviewItems.length} perlu verifikasi`
+                        : "Semua siap"}
                   </span>
                 </div>
 

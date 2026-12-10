@@ -31,6 +31,7 @@ export function getStaffUser(): StaffUser | null {
 
 export function saveStaffSession(token: string, user: StaffUser): void {
   if (typeof window === "undefined") return;
+  clearPeternakSession();
   window.sessionStorage.setItem(STAFF_TOKEN_KEY, token);
   window.sessionStorage.setItem(STAFF_USER_KEY, JSON.stringify(user));
 }
@@ -62,6 +63,7 @@ export function savePeternakSession(
   group: PeternakGroupMeta
 ): void {
   if (typeof window === "undefined") return;
+  clearStaffSession();
   window.sessionStorage.setItem(PETERNAK_TOKEN_KEY, token);
   window.sessionStorage.setItem(PETERNAK_GROUP_KEY, JSON.stringify(group));
 }
