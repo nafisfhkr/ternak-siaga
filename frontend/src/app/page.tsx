@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getHealth } from "@/lib/api";
+import type { HealthResponse } from "@/lib/types";
+import { InventoryBentoSection } from "@/components/InventoryBentoSection";
+import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
 
 const VIDEO_URL =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_083109_283f3553-e28f-428b-a723-d639c617eb2b.mp4";
@@ -8,16 +12,34 @@ const VIDEO_URL =
 const FADE_DURATION = 0.5;
 
 const NAV_ITEMS = [
-  { label: "Home", href: "#home", active: true },
-  { label: "Studio", href: "#studio", active: false },
-  { label: "About", href: "#about", active: false },
-  { label: "Journal", href: "#journal", active: false },
-  { label: "Reach Us", href: "#reach-us", active: false },
+  { label: "Beranda", href: "#beranda", active: true },
+  { label: "Inventaris", href: "#inventaris", active: false },
+  { label: "Logistik", href: "#logistik", active: false },
+  { label: "Skenario", href: "#skenario", active: false },
+  { label: "Kepatuhan", href: "#kepatuhan", active: false },
 ] as const;
 
 export default function Home() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [healthError, setHealthError] = useState(false);
 
+  // Fetch backend /health cleanly (never contacts MAGMA upstream from browser)
+  useEffect(() => {
+    let active = true;
+    getHealth()
+      .then((res) => {
+        if (active) setHealth(res);
+      })
+      .catch(() => {
+        if (active) setHealthError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Custom requestAnimationFrame fade-in / fade-out manual video loop
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -79,38 +101,28 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#FFFFFF]">
-      {/* Background Video Layer (z-0) */}
-      <div
-        className="pointer-events-none absolute z-0"
-        style={{ inset: "auto 0 0 0", top: "300px" }}
-        aria-hidden="true"
+    <div className="relative min-h-screen w-full bg-[#FFFFFF]">
+      <a
+        href="#beranda"
+        className="visually-hidden fixed top-3 left-3 z-50 rounded-full bg-[#000000] px-4 py-2 text-xs text-[#FFFFFF]"
       >
-        <video
-          ref={videoRef}
-          src={VIDEO_URL}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          className="h-full w-full object-cover"
-          style={{ opacity: 0 }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
-      </div>
+        Lewati ke konten utama
+      </a>
 
-      {/* Navigation Bar (z-10) */}
-      <header className="relative z-10 w-full">
+      {/* Navigation Bar (z-20 over hero top) */}
+      <header className="absolute inset-x-0 top-0 z-20 w-full">
         <nav
-          aria-label="Primary"
-          className="mx-auto flex max-w-7xl items-center justify-between px-8 py-6"
+          aria-label="Utama"
+          className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 sm:px-8"
         >
           <a
-            href="#home"
+            href="#beranda"
             className="font-serif text-3xl tracking-tight text-[#000000]"
           >
-            Aethera
-            <sup className="ml-0.5 text-sm align-super">®</sup>
+            TernakSiaga
+            <sup className="ml-1 font-sans text-[10px] font-medium tracking-wider text-[#6F6F6F] align-super">
+              DSS
+            </sup>
           </a>
 
           <ul className="hidden items-center gap-8 md:flex">
@@ -128,42 +140,77 @@ export default function Home() {
             ))}
           </ul>
 
-          <button
-            type="button"
-            className="cursor-pointer rounded-full bg-[#000000] px-6 py-2.5 text-sm text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000000]"
+          <a
+            href="#inventaris"
+            className="rounded-full bg-[#000000] px-6 py-2.5 text-sm text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03]"
           >
-            Begin Journey
-          </button>
+            Lihat Simulasi
+          </a>
         </nav>
       </header>
 
-      {/* Hero Section (z-10) */}
-      <main
-        id="home"
-        className="relative z-10 flex flex-col items-center justify-center px-6 pb-40 text-center"
-        style={{ paddingTop: "calc(8rem - 75px)" }}
-      >
-        <h1
-          className="animate-fade-rise max-w-7xl font-serif text-5xl font-normal text-[#000000] sm:text-7xl md:text-8xl"
-          style={{ lineHeight: 0.95, letterSpacing: "-2.46px" }}
+      <main id="beranda">
+        {/* Fullscreen Editorial Video Hero Section */}
+        <section
+          aria-labelledby="hero-heading"
+          className="relative min-h-screen w-full overflow-hidden bg-[#FFFFFF] pt-[84px]"
         >
-          Beyond <em className="italic text-[#6F6F6F]">silence,</em> we build{" "}
-          <em className="italic text-[#6F6F6F]">the eternal.</em>
-        </h1>
+          {/* Background Video Layer (z-0) */}
+          <div
+            className="pointer-events-none absolute z-0"
+            style={{ inset: "auto 0 0 0", top: "300px" }}
+            aria-hidden="true"
+          >
+            <video
+              ref={videoRef}
+              src={VIDEO_URL}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              className="h-full w-full object-cover"
+              style={{ opacity: 0 }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+          </div>
 
-        <p className="animate-fade-rise-delay mt-8 max-w-2xl text-base leading-relaxed text-[#6F6F6F] sm:text-lg">
-          Building platforms for brilliant minds, fearless makers, and
-          thoughtful souls. Through the noise, we craft digital havens for deep
-          work and pure flows.
-        </p>
+          {/* Hero Copy (z-10) */}
+          <div
+            className="relative z-10 flex flex-col items-center justify-center px-6 pb-40 text-center"
+            style={{ paddingTop: "calc(8rem - 75px)" }}
+          >
+            <h1
+              id="hero-heading"
+              className="animate-fade-rise max-w-7xl font-serif text-5xl font-normal text-[#000000] sm:text-7xl md:text-8xl"
+              style={{ lineHeight: 0.95, letterSpacing: "-2.46px" }}
+            >
+              Saat gunung <em className="italic text-[#6F6F6F]">berbicara,</em>{" "}
+              logistik ternak{" "}
+              <em className="italic text-[#6F6F6F]">telah siap.</em>
+            </h1>
 
-        <button
-          type="button"
-          className="animate-fade-rise-delay-2 mt-12 cursor-pointer rounded-full bg-[#000000] px-14 py-5 text-base text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000000]"
-        >
-          Begin Journey
-        </button>
+            <p className="animate-fade-rise-delay mt-8 max-w-2xl text-base leading-relaxed text-[#6F6F6F] sm:text-lg">
+              Sistem dukungan keputusan alokasi evakuasi ternak lereng gunung
+              api berbasis bukti MAGMA Indonesia dan optimasi OR-Tools CP-SAT —
+              agar keselamatan warga tak tertunda oleh kekhawatiran terhadap
+              ternak.
+            </p>
+
+            <a
+              href="#inventaris"
+              className="animate-fade-rise-delay-2 mt-12 inline-flex items-center justify-center rounded-full bg-[#000000] px-14 py-5 text-base text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03]"
+            >
+              Jelajahi Inventaris
+            </a>
+          </div>
+        </section>
+
+        {/* Bento Grid: Inventaris Ternak, Armada, Shelter & Pengecualian Lereng */}
+        <InventoryBentoSection />
       </main>
+
+      {/* Mandatory Compliance & Live /health Attribution Footer */}
+      <MagmaAttributionBar health={health} healthError={healthError} />
     </div>
   );
 }
