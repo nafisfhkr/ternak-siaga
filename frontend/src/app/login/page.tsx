@@ -7,7 +7,6 @@ import { VerifyCheckIcon } from "@/components/AppIcons";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
-import { PlanModeBadge } from "@/components/StatusBadge";
 import { getHealth, isMockApiMode, loginStaff } from "@/lib/api";
 import { saveStaffSession } from "@/lib/session";
 import type { HealthResponse } from "@/lib/types";
@@ -63,13 +62,6 @@ export default function StaffLoginPage() {
         >
           <BrandLogo className="h-8 w-auto" priority />
         </Link>
-
-        <div className="flex items-center gap-2.5">
-          <PlanModeBadge mode={health?.plan_mode ?? "SIMULATION"} />
-          <Link href="/dashboard" className="ap-btn-secondary min-h-[38px] text-xs">
-            Ke Dashboard
-          </Link>
-        </div>
       </header>
 
       {/* Main Split Card inside Crisp White Container */}
@@ -131,21 +123,16 @@ export default function StaffLoginPage() {
             </div>
 
             {mockMode && (
-              <div className="mt-5 rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] p-4 text-xs leading-relaxed text-[#11221E]">
-                <p className="font-bold text-[#063B36]">
-                  Mode Simulasi Frontend Aktif
-                </p>
-                <p className="mt-1 text-[#5C6B66]">
-                  Masukkan username mengandung{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#063B36]">
-                    koordinator
-                  </code>{" "}
-                  untuk peran Koordinator, atau{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#063B36]">
-                    operator
-                  </code>{" "}
-                  untuk peran Operator dengan kata sandi simulasi apa saja.
-                </p>
+              <div className="mt-5 rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] p-4 text-xs leading-relaxed text-[#5C6B66]">
+                Gunakan username{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#063B36]">
+                  koordinator
+                </code>{" "}
+                atau{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#063B36]">
+                  operator
+                </code>{" "}
+                dengan kata sandi bebas untuk mencoba akun pratinjau.
               </div>
             )}
 

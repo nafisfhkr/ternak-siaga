@@ -90,8 +90,8 @@ export default function InventoryPage() {
   return (
     <AppShell
       activeNav="inventaris"
-      title="Manajemen Inventaris & Aturan Akses"
-      subtitle="Kelola kelompok ternak sapi, armada angkut, kandang pengungsian, aturan pengecualian, serta antrean verifikasi laporan peternak."
+      title="Inventaris & Aturan Akses"
+      subtitle="Kelola kelompok ternak, armada angkut, kandang pengungsian, serta aturan pengecualian."
       user={user}
       onLogout={logout}
       health={health}
@@ -100,14 +100,14 @@ export default function InventoryPage() {
       planMode={snapshot?.plan_mode ?? health?.plan_mode}
       actions={
         token ? (
-          <>
-            <Link href="/dashboard" className="px-btn-secondary">
-              Kembali ke Dashboard
-            </Link>
-            <Link href="/verifikasi" className="px-btn">
-              Verifikasi &amp; Hitung Rencana
-            </Link>
-          </>
+          <button
+            type="button"
+            onClick={() => void loadInventory()}
+            disabled={loading}
+            className="ap-btn-secondary"
+          >
+            {loading ? "Memuat…" : "Muat Ulang"}
+          </button>
         ) : null
       }
     >
@@ -132,13 +132,6 @@ export default function InventoryPage() {
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-[#EDF0E9] bg-[#F3F5F0] px-4 py-3 text-xs text-[#5C6B66]">
-            <strong className="text-[#11221E]">Catatan Konsistensi:</strong>{" "}
-            Setiap perubahan inventaris material atau penerimaan staging
-            otomatis menaikkan revisi data dan menandai rencana aktif sebelumnya
-            menjadi <strong className="text-[#063B36]">STALE</strong>.
-          </div>
-
           {Boolean(error) && (
             <ErrorBanner
               error={error}
@@ -240,15 +233,6 @@ export default function InventoryPage() {
                 Aturan Pengecualian ({exclusions.length})
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => void loadInventory()}
-              disabled={loading}
-              className="ap-btn-secondary min-h-[38px] text-xs"
-            >
-              {loading ? "Memuat…" : "Muat Ulang Data"}
-            </button>
           </div>
 
           {activeTab === "groups" && (

@@ -136,18 +136,6 @@ function PlansContent() {
       healthError={healthError}
       source={assessment?.snapshot.source ?? null}
       planMode={selectedPlan?.source_modes.plan_mode ?? health?.plan_mode}
-      actions={
-        token ? (
-          <>
-            <Link href="/dashboard" className="ap-btn-secondary">
-              Dashboard
-            </Link>
-            <Link href="/verifikasi" className="ap-btn">
-              Hitung Rencana Baru
-            </Link>
-          </>
-        ) : null
-      }
     >
       {!ready ? (
         <div className="ap-card p-6 text-sm text-[#7E8B86]">

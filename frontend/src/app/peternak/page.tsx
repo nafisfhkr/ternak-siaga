@@ -7,7 +7,6 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
 import {
   FreshnessBadge,
-  PlanModeBadge,
   StagingStatusBadge,
 } from "@/components/StatusBadge";
 import {
@@ -168,20 +167,15 @@ export default function PeternakPortalPage() {
           <BrandLogo className="h-7 w-auto" priority />
         </Link>
 
-        <div className="flex items-center gap-2">
-          <PlanModeBadge
-            mode={statusData?.plan_mode ?? health?.plan_mode ?? "SIMULATION"}
-          />
-          {token && (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="ap-btn-secondary min-h-[38px] px-3 text-xs"
-            >
-              Keluar
-            </button>
-          )}
-        </div>
+        {token && (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="ap-btn-secondary min-h-[38px] px-3 text-xs"
+          >
+            Keluar
+          </button>
+        )}
       </header>
 
       <main className="mx-auto my-2 w-full max-w-xl flex-1 space-y-4 rounded-[26px] border border-[#E8ECE4] bg-white p-4 shadow-[0_12px_36px_rgba(17,34,30,0.035)] sm:p-6">
@@ -226,17 +220,15 @@ export default function PeternakPortalPage() {
             </div>
 
             {mockMode && (
-              <div className="rounded-2xl bg-[#F3F5F0] p-3.5 text-xs text-[#11221E]">
-                <strong className="text-[#063B36]">Simulasi Lokal:</strong>{" "}
-                gunakan kode kelompok{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 font-semibold">
+              <div className="rounded-2xl bg-[#F3F5F0] p-3.5 text-xs text-[#5C6B66]">
+                Contoh akses:{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#063B36]">
                   KLP-DEMO-01
                 </code>{" "}
-                dan PIN 6 digit (mis.{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 font-semibold">
+                · PIN{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#063B36]">
                   482910
                 </code>
-                ).
               </div>
             )}
 
@@ -339,8 +331,7 @@ export default function PeternakPortalPage() {
               {statusData.pickup_plan ? (
                 <div className="mt-3 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-pill">RENCANA DISETUJUI</span>
-                    <PlanModeBadge mode={statusData.pickup_plan.plan_mode} />
+                    <span className="px-pill">Rencana Disetujui</span>
                   </div>
                   <p className="text-xs leading-relaxed text-[#7E8B86]">
                     {statusData.pickup_plan.notice}
@@ -475,13 +466,14 @@ export default function PeternakPortalPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="ap-section-kicker">Ringkasan Aktivitas MAGMA</h2>
-                {statusData.magma_summary ? (
+                {statusData.magma_summary &&
+                statusData.magma_summary.source.freshness !== "FRESH" ? (
                   <FreshnessBadge
                     freshness={statusData.magma_summary.source.freshness}
                   />
-                ) : (
+                ) : !statusData.magma_summary ? (
                   <FreshnessBadge freshness="UNAVAILABLE" />
-                )}
+                ) : null}
               </div>
 
               {statusData.magma_summary ? (

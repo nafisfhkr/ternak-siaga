@@ -162,7 +162,7 @@ export function VehiclesPanel({
                 maxLength={INPUT_BOUNDS.MAX_NAME_LEN}
                 value={form.label}
                 onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-                placeholder="mis. Truk 06 (simulasi)"
+                placeholder="mis. Truk Angkut 06"
                 className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
               />
             </div>

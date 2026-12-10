@@ -10,8 +10,6 @@ import type {
   StaffUser,
 } from "@/lib/types";
 import {
-  ArrowRightIcon,
-  CalendarIcon,
   GridDashboardIcon,
   InventoryBoxIcon,
   LogoutIcon,
@@ -102,17 +100,6 @@ export function AppShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [dateLabel, setDateLabel] = useState("Hari ini");
-
-  useEffect(() => {
-    setDateLabel(
-      new Date().toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      })
-    );
-  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -123,8 +110,6 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const effectiveMode = planMode ?? health?.plan_mode ?? "SIMULATION";
-  const isOperational = effectiveMode === "OPERATIONAL";
   const showPeternakPortal = health?.features.peternak_portal ?? false;
 
   function handleQuickSearch(e: FormEvent<HTMLFormElement>) {
@@ -133,7 +118,11 @@ export function AppShell({
     if (!q) return;
     if (q.includes("verif") || q.includes("hitung") || q.includes("magma")) {
       router.push("/verifikasi");
-    } else if (q.includes("rencana") || q.includes("plan") || q.includes("setuju")) {
+    } else if (
+      q.includes("rencana") ||
+      q.includes("plan") ||
+      q.includes("setuju")
+    ) {
       router.push("/rencana");
     } else if (q.includes("peternak") || q.includes("portal")) {
       router.push("/peternak");
@@ -143,85 +132,53 @@ export function AppShell({
   }
 
   const sidebarContent = (
-    <>
-      <div>
-        <Link
-          href="/"
-          aria-label="TernakSiaga Beranda"
-          className="ap-brand"
-          onClick={() => setMobileOpen(false)}
-        >
-          <BrandLogo className="h-8 w-auto" priority />
-        </Link>
+    <div>
+      <Link
+        href="/"
+        aria-label="TernakSiaga Beranda"
+        className="ap-brand"
+        onClick={() => setMobileOpen(false)}
+      >
+        <BrandLogo className="h-8 w-auto" priority />
+      </Link>
 
-        <nav aria-label="Navigasi operasional">
-          <ul className="ap-nav-list">
-            {NAV_LINKS.map((item) => {
-              const active = item.key === activeNav;
-              return (
-                <li key={item.key}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`ap-nav-item${active ? " is-active" : ""}`}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {item.icon("h-[18px] w-[18px] shrink-0")}
-                    <span>{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-
-            {showPeternakPortal && (
-              <li>
+      <nav aria-label="Navigasi operasional">
+        <ul className="ap-nav-list">
+          {NAV_LINKS.map((item) => {
+            const active = item.key === activeNav;
+            return (
+              <li key={item.key}>
                 <Link
-                  href="/peternak"
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`ap-nav-item${
-                    activeNav === "peternak" ? " is-active" : ""
-                  }`}
-                  aria-current={activeNav === "peternak" ? "page" : undefined}
+                  className={`ap-nav-item${active ? " is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
                 >
-                  <PortalFarmerIcon className="h-[18px] w-[18px] shrink-0" />
-                  <span>Portal Peternak</span>
+                  {item.icon("h-[18px] w-[18px] shrink-0")}
+                  <span>{item.label}</span>
                 </Link>
               </li>
-            )}
-          </ul>
-        </nav>
-      </div>
+            );
+          })}
 
-      {/* Bottom Dark Forest-Teal Aurora Card */}
-      <div className="ap-aurora-card mx-2 mt-6 p-4">
-        <span className="block text-sm font-semibold tracking-tight text-white">
-          {isOperational ? "Mode Operasional" : "Mode Simulasi"}
-        </span>
-        <p className="mt-1.5 text-[11.5px] leading-relaxed text-white/75">
-          {isOperational
-            ? "Terhubung dengan bukti MAGMA terverifikasi untuk pilot aktif."
-            : "Lingkungan latihan terisolasi — verifikasi & hitung alokasi CP-SAT."}
-        </p>
-
-        <div className="mt-4 flex items-center gap-2">
-          <Link
-            href="/verifikasi"
-            onClick={() => setMobileOpen(false)}
-            className="inline-flex h-9 flex-1 items-center justify-center rounded-xl bg-white px-3 text-xs font-semibold text-[#063B36] transition-transform hover:scale-[1.02]"
-          >
-            Hitung Rencana
-          </Link>
-          <Link
-            href="/rencana"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Lihat hasil rencana"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition-colors hover:bg-white/25"
-          >
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-    </>
+          {showPeternakPortal && (
+            <li>
+              <Link
+                href="/peternak"
+                onClick={() => setMobileOpen(false)}
+                className={`ap-nav-item${
+                  activeNav === "peternak" ? " is-active" : ""
+                }`}
+                aria-current={activeNav === "peternak" ? "page" : undefined}
+              >
+                <PortalFarmerIcon className="h-[18px] w-[18px] shrink-0" />
+                <span>Portal Peternak</span>
+              </Link>
+            </li>
+          )}
+        </ul>
+      </nav>
+    </div>
   );
 
   return (
@@ -279,7 +236,7 @@ export function AppShell({
               className="fixed inset-0 bg-[#063B36]/35 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
-            <div className="relative z-10 flex w-[264px] max-w-[82vw] flex-col justify-between bg-[#F2F4EF] p-4 shadow-2xl">
+            <div className="relative z-10 flex w-[264px] max-w-[82vw] flex-col bg-[#F2F4EF] p-4 shadow-2xl">
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -290,7 +247,7 @@ export function AppShell({
                   <CloseIcon />
                 </button>
               </div>
-              <div className="flex flex-1 flex-col justify-between overflow-y-auto pl-2">
+              <div className="flex-1 overflow-y-auto pl-2">
                 {sidebarContent}
               </div>
             </div>
@@ -299,7 +256,7 @@ export function AppShell({
 
         {/* Right Crisp White Inset Rounded Workspace */}
         <div className="ap-workspace">
-          {/* Top Utility Bar (Search + Date/Mode + User Profile) */}
+          {/* Top Utility Bar (Search + User Profile only — zero filler pills) */}
           <header className="ap-topbar">
             <form
               onSubmit={handleQuickSearch}
@@ -308,7 +265,7 @@ export function AppShell({
             >
               <SearchIcon className="h-4 w-4 shrink-0" />
               <label htmlFor="ap-quick-search" className="sr-only">
-                Cari modul atau inventaris
+                Cari halaman atau inventaris
               </label>
               <input
                 id="ap-quick-search"
@@ -319,22 +276,7 @@ export function AppShell({
               />
             </form>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="ap-util-pill tabular-nums">
-                <span>{dateLabel}</span>
-                <CalendarIcon className="h-4 w-4 text-[#063B36]" />
-              </span>
-
-              <span
-                className={`ap-util-pill text-xs font-semibold ${
-                  isOperational
-                    ? "bg-[#E7F0E2] text-[#1C4A21]"
-                    : "bg-[#FDF4CF] text-[#6D5100]"
-                }`}
-              >
-                {isOperational ? "OPERASIONAL" : "SIMULASI"}
-              </span>
-
+            <div className="flex items-center gap-2.5">
               {user ? (
                 <div className="ap-user-pill">
                   <span className="ap-avatar" aria-hidden="true">
@@ -391,7 +333,7 @@ export function AppShell({
             {children}
           </main>
 
-          {/* Calm Air Pay App Attribution Bar */}
+          {/* Quiet Mandatory Attribution Footer */}
           <div className="mt-8">
             <MagmaAttributionBar
               variant="app"

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   PlanAnalyticsIcon,
-  PlusIcon,
   RefreshIcon,
   VerifyCheckIcon,
 } from "@/components/AppIcons";
@@ -190,30 +189,22 @@ export default function DashboardPage() {
   ];
 
   const isMock = snapshot?.source.magma_source_mode === "MOCK";
+  const showFreshnessWarning =
+    snapshot?.source.freshness === "STALE" ||
+    snapshot?.source.freshness === "UNAVAILABLE";
+  const hasHeroPills = Boolean(snapshot?.status_level) || showFreshnessWarning;
 
   return (
     <AppShell
       activeNav="dashboard"
       title="Dashboard Kesiapsiagaan"
-      subtitle="Tahap 1 dari 3 — Pantau aktivitas MAGMA, kapasitas armada & shelter, serta item yang memerlukan verifikasi."
+      subtitle="Pantau aktivitas gunung api, kesiapan kapasitas armada & shelter, serta item yang perlu ditinjau."
       user={user}
       onLogout={logout}
       health={health}
       healthError={healthError}
       source={snapshot?.source ?? null}
       planMode={evaluation?.plan_mode ?? health?.plan_mode}
-      actions={
-        token ? (
-          <>
-            <Link href="/inventaris" className="ap-btn-secondary">
-              Kelola Inventaris
-            </Link>
-            <Link href="/verifikasi" className="ap-btn">
-              Verifikasi &amp; Hitung
-            </Link>
-          </>
-        ) : null
-      }
     >
       {!ready ? (
         <div className="ap-card p-6 text-sm text-[#7E8B86]">
@@ -294,21 +285,24 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                {/* Activity Level & Freshness Pill Strip */}
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-[#F7DF6B] px-2.5 py-0.5 text-[11px] font-bold text-[#11221E]">
-                    {snapshot?.status_level ?? "Aktivitas belum tersedia"}
-                  </span>
-                  <FreshnessBadge
-                    freshness={snapshot?.source.freshness ?? "UNAVAILABLE"}
-                  />
-                </div>
+                {/* Show activity level / warning pill ONLY when actual data or stale/unavailable exists */}
+                {hasHeroPills && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    {snapshot?.status_level && (
+                      <span className="inline-flex items-center rounded-full bg-[#F7DF6B] px-2.5 py-0.5 text-[11px] font-bold text-[#11221E]">
+                        {snapshot.status_level}
+                      </span>
+                    )}
+                    {showFreshnessWarning && snapshot && (
+                      <FreshnessBadge freshness={snapshot.source.freshness} />
+                    )}
+                  </div>
+                )}
 
-                {/* Original MAGMA Recommendation Text (mandatory verbatim display) */}
+                {/* Original Recommendation Text (mandatory verbatim display) */}
                 <div className="mt-4 rounded-2xl border border-white/12 bg-white/8 p-3.5 backdrop-blur-xs">
                   <p className="text-[10.5px] font-semibold tracking-wider text-[#F7DF6B] uppercase">
-                    Rekomendasi Asli (
-                    {isMock ? "Contoh Simulasi" : "MAGMA Indonesia, PVMBG"})
+                    {isMock ? "Rekomendasi" : "Rekomendasi MAGMA (PVMBG)"}
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-white/90">
                     {snapshot?.recommendation_text ??
@@ -316,37 +310,21 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
-                {/* Bottom Fingerprint & Timestamp Row (Air Pay 'Account number' equivalent) */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-3.5 text-[11px] text-white/70 tabular-nums">
-                  <span>
-                    Diambil: {formatShortTime(snapshot?.source.fetched_at)}
-                  </span>
-                  {evaluation && (
-                    <span className="font-mono text-white/85">
-                      INV #{evaluation.fingerprint.inventory_revision} · ASM #
-                      {evaluation.fingerprint.assessment_revision}
-                    </span>
-                  )}
-                </div>
+                {snapshot?.source.fetched_at && (
+                  <p className="mt-4 border-t border-white/12 pt-3 text-[11px] text-white/70 tabular-nums">
+                    Diambil: {formatShortTime(snapshot.source.fetched_at)}
+                  </p>
+                )}
               </section>
 
-              {/* Activity & Review History Card (Air Pay 'TRANSACTIONS HISTORY' equivalent) */}
+              {/* Activity & Review History Card */}
               <section
-                className="ap-card flex flex-1 flex-col justify-between p-5"
+                className="ap-card flex-1 p-5"
                 aria-label="Daftar pengecualian dan rencana terakhir"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="ap-section-kicker">
-                      Perlu Tinjauan &amp; Riwayat
-                    </h2>
-                    <Link
-                      href="/verifikasi"
-                      className="text-xs font-semibold text-[#063B36] hover:underline"
-                    >
-                      Lihat semua ▾
-                    </Link>
-                  </div>
+                <h2 className="ap-section-kicker">
+                  Perlu Tinjauan &amp; Riwayat
+                </h2>
 
                   {(evaluation?.blockers ?? []).length > 0 && (
                     <div className="mt-3 space-y-2">
@@ -416,8 +394,7 @@ export default function DashboardPage() {
                       </p>
                     ) : needsReviewItems.length === 0 ? (
                       <div className="py-4 text-xs text-[#5B8731]">
-                        Seluruh item evaluasi berstatus{" "}
-                        <strong>REUSABLE</strong> — siap dihitung di Tahap 2.
+                        Semua item sudah terverifikasi dan siap dihitung.
                       </div>
                     ) : (
                       needsReviewItems.slice(0, 4).map((item) => (
@@ -450,27 +427,12 @@ export default function DashboardPage() {
                       ))
                     )}
                   </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-[#EDF0E9] pt-4">
-                  <Link href="/verifikasi" className="ap-btn flex-1">
-                    Verifikasi &amp; Hitung
-                  </Link>
-                  {latestPlan && (
-                    <Link
-                      href={`/rencana?id=${latestPlan.id}`}
-                      className="ap-btn-secondary"
-                    >
-                      Rencana #{latestPlan.id}
-                    </Link>
-                  )}
-                </div>
               </section>
             </div>
 
             {/* RIGHT COLUMN (7 cols): KPI Donut Rings + Dual-Bar Chart / Leaflet Map */}
             <div className="flex flex-col gap-5 lg:col-span-7">
-              {/* Top KPI Donut Ring Card (Air Pay 'SPENDING STATISTICS' equivalent) */}
+              {/* Top KPI Donut Ring Card */}
               <section
                 className="ap-card p-5"
                 aria-label="Statistik kapasitas dan kesiapan"
@@ -480,12 +442,13 @@ export default function DashboardPage() {
                     Statistik Kapasitas &amp; Kesiapan
                   </h2>
                   <span className="rounded-xl bg-[#F3F5F0] px-3 py-1.5 text-xs font-semibold text-[#11221E] tabular-nums">
-                    {needsReviewItems.length} perlu tinjauan ·{" "}
-                    {evaluation?.review_summary.reusable ?? 0} reusable
+                    {needsReviewItems.length > 0
+                      ? `${needsReviewItems.length} perlu tinjauan`
+                      : "Semua siap"}
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-[1fr_1fr_92px]">
+                <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <KpiDonutCard
                     label="Kapasitas Shelter"
                     valueText={loading && !evaluation ? "—" : `${totalShelterCap}`}
@@ -501,14 +464,6 @@ export default function DashboardPage() {
                     percent={vehicleCoveragePct}
                     accent="yellow"
                   />
-
-                  <Link
-                    href="/verifikasi"
-                    className="ap-dashed-tile min-h-[92px] p-3 text-center"
-                  >
-                    <PlusIcon className="h-5 w-5" />
-                    <span>Hitung</span>
-                  </Link>
                 </div>
               </section>
 

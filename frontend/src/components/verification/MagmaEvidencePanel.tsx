@@ -42,10 +42,9 @@ export function MagmaEvidencePanel({
     evaluation.inventory.shelters.map((s) => [s.id, s.name])
   );
 
-  const sourceLabel =
-    snapshot?.source.attribution ??
-    snapshot?.source.source_label ??
-    "Sumber belum tersedia";
+  const liveAttribution = snapshot?.source.attribution ?? null;
+  const showFooterMeta =
+    Boolean(liveAttribution) || evaluation.max_extracted_radius_km !== null;
 
   const activeList =
     locTab === "groups"
@@ -117,14 +116,16 @@ export function MagmaEvidencePanel({
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-3 text-[11.5px] text-white/75 tabular-nums">
-          <span>{sourceLabel}</span>
-          {evaluation.max_extracted_radius_km !== null && (
-            <span className="font-semibold text-[#F7DF6B]">
-              Radius kutipan maks {evaluation.max_extracted_radius_km} km
-            </span>
-          )}
-        </div>
+        {showFooterMeta && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-3 text-[11.5px] text-white/75 tabular-nums">
+            {liveAttribution && <span>{liveAttribution}</span>}
+            {evaluation.max_extracted_radius_km !== null && (
+              <span className="font-semibold text-[#F7DF6B]">
+                Radius kutipan maks {evaluation.max_extracted_radius_km} km
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Card 2: Compact Hairline Distance & KRB Context */}

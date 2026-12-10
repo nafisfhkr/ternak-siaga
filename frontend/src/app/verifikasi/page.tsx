@@ -352,19 +352,14 @@ function VerificationContent() {
       planMode={evaluation?.plan_mode ?? health?.plan_mode}
       actions={
         token ? (
-          <>
-            <button
-              type="button"
-              disabled={loading || submitting}
-              onClick={() => void loadEvaluation()}
-              className="ap-btn-secondary"
-            >
-              {loading ? "Memuat…" : "Muat Ulang"}
-            </button>
-            <Link href="/dashboard" className="ap-btn-secondary">
-              Dashboard
-            </Link>
-          </>
+          <button
+            type="button"
+            disabled={loading || submitting}
+            onClick={() => void loadEvaluation()}
+            className="ap-btn-secondary"
+          >
+            {loading ? "Memuat…" : "Muat Ulang"}
+          </button>
         ) : null
       }
     >

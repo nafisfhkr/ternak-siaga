@@ -31,8 +31,7 @@ function formatTimestamp(iso: string | null | undefined): string | null {
 function formatFreshnessText(
   freshness: SourceMeta["freshness"] | null
 ): string | null {
-  if (!freshness) return null;
-  if (freshness === "FRESH") return "Data terbaru";
+  if (!freshness || freshness === "FRESH") return null;
   if (freshness === "STALE") return "Data kedaluwarsa";
   return "Sumber tidak tersedia";
 }
@@ -41,9 +40,7 @@ export function MagmaAttributionBar({
   variant = "landing",
   health = null,
   source = null,
-  planMode,
 }: MagmaAttributionBarProps) {
-  const effectiveMode = planMode ?? health?.plan_mode ?? "SIMULATION";
   const isMock = source
     ? source.magma_source_mode === "MOCK"
     : health?.magma_source_mode !== "LIVE" &&
@@ -79,17 +76,9 @@ export function MagmaAttributionBar({
         aria-label="Atribusi data dan kepatuhan PVMBG"
         className="border-t border-[#EDF0E9] pt-4 text-[11.5px] leading-relaxed text-[#7E8B86]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-medium text-[#5C6B66] tabular-nums">
-            {sourceLineParts.join(" · ")}
-          </p>
-          <Link
-            href="/"
-            className="shrink-0 font-semibold text-[#063B36] hover:underline"
-          >
-            Beranda
-          </Link>
-        </div>
+        <p className="font-medium text-[#5C6B66] tabular-nums">
+          {sourceLineParts.join(" · ")}
+        </p>
         <p className="mt-1 text-[#7E8B86]">{disclaimerText}</p>
       </footer>
     );
@@ -119,9 +108,7 @@ export function MagmaAttributionBar({
         </nav>
 
         <p className="text-xs font-medium text-[#1d240c] md:justify-self-end">
-          {effectiveMode === "OPERATIONAL"
-            ? "Mode Operasional"
-            : "Mode Simulasi"}
+          © 2026 Tim TernakSiaga
         </p>
 
         <div className="col-span-full border-t border-[#121410]/15 pt-5 text-center">
@@ -130,9 +117,6 @@ export function MagmaAttributionBar({
           </p>
           <p className="mx-auto mt-1.5 max-w-3xl text-xs leading-relaxed text-[#222b0c]">
             {disclaimerText}
-          </p>
-          <p className="mt-2 text-[11px] text-[#2a330f]">
-            © 2026 Tim TernakSiaga
           </p>
         </div>
       </div>
