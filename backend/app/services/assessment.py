@@ -198,7 +198,6 @@ class AssessmentService:
                 "id": row.id,
                 "content_hash": row.content_hash,
                 "source": source,
-                "upstream_responses": row.upstream_responses,
                 "inventory_source_mode": row.inventory_source_mode,
                 "plan_mode": row.plan_mode,
             }

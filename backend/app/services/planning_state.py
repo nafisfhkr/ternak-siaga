@@ -162,10 +162,10 @@ class PlanningStateBoundary:
                 create=True,
             )
             assert state is not None
-            if state.snapshot_content_hash == snapshot.content_hash:
+            if snapshot.snapshot_id > 0:
                 state.current_snapshot_id = snapshot.snapshot_id
+            if state.snapshot_content_hash == snapshot.content_hash:
                 return PlanningChangeResult(False, [])
-            state.current_snapshot_id = snapshot.snapshot_id
             state.snapshot_content_hash = snapshot.content_hash
             state.assessment_revision += 1
             invalidated = invalidate_scope(

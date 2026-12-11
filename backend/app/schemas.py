@@ -1,9 +1,10 @@
 """HTTP DTO untuk kontrak internal V1.1; model response bersama di contracts."""
 
+import re
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import Field, StrictBool, StrictInt, model_validator
+from pydantic import Field, StrictBool, StrictInt, field_validator, model_validator
 
 from app.services.contracts import (
     DTO,
@@ -80,6 +81,13 @@ class GroupCreate(DTO):
     species: Literal["sapi"] = "sapi"
     pin: str | None = None
 
+    @field_validator("pin")
+    @classmethod
+    def validate_create_pin(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"\d{6}", value):
+            raise ValueError("PIN peternak harus tepat 6 digit angka.")
+        return value
+
 
 class GroupPatch(DTO):
     expected_updated_at: datetime
@@ -90,6 +98,13 @@ class GroupPatch(DTO):
     is_ready: StrictBool | None = None
     priority: Literal[1, 2, 3] | None = None
     pin: str | None = None
+
+    @field_validator("pin")
+    @classmethod
+    def validate_patch_pin(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"\d{6}", value):
+            raise ValueError("PIN peternak harus tepat 6 digit angka.")
+        return value
 
     @model_validator(mode="after")
     def coordinates_together(self) -> "GroupPatch":
@@ -165,6 +180,31 @@ class ExclusionCreate(DTO):
         return self
 
 
+class AcceptStagingRequest(DTO):
+    expected_staging_revision: StrictInt = Field(ge=0)
+    review_note: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("review_note")
+    @classmethod
+    def normalize_review_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
+
+
+class RejectStagingRequest(DTO):
+    expected_staging_revision: StrictInt = Field(ge=0)
+    review_note: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("review_note")
+    @classmethod
+    def require_nonblank_review_note(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("Catatan penolakan wajib diisi.")
+        return normalized
+
+
 class ConfirmAssessmentRequest(DTO):
     snapshot_id: StrictInt = Field(gt=0)
     expected_fingerprint: Fingerprint
@@ -222,6 +262,7 @@ class EvaluateResponse(DTO):
 
 
 __all__ = [
+    "AcceptStagingRequest",
     "ConfirmAssessmentRequest",
     "ErrorEnvelope",
     "EvaluateResponse",
@@ -237,6 +278,7 @@ __all__ = [
     "MagmaSnapshot",
     "Plan",
     "PlanningAssessment",
+    "RejectStagingRequest",
     "Shelter",
     "ShelterCreate",
     "ShelterPatch",

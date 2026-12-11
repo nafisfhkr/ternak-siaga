@@ -8,7 +8,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
 from app.errors import ApiError
-from app.routers import auth, location, magma
+from app.routers import auth, inventory, location, magma, plans
 from app.schemas import HealthResponse
 
 settings = get_settings()
@@ -85,6 +85,8 @@ async def request_guards(request: Request, call_next):
 
 
 app.include_router(auth.router)
+app.include_router(inventory.router)
+app.include_router(plans.router)
 app.include_router(magma.router)
 app.include_router(location.router)
 

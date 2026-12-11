@@ -10,6 +10,7 @@ from app.database import get_db
 from app.models import User
 from app.services.auth_service import get_current_staff_user
 from app.services.magma_adapter import MagmaAdapter
+from app.services.planning_state import PlanningStateBoundary
 
 router = APIRouter(prefix="/api/magma", tags=["magma"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -18,7 +19,11 @@ AppSettings = Annotated[Settings, Depends(get_settings)]
 
 
 def _adapter(session: Session, settings: Settings) -> MagmaAdapter:
-    return MagmaAdapter(session, settings)
+    return MagmaAdapter(
+        session,
+        settings,
+        planning_boundary=PlanningStateBoundary(session),
+    )
 
 
 @router.get("/volcanoes")
