@@ -23,6 +23,7 @@ from app.services.contracts import (
     ReviewDecision,
     ReviewItem,
     Shelter,
+    Staging,
     Vehicle,
 )
 
@@ -58,6 +59,90 @@ class LoginResponse(DTO):
     token_type: Literal["bearer"]
     expires_in_sec: StrictInt = Field(gt=0)
     user: StaffUser
+
+
+class PeternakLoginRequest(DTO):
+    group_code: str = Field(min_length=1, max_length=40)
+    pin: str = Field(pattern=r"^\d{6}$")
+
+
+class PeternakLoginGroup(DTO):
+    id: StrictInt = Field(gt=0)
+    group_code: str
+    name: str
+
+
+class PeternakLoginResponse(DTO):
+    access_token: str
+    token_type: Literal["bearer"]
+    expires_in_sec: StrictInt = Field(gt=0)
+    group: PeternakLoginGroup
+
+
+class PeternakGroupPublic(DTO):
+    id: StrictInt = Field(gt=0)
+    group_code: str
+    name: str
+    species: Literal["sapi"]
+    verified_count: StrictInt = Field(ge=0, le=100000)
+    is_ready: StrictBool
+    priority: Literal[1, 2, 3]
+    staging: Staging
+
+
+class PickupAssignment(DTO):
+    vehicle_label: str
+    shelter_name: str
+    count: StrictInt = Field(gt=0)
+
+
+class PickupPlanPublic(DTO):
+    plan_id: StrictInt = Field(gt=0)
+    plan_status: Literal["APPROVED"]
+    approved_at: datetime
+    allocated_count: StrictInt = Field(ge=0)
+    unallocated_count: StrictInt = Field(ge=0)
+    assignments: list[PickupAssignment]
+    notice: str
+    plan_mode: PlanMode
+
+
+class PeternakPlanNotice(DTO):
+    code: str
+    message: str
+
+
+class PeternakStatusResponse(DTO):
+    group: PeternakGroupPublic
+    pickup_plan: PickupPlanPublic | None
+    plan_notice: PeternakPlanNotice | None
+    magma_summary: MagmaSnapshot | None
+    plan_mode: PlanMode
+
+
+class PeternakConfirmRequest(DTO):
+    reported_count: StrictInt = Field(ge=0, le=100000)
+    reported_is_ready: StrictBool
+    reported_notes: str | None = Field(default=None, max_length=1000)
+    reported_lat: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    reported_lng: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+
+    @field_validator("reported_notes")
+    @classmethod
+    def normalize_reported_notes(cls, value: str | None) -> str | None:
+        return value.strip() or None if value is not None else None
+
+    @model_validator(mode="after")
+    def coordinate_pair(self) -> "PeternakConfirmRequest":
+        if (self.reported_lat is None) != (self.reported_lng is None):
+            raise ValueError("Koordinat latitude dan longitude harus dikirim berpasangan.")
+        return self
+
+
+class PeternakConfirmResponse(DTO):
+    group_id: StrictInt = Field(gt=0)
+    staging: Staging
+    message: str
 
 
 class HealthResponse(DTO):

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.database import get_db
 from app.errors import ApiError
-from app.models import User
+from app.models import LivestockGroup, User
 
 _PASSWORD_HASH = PasswordHash.recommended()
 _DUMMY_HASH = _PASSWORD_HASH.hash("timing-equalizer-not-a-real-password")
@@ -68,6 +68,63 @@ def issue_staff_token(user: User, settings: Settings) -> tuple[str, int]:
         "exp": now + timedelta(seconds=ttl),
     }
     return jwt.encode(payload, secret, algorithm=_ALGORITHM), ttl
+
+
+def issue_peternak_token(group: LivestockGroup, settings: Settings) -> tuple[str, int]:
+    secret = _require_secret(settings)
+    now = datetime.now(UTC)
+    ttl = settings.peternak_token_ttl_sec
+    payload = {
+        "sub": str(group.id),
+        "role": "peternak",
+        "group_id": group.id,
+        "auth_version": group.auth_version,
+        "scope": _scope(settings),
+        "iat": now,
+        "exp": now + timedelta(seconds=ttl),
+    }
+    return jwt.encode(payload, secret, algorithm=_ALGORITHM), ttl
+
+
+def get_current_peternak_group(
+    credentials: Credentials,
+    session: DbSession,
+    settings: AppSettings,
+) -> LivestockGroup:
+    if credentials is None or not credentials.credentials:
+        raise ApiError(401, "UNAUTHORIZED", "Autentikasi diperlukan.")
+    secret = _require_secret(settings)
+    try:
+        payload = jwt.decode(
+            credentials.credentials,
+            secret,
+            algorithms=[_ALGORITHM],
+            options={"require": ["exp", "sub", "role", "group_id", "auth_version"]},
+        )
+    except jwt.InvalidTokenError as exc:
+        raise ApiError(401, "UNAUTHORIZED", "Token tidak valid atau telah kedaluwarsa.") from exc
+    if payload.get("role") != "peternak":
+        raise ApiError(403, "FORBIDDEN_ROLE", "Hanya peternak yang dapat mengakses portal ini.")
+    if payload.get("scope") != _scope(settings):
+        raise ApiError(401, "UNAUTHORIZED", "Token tidak berada dalam scope yang benar.")
+    try:
+        group_id = int(payload["group_id"])
+        if int(payload["sub"]) != group_id:
+            raise ValueError
+        auth_version = int(payload["auth_version"])
+    except (TypeError, ValueError) as exc:
+        raise ApiError(401, "UNAUTHORIZED", "Token tidak valid.") from exc
+
+    group = session.scalar(
+        select(LivestockGroup).where(
+            LivestockGroup.id == group_id,
+            LivestockGroup.volcano_code == settings.default_volcano_code,
+            LivestockGroup.inventory_source_mode == settings.inventory_source_mode,
+        )
+    )
+    if group is None or group.auth_version != auth_version:
+        raise ApiError(401, "UNAUTHORIZED", "Sesi peternak telah dicabut atau tidak valid.")
+    return group
 
 
 def decode_staff_token(token: str, settings: Settings) -> dict:

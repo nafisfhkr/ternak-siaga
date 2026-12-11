@@ -56,11 +56,15 @@ def _updated(value: datetime, expected: datetime) -> None:
 
 
 def _group(item: LivestockGroup) -> dict:
+    staging = dict(item.staging) if item.staging else None
+    if staging is not None:
+        staging.setdefault("reported_lat", None)
+        staging.setdefault("reported_lng", None)
     return {
         "id": item.id, "group_code": item.group_code, "name": item.name,
         "species": item.species, "lat": item.lat, "lng": item.lng,
         "verified_count": item.verified_count, "is_ready": item.is_ready,
-        "priority": item.priority, "staging": item.staging, "updated_at": item.updated_at,
+        "priority": item.priority, "staging": staging, "updated_at": item.updated_at,
     }
 
 
@@ -199,10 +203,24 @@ def accept_staging(
     staging = _pending_staging(item, body.expected_staging_revision)
     count = staging["reported_count"]
     ready = staging["reported_is_ready"]
-    material = item.verified_count != count or item.is_ready != ready
+    reported_lat = staging.get("reported_lat")
+    reported_lng = staging.get("reported_lng")
+    location_changed = (
+        reported_lat is not None
+        and reported_lng is not None
+        and (item.lat != reported_lat or item.lng != reported_lng)
+    )
+    material = (
+        item.verified_count != count
+        or item.is_ready != ready
+        or location_changed
+    )
     if material:
         item.verified_count = count
         item.is_ready = ready
+        if location_changed:
+            item.lat = reported_lat
+            item.lng = reported_lng
 
     item.staging_revision += 1
     item.staging = {

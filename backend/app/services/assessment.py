@@ -52,6 +52,7 @@ from app.services.contracts import (
     VerifiedPriority,
 )
 from app.services.extractor import extract_recommendation
+from app.services.magma_adapter import normalize_status_level
 from app.services.planning_state import get_state, invalidate_scope
 
 DISCLAIMER = (
@@ -193,6 +194,7 @@ class AssessmentService:
         else:
             source["freshness"] = "FRESH"
         payload = dict(row.normalized_payload or {})
+        payload["status_level"] = normalize_status_level(payload.get("status_level"))
         payload.update(
             {
                 "id": row.id,
