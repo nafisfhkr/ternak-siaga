@@ -1,9 +1,10 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
 from app.database import get_db
 from app.main import app
 from app.models import LivestockGroup, PlanningState, User
 from app.services.auth_service import hash_password
-from fastapi.testclient import TestClient
-from sqlalchemy import select
 
 
 def _client(db_session):
