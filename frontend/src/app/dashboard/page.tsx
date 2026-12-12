@@ -14,6 +14,7 @@ import {
   type CapacityBarDatum,
 } from "@/components/DashboardCharts";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { getUserMessage } from "@/lib/userMessages";
 import { EvacuationMap } from "@/components/EvacuationMap";
 import { FreshnessBadge, PlanStatusBadge } from "@/components/StatusBadge";
 import {
@@ -397,8 +398,7 @@ export default function DashboardPage() {
                         key={b.code}
                         className="rounded-xl border border-[#F3C0C0] bg-[#FDF2F2] px-3.5 py-2.5 text-xs text-[#8F1D1D]"
                       >
-                        <strong className="mr-1.5">{b.code}:</strong>
-                        {b.message}
+                        {getUserMessage(b.code)}
                       </div>
                     ))}
                   </div>

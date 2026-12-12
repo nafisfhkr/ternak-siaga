@@ -125,6 +125,11 @@ export function AppShell({
     }
   }
 
+  function handleLogout() {
+    onLogout?.();
+    router.replace("/");
+  }
+
   const sidebarContent = (
     <div>
       <Link
@@ -195,11 +200,7 @@ export function AppShell({
             <span className="ap-avatar" title={user.username}>
               {getInitials(user.username)}
             </span>
-          ) : (
-            <Link href="/login" className="ap-btn min-h-[36px] px-3.5 text-xs">
-              Masuk
-            </Link>
-          )}
+          ) : null}
         </div>
 
         {/* Mobile Slide-Over Drawer */}
@@ -271,7 +272,7 @@ export function AppShell({
                   {onLogout && (
                     <button
                       type="button"
-                      onClick={onLogout}
+                      onClick={handleLogout}
                       aria-label="Keluar dari sesi petugas"
                       title="Keluar"
                       className="ml-1 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#7E8B86] transition-colors hover:bg-[#F3F5F0] hover:text-[#11221E]"
@@ -280,11 +281,7 @@ export function AppShell({
                     </button>
                   )}
                 </div>
-              ) : (
-                <Link href="/login" className="ap-btn min-h-[40px] text-xs">
-                  Masuk Petugas
-                </Link>
-              )}
+              ) : null}
             </div>
           </header>
 

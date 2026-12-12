@@ -115,12 +115,10 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
 
 interface InventoryBentoSectionProps {
   isLoggedIn?: boolean;
-  showPeternakPortal?: boolean;
 }
 
 export function InventoryBentoSection({
   isLoggedIn = false,
-  showPeternakPortal = false,
 }: InventoryBentoSectionProps) {
   const [scenarioId, setScenarioId] = useState<ScenarioId>("NORMAL");
   const [activeDetail, setActiveDetail] = useState<DetailCardKey | null>(null);
@@ -499,14 +497,6 @@ export function InventoryBentoSection({
             >
               Kelola Inventaris
             </Link>
-            {showPeternakPortal && (
-              <Link
-                href="/peternak"
-                className="inline-flex h-[40px] items-center rounded-full border border-[#121410]/20 bg-white/80 px-5 text-xs font-semibold text-[#121410] transition-colors hover:bg-white"
-              >
-                Portal Peternak
-              </Link>
-            )}
           </div>
         </div>
       </section>

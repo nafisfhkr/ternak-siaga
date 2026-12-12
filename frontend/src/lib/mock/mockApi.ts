@@ -414,6 +414,8 @@ export const mockApi = {
             reported_count: null,
             reported_is_ready: null,
             reported_notes: null,
+            reported_lat: null,
+            reported_lng: null,
             reported_ready_at: null,
             review_note: null,
           }
@@ -483,6 +485,8 @@ export const mockApi = {
       ...g,
       verified_count: g.staging.reported_count ?? g.verified_count,
       is_ready: g.staging.reported_is_ready ?? g.is_ready,
+      lat: g.staging.reported_lat ?? g.lat,
+      lng: g.staging.reported_lng ?? g.lng,
       staging: {
         ...g.staging,
         status: "ACCEPTED",
@@ -1378,6 +1382,8 @@ export const mockApi = {
       reported_count: body.reported_count,
       reported_is_ready: body.reported_is_ready,
       reported_notes: body.reported_notes ?? null,
+      reported_lat: body.reported_lat ?? null,
+      reported_lng: body.reported_lng ?? null,
       reported_ready_at: nowIso(),
       review_note: null,
     };

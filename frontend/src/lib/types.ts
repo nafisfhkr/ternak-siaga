@@ -182,6 +182,8 @@ export interface Staging {
   reported_count: number | null;
   reported_is_ready: boolean | null;
   reported_notes: string | null;
+  reported_lat: number | null;
+  reported_lng: number | null;
   reported_ready_at: string | null;
   review_note: string | null;
 }
@@ -356,6 +358,8 @@ export interface PeternakConfirmRequest {
   reported_count: number;
   reported_is_ready: boolean;
   reported_notes?: string | null;
+  reported_lat?: number | null;
+  reported_lng?: number | null;
 }
 
 export interface PeternakConfirmResponse {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getHealth } from "@/lib/api";
-import { getStaffUser } from "@/lib/session";
+import { getPeternakToken, getStaffUser } from "@/lib/session";
 import type { HealthResponse, StaffUser } from "@/lib/types";
 import { BrandLogo } from "@/components/BrandLogo";
 import { InventoryBentoSection } from "@/components/InventoryBentoSection";
@@ -14,12 +14,12 @@ const VIDEO_URL =
 
 const FADE_DURATION = 0.5;
 
-const NAV_ITEMS = [
-  { label: "Beranda", href: "#beranda", active: true, isRoute: false },
-  { label: "Dashboard", href: "/dashboard", active: false, isRoute: true },
-  { label: "Inventaris", href: "/inventaris", active: false, isRoute: true },
-  { label: "Verifikasi", href: "/verifikasi", active: false, isRoute: true },
-  { label: "Rencana", href: "/rencana", active: false, isRoute: true },
+const COORDINATOR_NAV_ITEMS = [
+  { label: "Beranda", href: "#beranda", isRoute: false },
+  { label: "Dashboard", href: "/dashboard", isRoute: true },
+  { label: "Inventaris", href: "/inventaris", isRoute: true },
+  { label: "Verifikasi", href: "/verifikasi", isRoute: true },
+  { label: "Rencana", href: "/rencana", isRoute: true },
 ] as const;
 
 export default function Home() {
@@ -27,10 +27,12 @@ export default function Home() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [staffUser, setStaffUser] = useState<StaffUser | null>(null);
+  const [peternakLoggedIn, setPeternakLoggedIn] = useState(false);
 
   // Check existing staff session & fetch backend /health (never contacts MAGMA from browser)
   useEffect(() => {
     setStaffUser(getStaffUser());
+    setPeternakLoggedIn(Boolean(getPeternakToken()));
 
     let active = true;
     getHealth()
@@ -106,8 +108,17 @@ export default function Home() {
     };
   }, []);
 
-  const appEntryHref = staffUser ? "/dashboard" : "/login";
-  const showPeternakPortal = health?.features.peternak_portal ?? false;
+  const isCoordinator = staffUser?.role === "coordinator";
+  const navItems = isCoordinator
+    ? COORDINATOR_NAV_ITEMS
+    : peternakLoggedIn
+      ? [{ label: "Pengajuan", href: "/peternak", isRoute: true }]
+      : [];
+  const appEntryHref = isCoordinator
+    ? "/dashboard"
+    : peternakLoggedIn
+      ? "/peternak"
+      : "/login";
 
   return (
     <div id="top" className="relative min-h-screen w-full bg-[#FFFFFF]">
@@ -133,47 +144,35 @@ export default function Home() {
           </Link>
 
           <ul className="hidden items-center gap-8 md:flex">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li key={item.label}>
                 {item.isRoute ? (
                   <Link
                     href={item.href}
-                    className={`text-sm transition-colors hover:text-[#000000] ${
-                      item.active ? "text-[#000000]" : "text-[#6F6F6F]"
-                    }`}
+                    className="text-sm text-[#6F6F6F] transition-colors hover:text-[#000000]"
                   >
                     {item.label}
                   </Link>
                 ) : (
                   <a
                     href={item.href}
-                    className={`text-sm transition-colors hover:text-[#000000] ${
-                      item.active ? "text-[#000000]" : "text-[#6F6F6F]"
-                    }`}
+                    className="text-sm text-[#000000] transition-colors hover:text-[#000000]"
                   >
                     {item.label}
                   </a>
                 )}
               </li>
             ))}
-            {showPeternakPortal && (
-              <li>
-                <Link
-                  href="/peternak"
-                  className="text-sm text-[#6F6F6F] transition-colors hover:text-[#000000]"
-                >
-                  Portal Peternak
-                </Link>
-              </li>
-            )}
           </ul>
-
-          <Link
-            href={appEntryHref}
-            className="rounded-full bg-[#000000] px-6 py-2.5 text-sm text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03]"
-          >
-            {staffUser ? "Buka Dashboard" : "Masuk Petugas"}
-          </Link>
+          {isCoordinator ? (
+            <span className="hidden text-sm text-[#6F6F6F] md:block">
+              Masuk sebagai {staffUser.username}
+            </span>
+          ) : !peternakLoggedIn ? (
+            <span className="hidden text-sm text-[#6F6F6F] md:block">
+              Siap untuk setiap skenario
+            </span>
+          ) : null}
         </nav>
       </header>
 
@@ -228,15 +227,18 @@ export default function Home() {
               href={appEntryHref}
               className="animate-fade-rise-delay-2 mt-12 inline-flex items-center justify-center rounded-full bg-[#000000] px-14 py-5 text-base text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03]"
             >
-              {staffUser ? "Buka Dashboard" : "Masuk ke Aplikasi"}
+              {isCoordinator
+                ? "Buka Dashboard"
+                : peternakLoggedIn
+                  ? "Buka Pengajuan"
+                  : "Pilih peran untuk masuk"}
             </Link>
           </div>
         </section>
 
         {/* Bento Grid: Inventaris Ternak, Armada, Shelter & Pengecualian Lereng */}
         <InventoryBentoSection
-          isLoggedIn={Boolean(staffUser)}
-          showPeternakPortal={showPeternakPortal}
+          isLoggedIn={isCoordinator}
         />
       </main>
 

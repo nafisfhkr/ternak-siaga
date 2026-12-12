@@ -1,6 +1,7 @@
 "use client";
 
 import { ApiClientError } from "@/lib/api";
+import { getUserMessage } from "@/lib/userMessages";
 
 interface ErrorBannerProps {
   error: unknown;
@@ -22,7 +23,7 @@ export function ErrorBanner({
   const apiErr = error instanceof ApiClientError ? error : null;
   const code = apiErr?.code ?? "CLIENT_ERROR";
   const message =
-    apiErr?.message ??
+    (apiErr ? getUserMessage(apiErr.code) : null) ??
     (error instanceof Error ? error.message : String(error));
   const retryAfter = apiErr?.retryAfterSec;
   const isWarningTone =
@@ -47,16 +48,7 @@ export function ErrorBanner({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">{title}</span>
-            <span
-              className={`px-pill ${
-                isWarningTone ? "px-pill-stale" : "px-pill-danger"
-              }`}
-            >
-              {code}
-            </span>
-          </div>
+          <span className="font-semibold">{title}</span>
           <p className="leading-relaxed">{message}</p>
           {typeof retryAfter === "number" && (
             <p className="text-xs font-medium tabular-nums">

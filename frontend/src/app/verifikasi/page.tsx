@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { getUserMessage } from "@/lib/userMessages";
 import {
   ExceptionReviewPanel,
   type DecisionDraft,
@@ -411,8 +412,7 @@ function VerificationContent() {
                   role="alert"
                   className="rounded-2xl border border-[#F3C0C0] bg-[#FDF2F2] px-4 py-3 text-xs text-[#8F1D1D]"
                 >
-                  <strong className="mr-2">{b.code}:</strong>
-                  {b.message}
+                  {getUserMessage(b.code)}
                 </div>
               ))}
             </div>

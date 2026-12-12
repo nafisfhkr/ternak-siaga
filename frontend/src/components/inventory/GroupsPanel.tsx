@@ -175,8 +175,11 @@ export function GroupsPanel({
         expected_staging_revision: g.staging.staging_revision,
         ...(note ? { review_note: note } : {}),
       });
+      const locationAccepted =
+        typeof g.staging.reported_lat === "number" &&
+        typeof g.staging.reported_lng === "number";
       await onChanged(
-        `Laporan staging ${g.name} diterima (${g.staging.reported_count ?? g.verified_count} ekor).`
+        `Laporan staging ${g.name} diterima (${g.staging.reported_count ?? g.verified_count} ekor)${locationAccepted ? "; usulan titik kumpul diterapkan." : "."}`
       );
     } catch (err) {
       onError(err);
@@ -224,7 +227,7 @@ export function GroupsPanel({
                 Antrean Verifikasi Laporan Peternak (Staging P1)
               </h2>
               <p className="text-xs text-[#7E8B86]">
-                Laporan peternak tidak mengubah data solver sebelum Anda klik{" "}
+                Jumlah, kesiapan, dan usulan lokasi tidak mengubah data solver sebelum Anda klik{" "}
                 <strong>Terima Update</strong>.
               </p>
             </div>
@@ -269,6 +272,14 @@ export function GroupsPanel({
                             Catatan peternak: &ldquo;{st.reported_notes}&rdquo;
                           </p>
                         )}
+                        {typeof st.reported_lat === "number" &&
+                          typeof st.reported_lng === "number" && (
+                            <p className="mt-1 text-xs text-[#11221E] tabular-nums">
+                              Usulan titik kumpul: {st.reported_lat.toFixed(6)},{" "}
+                              {st.reported_lng.toFixed(6)} (lokasi tersimpan saat ini:{" "}
+                              {g.lat.toFixed(6)}, {g.lng.toFixed(6)})
+                            </p>
+                          )}
                       </div>
                       <StagingStatusBadge status={st.status} />
                     </div>

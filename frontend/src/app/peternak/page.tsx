@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { getUserMessage } from "@/lib/userMessages";
 import { MagmaAttributionBar } from "@/components/MagmaAttributionBar";
+import { LocationPicker } from "@/components/LocationPicker";
 import {
   FreshnessBadge,
   StagingStatusBadge,
@@ -16,7 +19,7 @@ import {
   isMockApiMode,
   loginPeternak,
 } from "@/lib/api";
-import { INPUT_BOUNDS } from "@/lib/contractUtils";
+import { INPUT_BOUNDS, isValidCoordinatePair } from "@/lib/contractUtils";
 import {
   clearPeternakSession,
   getPeternakToken,
@@ -30,6 +33,7 @@ import type {
 } from "@/lib/types";
 
 export default function PeternakPortalPage() {
+  const router = useRouter();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [token, setToken] = useState<string | null>(null);
@@ -49,6 +53,10 @@ export default function PeternakPortalPage() {
   const [reportedCount, setReportedCount] = useState("0");
   const [reportedReady, setReportedReady] = useState(true);
   const [reportedNotes, setReportedNotes] = useState("");
+  const [reportedLocation, setReportedLocation] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [confirmSubmitting, setConfirmSubmitting] = useState(false);
   const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
 
@@ -67,6 +75,15 @@ export default function PeternakPortalPage() {
         res.group.staging?.reported_is_ready ?? res.group.is_ready
       );
       setReportedNotes(res.group.staging?.reported_notes ?? "");
+      setReportedLocation(
+        typeof res.group.staging?.reported_lat === "number" &&
+          typeof res.group.staging?.reported_lng === "number"
+          ? {
+              lat: res.group.staging.reported_lat,
+              lng: res.group.staging.reported_lng,
+            }
+          : null
+      );
     } catch (err) {
       setError(err);
       clearPeternakSession();
@@ -136,6 +153,13 @@ export default function PeternakPortalPage() {
       setError(new Error("Jumlah sapi harus berupa bilangan bulat 0–100000."));
       return;
     }
+    if (
+      reportedLocation &&
+      !isValidCoordinatePair(reportedLocation.lat, reportedLocation.lng)
+    ) {
+      setError(new Error("Titik kumpul yang dipilih tidak valid."));
+      return;
+    }
 
     setError(null);
     setConfirmMessage(null);
@@ -145,6 +169,8 @@ export default function PeternakPortalPage() {
         reported_count: parsedCount,
         reported_is_ready: reportedReady,
         reported_notes: reportedNotes.trim() ? reportedNotes.trim() : null,
+        reported_lat: reportedLocation?.lat ?? null,
+        reported_lng: reportedLocation?.lng ?? null,
       });
       setConfirmMessage(res.message);
       await loadStatus(token);
@@ -160,6 +186,7 @@ export default function PeternakPortalPage() {
     setToken(null);
     setStatusData(null);
     setConfirmMessage(null);
+    router.replace("/");
   }
 
   const portalDisabled = health !== null && !health.features.peternak_portal;
@@ -400,7 +427,9 @@ export default function PeternakPortalPage() {
                       : "border-[#EDF0E9] bg-[#F3F5F0] text-[#7E8B86]"
                   }`}
                 >
-                  {statusData.plan_notice?.message ??
+                  {(statusData.plan_notice
+                    ? getUserMessage(statusData.plan_notice.code)
+                    : null) ??
                     "Belum ada rencana penjemputan aktif."}
                 </div>
               )}
@@ -455,6 +484,35 @@ export default function PeternakPortalPage() {
                   />
                   <span>Ternak sudah siap di titik kumpul untuk diangkut</span>
                 </label>
+
+                <div>
+                  <p className="block text-xs font-semibold text-[#11221E]">
+                    Pilih Usulan Titik Kumpul (opsional)
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#7E8B86]">
+                    Geser dan perbesar peta ke area yang tepat, lalu ketuk lokasi tempat ternak akan berkumpul. Koordinator meninjau usulan ini sebelum dipakai dalam perencanaan.
+                  </p>
+                  <div className="mt-3">
+                    <LocationPicker
+                      value={reportedLocation}
+                      onChange={setReportedLocation}
+                    />
+                  </div>
+                  <p className="mt-2 text-xs font-medium text-[#063B36]" aria-live="polite">
+                    {reportedLocation
+                      ? "Titik sudah dipilih dan akan dikirim sebagai usulan untuk ditinjau koordinator."
+                      : "Belum ada titik dipilih. Ketuk peta untuk menandai lokasi."}
+                  </p>
+                  {reportedLocation && (
+                    <button
+                      type="button"
+                      onClick={() => setReportedLocation(null)}
+                      className="mt-2 text-xs font-semibold text-[#8F1D1D] underline"
+                    >
+                      Hapus titik usulan
+                    </button>
+                  )}
+                </div>
 
                 <div>
                   <label
