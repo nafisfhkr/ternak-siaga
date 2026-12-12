@@ -126,6 +126,8 @@ class Staging(DTO):
     reported_count: StrictInt | None
     reported_is_ready: StrictBool | None
     reported_notes: str | None
+    reported_lat: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    reported_lng: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
     reported_ready_at: datetime | None
     review_note: str | None
 

@@ -22,7 +22,7 @@ def test_health_contract() -> None:
 
 
 def test_unimplemented_route_is_not_fake_success() -> None:
-    response = TestClient(app).get("/api/plans/evaluate")
+    response = TestClient(app).get("/api/this-route-does-not-exist")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
     assert response.json()["error"]["details"] == {}

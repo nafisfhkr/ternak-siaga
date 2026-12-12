@@ -1,9 +1,10 @@
 """HTTP DTO untuk kontrak internal V1.1; model response bersama di contracts."""
 
+import re
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import Field, StrictBool, StrictInt, model_validator
+from pydantic import Field, StrictBool, StrictInt, field_validator, model_validator
 
 from app.services.contracts import (
     DTO,
@@ -22,6 +23,7 @@ from app.services.contracts import (
     ReviewDecision,
     ReviewItem,
     Shelter,
+    Staging,
     Vehicle,
 )
 
@@ -39,6 +41,108 @@ class ErrorEnvelope(DTO):
 class Features(DTO):
     peternak_portal: StrictBool
     location_awareness: StrictBool
+
+
+class LoginRequest(DTO):
+    username: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class StaffUser(DTO):
+    id: StrictInt = Field(gt=0)
+    username: str
+    role: Literal["operator", "coordinator"]
+
+
+class LoginResponse(DTO):
+    access_token: str
+    token_type: Literal["bearer"]
+    expires_in_sec: StrictInt = Field(gt=0)
+    user: StaffUser
+
+
+class PeternakLoginRequest(DTO):
+    group_code: str = Field(min_length=1, max_length=40)
+    pin: str = Field(pattern=r"^\d{6}$")
+
+
+class PeternakLoginGroup(DTO):
+    id: StrictInt = Field(gt=0)
+    group_code: str
+    name: str
+
+
+class PeternakLoginResponse(DTO):
+    access_token: str
+    token_type: Literal["bearer"]
+    expires_in_sec: StrictInt = Field(gt=0)
+    group: PeternakLoginGroup
+
+
+class PeternakGroupPublic(DTO):
+    id: StrictInt = Field(gt=0)
+    group_code: str
+    name: str
+    species: Literal["sapi"]
+    verified_count: StrictInt = Field(ge=0, le=100000)
+    is_ready: StrictBool
+    priority: Literal[1, 2, 3]
+    staging: Staging
+
+
+class PickupAssignment(DTO):
+    vehicle_label: str
+    shelter_name: str
+    count: StrictInt = Field(gt=0)
+
+
+class PickupPlanPublic(DTO):
+    plan_id: StrictInt = Field(gt=0)
+    plan_status: Literal["APPROVED"]
+    approved_at: datetime
+    allocated_count: StrictInt = Field(ge=0)
+    unallocated_count: StrictInt = Field(ge=0)
+    assignments: list[PickupAssignment]
+    notice: str
+    plan_mode: PlanMode
+
+
+class PeternakPlanNotice(DTO):
+    code: str
+    message: str
+
+
+class PeternakStatusResponse(DTO):
+    group: PeternakGroupPublic
+    pickup_plan: PickupPlanPublic | None
+    plan_notice: PeternakPlanNotice | None
+    magma_summary: MagmaSnapshot | None
+    plan_mode: PlanMode
+
+
+class PeternakConfirmRequest(DTO):
+    reported_count: StrictInt = Field(ge=0, le=100000)
+    reported_is_ready: StrictBool
+    reported_notes: str | None = Field(default=None, max_length=1000)
+    reported_lat: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    reported_lng: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+
+    @field_validator("reported_notes")
+    @classmethod
+    def normalize_reported_notes(cls, value: str | None) -> str | None:
+        return value.strip() or None if value is not None else None
+
+    @model_validator(mode="after")
+    def coordinate_pair(self) -> "PeternakConfirmRequest":
+        if (self.reported_lat is None) != (self.reported_lng is None):
+            raise ValueError("Koordinat latitude dan longitude harus dikirim berpasangan.")
+        return self
+
+
+class PeternakConfirmResponse(DTO):
+    group_id: StrictInt = Field(gt=0)
+    staging: Staging
+    message: str
 
 
 class HealthResponse(DTO):
@@ -62,6 +166,13 @@ class GroupCreate(DTO):
     species: Literal["sapi"] = "sapi"
     pin: str | None = None
 
+    @field_validator("pin")
+    @classmethod
+    def validate_create_pin(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"\d{6}", value):
+            raise ValueError("PIN peternak harus tepat 6 digit angka.")
+        return value
+
 
 class GroupPatch(DTO):
     expected_updated_at: datetime
@@ -72,6 +183,13 @@ class GroupPatch(DTO):
     is_ready: StrictBool | None = None
     priority: Literal[1, 2, 3] | None = None
     pin: str | None = None
+
+    @field_validator("pin")
+    @classmethod
+    def validate_patch_pin(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"\d{6}", value):
+            raise ValueError("PIN peternak harus tepat 6 digit angka.")
+        return value
 
     @model_validator(mode="after")
     def coordinates_together(self) -> "GroupPatch":
@@ -147,6 +265,31 @@ class ExclusionCreate(DTO):
         return self
 
 
+class AcceptStagingRequest(DTO):
+    expected_staging_revision: StrictInt = Field(ge=0)
+    review_note: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("review_note")
+    @classmethod
+    def normalize_review_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
+
+
+class RejectStagingRequest(DTO):
+    expected_staging_revision: StrictInt = Field(ge=0)
+    review_note: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("review_note")
+    @classmethod
+    def require_nonblank_review_note(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("Catatan penolakan wajib diisi.")
+        return normalized
+
+
 class ConfirmAssessmentRequest(DTO):
     snapshot_id: StrictInt = Field(gt=0)
     expected_fingerprint: Fingerprint
@@ -204,6 +347,7 @@ class EvaluateResponse(DTO):
 
 
 __all__ = [
+    "AcceptStagingRequest",
     "ConfirmAssessmentRequest",
     "ErrorEnvelope",
     "EvaluateResponse",
@@ -214,13 +358,17 @@ __all__ = [
     "HealthResponse",
     "LivestockGroup",
     "LocationEvidence",
+    "LoginRequest",
+    "LoginResponse",
     "MagmaSnapshot",
     "Plan",
     "PlanningAssessment",
+    "RejectStagingRequest",
     "Shelter",
     "ShelterCreate",
     "ShelterPatch",
     "SolveRequest",
+    "StaffUser",
     "Vehicle",
     "VehicleCreate",
     "VehiclePatch",

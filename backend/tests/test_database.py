@@ -1,8 +1,3 @@
-"""Database foundation tests, hanya pada DB test terisolasi yang eksplisit.
-
-Set TEST_DATABASE_URL ke PostgreSQL disposable (bukan DB develop/produksi).
-Semua penulisan dibatalkan dengan rollback, sehingga database tidak berubah.
-"""
 
 import os
 
@@ -16,7 +11,7 @@ pytestmark = pytest.mark.skipif(
     reason="TEST_DATABASE_URL belum disetel; DB test terisolasi diperlukan",
 )
 
-HEAD_REVISION = "0002_database_security"
+HEAD_REVISION = "0003_raw_magma_responses"
 RLS_TABLES = {
     "users",
     "magma_tokens",

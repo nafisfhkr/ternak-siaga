@@ -12,7 +12,9 @@ SUPABASE_DATABASE_URL = (
 ENCODED_PASSWORD_DATABASE_URL = "postgresql+psycopg://user:p%40ss%3Aword@localhost:5432/ternak_siaga"
 
 
-def test_mock_defaults_and_live_rejected() -> None:
+def test_mock_defaults_and_live_requires_credentials() -> None:
+    """Phase 0 pembatasan mode sudah diganti gate fail-closed, bukan dihapus."""
+
     settings = Settings(_env_file=None)
     assert settings.use_magma_mock is True
     assert settings.magma_source_mode == "MOCK"
@@ -21,34 +23,51 @@ def test_mock_defaults_and_live_rejected() -> None:
     assert settings.default_volcano_code == "DEMO-MERAPI"
     with pytest.raises(ValidationError):
         Settings(_env_file=None, use_magma_mock=False, magma_source_mode="LIVE")
+    live = Settings(
+        _env_file=None,
+        use_magma_mock=False,
+        magma_source_mode="LIVE",
+        magma_app_id="test-only-app-id",
+        magma_secret_key="test-only-secret",
+        token_encryption_key="test-only-encryption-key",
+    )
+    assert live.plan_mode == "SIMULATION"
 
 
 def test_live_source_mode_rejected_even_with_mock_flag() -> None:
     with pytest.raises(ValidationError):
         Settings(_env_file=None, magma_source_mode="LIVE")
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, magma_source_mode="HISTORICAL")
+    # HISTORICAL adalah replay fixture berlabel dan tidak memerlukan kredensial live.
+    assert Settings(_env_file=None, magma_source_mode="HISTORICAL").magma_source_mode == "HISTORICAL"
 
 
-def test_verified_field_inventory_rejected_on_foundation() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, inventory_source_mode="VERIFIED_FIELD")
+def test_verified_field_inventory_is_operational_only_with_live() -> None:
+    assert Settings(_env_file=None, inventory_source_mode="VERIFIED_FIELD").plan_mode == "SIMULATION"
+    live = Settings(
+        _env_file=None,
+        use_magma_mock=False,
+        magma_source_mode="LIVE",
+        inventory_source_mode="VERIFIED_FIELD",
+        magma_app_id="test-only-app-id",
+        magma_secret_key="test-only-secret",
+        token_encryption_key="test-only-encryption-key",
+    )
+    assert live.plan_mode == "OPERATIONAL"
 
 
-def test_p1_disabled() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, enable_peternak_portal=True)
-
-
-def test_location_awareness_live_disabled() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, enable_location_awareness=True)
+def test_p1_and_location_flags_are_server_side_only() -> None:
+    settings = Settings(_env_file=None, enable_peternak_portal=True, enable_location_awareness=True)
+    assert settings.enable_peternak_portal is True
+    assert settings.enable_location_awareness is True
+    # Runtime tetap memakai flag server; klien tidak dapat mengubahnya.
 
 
 def test_cors_is_allowlist_without_wildcard() -> None:
     settings = Settings(_env_file=None)
     assert settings.cors_origins == ["http://localhost:3000"]
     assert "*" not in settings.cors_origins
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, cors_origins=["*"])
 
 
 def test_credentials_are_blank_by_default() -> None:
