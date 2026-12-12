@@ -1,0 +1,22 @@
+{
+  "id": 7,
+  "volcano_code": "DEMO-MERAPI",
+  "snapshot_id": 4,
+  "fingerprint": {"snapshot_content_hash": "fixture-phase0-v1", "inventory_revision": 12, "assessment_revision": 3},
+  "source_modes": {"magma_source_mode": "MOCK", "inventory_source_mode": "SIMULATION", "plan_mode": "SIMULATION"},
+  "status": "VERIFIED",
+  "eligible_group_ids": [10, 11, 12],
+  "eligible_vehicle_ids": [1, 2, 3, 4, 5],
+  "eligible_shelter_ids": [1, 2],
+  "verified_priorities": [{"group_id": 10, "priority": 3}, {"group_id": 11, "priority": 2}, {"group_id": 12, "priority": 1}],
+  "verified_constraints": {"exclusion_rule_ids": [], "directive_confirmed": true},
+  "location_evidence_refs": [],
+  "exclusion_reasons": [],
+  "reviewed_items": ["GROUP:10"],
+  "reused_decision_refs": ["assessment:6:GROUP:11", "assessment:6:VEHICLE:1", "assessment:6:SHELTER:1"],
+  "directive_note": "SIMULASI: petugas menyatakan izin operasional berdasarkan skenario latihan; bukan instruksi lapangan nyata.",
+  "confirmed_by": 1,
+  "confirmed_at": "2026-12-10T05:57:00Z",
+  "valid_until": "2026-12-10T10:00:00Z",
+  "invalidated_plan_ids": []
+}

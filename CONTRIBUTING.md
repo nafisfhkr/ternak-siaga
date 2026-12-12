@@ -16,6 +16,10 @@ Siapkan Python 3.11+, Node.js 20+, npm, PostgreSQL 16/Docker Compose. Setelah re
 | `feat/inventory-ops` | Inventory dan Plans — Echa |
 | `feat/frontend-ui` | Frontend — Arifah |
 
+Catatan Phase 0.1: branch lokal sementara `feat/foundation-stabilization` digunakan oleh Nafis untuk stabilisasi foundation atas otorisasi ketua. Branch ini bukan bagian dari workflow permanen dan belum di-push.
+
+Catatan Phase 0.2: branch lokal sementara `feat/supabase-integration` digunakan untuk integrasi Supabase hosted PostgreSQL atas otorisasi ketua. Branch ini juga bukan workflow permanen. Supabase adalah opsi development/deployment; PostgreSQL lokal tetap jalur juri dan CI. Satu `DATABASE_URL` aktif per environment, satu engine SQLAlchemy, satu riwayat Alembic. Supabase MCP hanya alat development read-only. Lihat [README](README.md) untuk dua panduan instalasi dan [laporan Phase 0.2](docs/implementasi%20plan/phase0.2.md) untuk status verifikasi.
+
 Contoh untuk developer **setelah** foundation disetujui dan masuk `dev` (bukan perintah agent Phase 0):
 
 ```sh

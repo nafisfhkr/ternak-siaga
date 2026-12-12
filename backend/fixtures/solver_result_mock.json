@@ -1,0 +1,55 @@
+{
+  "solver_meta": {
+    "overall_status": "OPTIMAL",
+    "stage1_allocation_status": "OPTIMAL",
+    "stage2_priority_status": "OPTIMAL",
+    "allocation_optimal": true,
+    "priority_optimal_for_incumbent": true,
+    "allocation_objective": 100,
+    "priority_objective": 260,
+    "solve_time_ms": 42,
+    "time_limit_stage1_sec": 2.5,
+    "time_limit_stage2_sec": 2.5,
+    "aggregate_capacity_disclaimer": "Alokasi kapasitas agregat, bukan jadwal trip atau jaminan rute aman. SIMULASI."
+  },
+  "summary": {
+    "total_livestock_all": 120,
+    "total_livestock_ready": 120,
+    "total_livestock_not_ready": 0,
+    "total_ready_eligible": 120,
+    "total_ready_excluded": 0,
+    "total_allocated": 100,
+    "total_unallocated_ready": 20,
+    "total_unallocated_all": 20,
+    "total_vehicle_capacity": 120,
+    "used_vehicle_capacity": 100,
+    "total_shelter_capacity": 100,
+    "used_shelter_capacity": 100,
+    "transport_shortfall": 0,
+    "shelter_shortfall": 20
+  },
+  "allocations": [
+    {"group_id": 10, "group_name": "Kelompok A (simulasi)", "vehicle_id": 1, "vehicle_label": "Truk 01 (simulasi)", "shelter_id": 1, "shelter_name": "Shelter A (simulasi)", "count": 24},
+    {"group_id": 10, "group_name": "Kelompok A (simulasi)", "vehicle_id": 2, "vehicle_label": "Truk 02 (simulasi)", "shelter_id": 1, "shelter_name": "Shelter A (simulasi)", "count": 24},
+    {"group_id": 10, "group_name": "Kelompok A (simulasi)", "vehicle_id": 3, "vehicle_label": "Truk 03 (simulasi)", "shelter_id": 1, "shelter_name": "Shelter A (simulasi)", "count": 12},
+    {"group_id": 11, "group_name": "Kelompok B (simulasi)", "vehicle_id": 3, "vehicle_label": "Truk 03 (simulasi)", "shelter_id": 2, "shelter_name": "Shelter B (simulasi)", "count": 12},
+    {"group_id": 11, "group_name": "Kelompok B (simulasi)", "vehicle_id": 4, "vehicle_label": "Truk 04 (simulasi)", "shelter_id": 2, "shelter_name": "Shelter B (simulasi)", "count": 24},
+    {"group_id": 11, "group_name": "Kelompok B (simulasi)", "vehicle_id": 5, "vehicle_label": "Truk 05 (simulasi)", "shelter_id": 2, "shelter_name": "Shelter B (simulasi)", "count": 4}
+  ],
+  "unallocated": [
+    {
+      "group_id": 12,
+      "group_name": "Kelompok C (simulasi)",
+      "priority": 1,
+      "verified_count": 20,
+      "allocated_count": 0,
+      "unallocated_count": 20,
+      "is_ready": true,
+      "is_eligible": true,
+      "reasons": [
+        {"code": "SHELTER_CAPACITY_FULL", "message": "SIMULASI: shelter yang diperbolehkan penuh pada hasil alokasi."},
+        {"code": "ALLOCATION_LIMITED_BY_CONSTRAINTS", "message": "SIMULASI: 20 ekor belum teralokasi pada batas kapasitas."}
+      ]
+    }
+  ]
+}

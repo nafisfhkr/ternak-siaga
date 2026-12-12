@@ -1,12 +1,12 @@
 from alembic import context
-from sqlalchemy import engine_from_config, pool
-
-from app.config import get_settings
-from app.database import Base
 from app import models  # noqa: F401 - register metadata
+from app.config import get_settings
+from app.database import Base, build_engine
 
 config = context.config
-config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
+database_url = get_settings().database_url
+# Alembic memakai URL aktif yang sama dengan runtime; '%' di-escape untuk ini.
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 
@@ -17,9 +17,15 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    engine = engine_from_config(config.get_section(config.config_ini_section), prefix="sqlalchemy.", poolclass=pool.NullPool)
+    # Hanya schema aplikasi yang dikelola. Schema bawaan Supabase
+    # (auth, storage, realtime, vault, extensions) tidak disentuh.
+    engine = build_engine(database_url, use_pool=False)
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            include_schemas=False,
+        )
         with context.begin_transaction():
             context.run_migrations()
     engine.dispose()

@@ -9,7 +9,7 @@
 
 **Catatan Phase 0:** referensi V1.1, perlindungan perubahan additive, stale handling, sinkronisasi cache-first, dan boundary planning state diperjelas; freeze tetap menunggu review tim.
 
-> Ini kontrak INTERNAL Next.js ↔ FastAPI, bukan dokumentasi endpoint eksternal MAGMA. Payload, method, autentikasi, kode gunung dan kuota upstream harus dikonfirmasi dari [MAGMA OPEN API V2](https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW#intro). Detail Postman/live belum tervalidasi pada penyusunan ini; dilarang mengarang endpoint. Semua contoh di dokumen ini adalah fixture internal sintetis, bukan keluaran resmi PVMBG. Gunakan hanya data asli yang diizinkan NDA untuk fixture resmi/replay.
+> Ini kontrak INTERNAL Next.js ↔ FastAPI, bukan dokumentasi endpoint eksternal MAGMA. Mapping upstream yang telah dibaca dari PDF resmi dicatat di [MAGMA_INTEGRATION_SPEC.md](MAGMA_INTEGRATION_SPEC.md). Jangan mengubah kontrak internal agar menyerupai upstream, jangan mengarang field, dan jangan melakukan live request tanpa gate Nafis. Semua contoh di dokumen ini adalah fixture internal sintetis, bukan keluaran resmi PVMBG. Gunakan hanya data asli yang diizinkan NDA untuk fixture resmi/replay.
 
 ## 0. Scope, alur UI, dan mode data
 
@@ -162,7 +162,7 @@ Response menggunakan `GroupPublic` (field group id/code/name/species/verified_co
 
 ```json
 {
-  "group":{"id":10,"group_code":"KLP-DEMO-01","name":"Kelompok Ternak A","species":"sapi","verified_count":60,"is_ready":true,"priority":3,"staging":{"status":"PENDING_REVIEW","staging_revision":2,"reported_count":64,"reported_is_ready":true,"reported_notes":"Jumlah diperbarui","reported_ready_at":"2026-12-10T05:45:00Z","review_note":null}},
+  "group":{"id":10,"group_code":"KLP-DEMO-01","name":"Kelompok Ternak A","species":"sapi","verified_count":60,"is_ready":true,"priority":3,"staging":{"status":"PENDING_REVIEW","staging_revision":2,"reported_count":64,"reported_is_ready":true,"reported_notes":"Jumlah diperbarui","reported_lat":-7.58,"reported_lng":110.45,"reported_ready_at":"2026-12-10T05:45:00Z","review_note":null}},
   "pickup_plan":null,
   "plan_notice":{"code":"PLAN_STALE","message":"Rencana sedang ditinjau ulang petugas. Jangan gunakan alokasi lama."},
   "magma_summary":null,
@@ -175,11 +175,11 @@ Response menggunakan `GroupPublic` (field group id/code/name/species/verified_co
 ### POST `/api/peternak/confirm` → 200
 Request:
 ```json
-{"reported_count":64,"reported_is_ready":true,"reported_notes":"Jumlah diperbarui"}
+{"reported_count":64,"reported_is_ready":true,"reported_notes":"Jumlah diperbarui","reported_lat":-7.58,"reported_lng":110.45}
 ```
-`reported_notes` opsional nullable; timestamp server. Target dari JWT. New report increments staging_revision secara atomik; tidak mengubah inventory revision, verified_count maupun plan aktif. Response:
+`reported_notes` opsional nullable. `reported_lat` dan `reported_lng` opsional nullable, tetapi harus dikirim berpasangan dan berada dalam bounds koordinat; jika tidak ada, lokasi terverifikasi tidak berubah. Koordinat adalah usulan titik kumpul dan hanya diterapkan setelah koordinator menerima staging. Timestamp server. Target dari JWT. New report increments staging_revision secara atomik; tidak mengubah inventory revision, verified_count, koordinat terverifikasi maupun plan aktif. Response:
 ```json
-{"group_id":10,"staging":{"status":"PENDING_REVIEW","staging_revision":2,"reported_count":64,"reported_is_ready":true,"reported_notes":"Jumlah diperbarui","reported_ready_at":"2026-12-10T05:45:00Z","review_note":null},"message":"Laporan diterima dan menunggu verifikasi petugas."}
+{"group_id":10,"staging":{"status":"PENDING_REVIEW","staging_revision":2,"reported_count":64,"reported_is_ready":true,"reported_notes":"Jumlah diperbarui","reported_lat":-7.58,"reported_lng":110.45,"reported_ready_at":"2026-12-10T05:45:00Z","review_note":null},"message":"Laporan diterima dan menunggu verifikasi petugas."}
 ```
 
 ## 5. Data MAGMA, cache & Location Awareness (P0 / kondisional)
@@ -273,7 +273,7 @@ Response:
 {"id":10,"group_code":"KLP-DEMO-01","name":"Kelompok Ternak A","species":"sapi","lat":-7.58,"lng":110.45,"verified_count":60,"is_ready":true,"priority":3,"staging":null,"updated_at":"2026-12-10T05:00:00Z"}
 ```
 
-`Staging`: `status:NONE|PENDING_REVIEW|ACCEPTED|REJECTED`, `staging_revision:int≥0`, `reported_count:int|null`, `reported_is_ready:bool|null`, `reported_notes:string|null`, `reported_ready_at:datetime|null`, `review_note:string|null`. P1 enabled: initial NONE/revision 0; P1 disabled: staging null. `POST /api/groups/{id}/accept-staging` dan `/reject-staging` → 200 LivestockGroup. Request `{ "expected_staging_revision":2,"review_note":"Dicek petugas" }`; note opsional untuk accept, wajib untuk reject. Hanya PENDING_REVIEW revision cocok; accept menyalin count/readiness, set ACCEPTED, increment staging_revision; inventory revision naik jika perubahan material. Reject set REJECTED, increment staging_revision tanpa mengubah verified fields. Review concurrent harus atomik. 
+`Staging`: `status:NONE|PENDING_REVIEW|ACCEPTED|REJECTED`, `staging_revision:int≥0`, `reported_count:int|null`, `reported_is_ready:bool|null`, `reported_notes:string|null`, `reported_lat:number|null`, `reported_lng:number|null`, `reported_ready_at:datetime|null`, `review_note:string|null`. `reported_lat/lng` adalah usulan titik kumpul dari peternak, harus keduanya null atau keduanya valid; bukan koordinat terverifikasi dan tidak dipakai solver. P1 enabled: initial NONE/revision 0; P1 disabled: staging null. `POST /api/groups/{id}/accept-staging` dan `/reject-staging` → 200 LivestockGroup. Request `{ "expected_staging_revision":2,"review_note":"Dicek petugas" }`; note opsional untuk accept, wajib untuk reject. Hanya PENDING_REVIEW revision cocok; accept menyalin count/readiness dan, bila ada, koordinat usulan ke lokasi terverifikasi, set ACCEPTED, increment staging_revision; inventory revision naik jika perubahan material. Reject set REJECTED, increment staging_revision tanpa mengubah verified fields atau lokasi terverifikasi. Review concurrent harus atomik.
 
 ### B. Kendaraan `/api/vehicles`
 
@@ -557,6 +557,6 @@ Nafis freeze shared `backend/app/schemas.py`, `services/contracts.py`, models/mi
 
 **Internal decisions to freeze with team:** nested SourceMeta DTO; separate deployment/config scope for modes; location cache refresh endpoint; explicit review decision/reuse payload; default 8h maximum decision validity subject to documented authority, 24h location cache TTL subject to API; input bounds/concurrency; inventory optimistic `expected_updated_at`; P1 feature flag. These are proposed contract decisions, not panitia requirements. Keep UX three stages; no new mandatory user page.
 
-**Unresolved upstream gate:** exact MAGMA paths/methods/auth/token expiry/quota, response schema, KRB semantic/layer identity, official pilot code/coordinates, official recommendation geometry availability and NDA data retention/distribution. Use documented examples before enabling live, never invent upstream fields. Do not place real credentials or restricted payload in repo, AI prompt or fixtures. Postman details and live requests have not been tested here.
+**Upstream status:** endpoint paths/methods, authentication boundary, token subscription-period/`expired_at`, documented quotas, pagination shapes, Location Awareness bounds/fields, and WMS operations are **DOCUMENTATION VERIFIED** in [MAGMA_INTEGRATION_SPEC.md](MAGMA_INTEGRATION_SPEC.md). **LIVE PAYLOAD VERIFIED** is still pending for the exact VAR recommendation key, official pilot code/coordinates, actual payload mapping, authorized WMS layer names, machine-readable geometry availability, and NDA retention/distribution. Use only documented endpoints; never invent fields or place real credentials/restricted payloads in repo, AI prompt, or fixtures. A controlled authorized smoke test may verify the remaining live items; it is separate from the operational LIVE gate.
 
-**Next:** review this v1.1 with four members, update companion PRD metadata reference from API_CONTRACT v1.0 to v1.1 at freeze (PRD content not modified in this task), synchronize `AGENTS.md`, generate skeleton + shared DTO/migration/mock, run contract tests. Source v1.0 remains intact. All JSON examples are illustrative internal data, not live results; schema implementation and runtime/security tests remain pending.
+**Next:** begin mock-first Phase 1 implementation from the existing foundation, shared DTO, migration, and fixtures; coordinate Nafis/Echa atomic material snapshot invalidation from the first adapter milestone; then run local contract tests. Phase 2 extends Location Evidence integration and E2E. Source v1.0 remains historical. All JSON examples are illustrative internal data, not live results; live operational enablement remains separately gated.

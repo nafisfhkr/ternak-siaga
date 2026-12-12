@@ -4,7 +4,14 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    model_validator,
+)
 
 
 class DTO(BaseModel):
@@ -80,7 +87,7 @@ class SourceMeta(DTO):
 
 
 class MagmaSnapshot(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     volcano_code: str
     volcano_name: str
     volcano_lat: float | None
@@ -101,9 +108,9 @@ class KrbRecord(DTO):
 
 
 class LocationEvidence(DTO):
-    id: StrictInt | None
+    id: StrictInt | None = Field(gt=0)
     entity_type: Literal["GROUP", "SHELTER"]
-    entity_id: StrictInt
+    entity_id: StrictInt = Field(gt=0)
     lat: float
     lng: float
     status: Literal["AVAILABLE", "UNKNOWN"]
@@ -119,12 +126,14 @@ class Staging(DTO):
     reported_count: StrictInt | None
     reported_is_ready: StrictBool | None
     reported_notes: str | None
+    reported_lat: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    reported_lng: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
     reported_ready_at: datetime | None
     review_note: str | None
 
 
 class LivestockGroup(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     group_code: str
     name: str
     species: Literal["sapi"]
@@ -138,7 +147,7 @@ class LivestockGroup(DTO):
 
 
 class Vehicle(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     label: str
     compatible_species: Literal["sapi"]
     capacity_per_trip: StrictInt = Field(ge=1, le=100000)
@@ -149,7 +158,7 @@ class Vehicle(DTO):
 
 
 class Shelter(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     name: str
     compatible_species: Literal["sapi"]
     lat: float
@@ -160,10 +169,10 @@ class Shelter(DTO):
 
 
 class ExclusionRule(DTO):
-    id: StrictInt
-    group_id: StrictInt | None
-    vehicle_id: StrictInt | None
-    shelter_id: StrictInt | None
+    id: StrictInt = Field(gt=0)
+    group_id: StrictInt | None = Field(gt=0)
+    vehicle_id: StrictInt | None = Field(gt=0)
+    shelter_id: StrictInt | None = Field(gt=0)
     reason: str
     updated_at: datetime
 
@@ -190,7 +199,7 @@ class Highlight(DTO):
 
 
 class EntityAssessment(DTO):
-    entity_id: StrictInt
+    entity_id: StrictInt = Field(gt=0)
     distance_to_volcano_km: float | None
     bearing_from_volcano: str | None
     spatial_relation: Literal["INSIDE", "OUTSIDE", "WITHIN_EXTRACTED_RADIUS", "UNKNOWN"]
@@ -212,7 +221,7 @@ class ReviewDecision(DTO):
 class ReviewItem(DTO):
     item_key: str
     entity_type: Literal["GROUP", "VEHICLE", "SHELTER", "EXCLUSIONS", "DIRECTIVE"]
-    entity_id: StrictInt | None
+    entity_id: StrictInt | None = Field(gt=0)
     status: Literal["NEEDS_REVIEW", "REUSABLE"]
     reason_codes: list[str]
     previous_decision_ref: str | None
@@ -220,7 +229,7 @@ class ReviewItem(DTO):
 
 
 class VerifiedPriority(DTO):
-    group_id: StrictInt
+    group_id: StrictInt = Field(gt=0)
     priority: Literal[1, 2, 3]
 
 
@@ -235,9 +244,9 @@ class ExclusionReason(DTO):
 
 
 class PlanningAssessment(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     volcano_code: str
-    snapshot_id: StrictInt
+    snapshot_id: StrictInt = Field(gt=0)
     fingerprint: Fingerprint
     source_modes: SourceModes
     status: AssessmentStatus
@@ -251,14 +260,14 @@ class PlanningAssessment(DTO):
     reviewed_items: list[str]
     reused_decision_refs: list[str]
     directive_note: str
-    confirmed_by: StrictInt
+    confirmed_by: StrictInt = Field(gt=0)
     confirmed_at: datetime
     valid_until: datetime
     invalidated_plan_ids: list[StrictInt]
 
 
 class SolverGroup(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     name: str
     verified_count: StrictInt = Field(ge=0)
     is_ready: StrictBool
@@ -267,7 +276,7 @@ class SolverGroup(DTO):
 
 
 class SolverVehicle(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     label: str
     capacity_per_trip: StrictInt = Field(ge=1)
     remaining_permitted_trips: StrictInt = Field(ge=0)
@@ -277,7 +286,7 @@ class SolverVehicle(DTO):
 
 
 class SolverShelter(DTO):
-    id: StrictInt
+    id: StrictInt = Field(gt=0)
     name: str
     remaining_capacity: StrictInt = Field(ge=0)
     is_verified: StrictBool
@@ -286,8 +295,8 @@ class SolverShelter(DTO):
 
 
 class SolverInput(DTO):
-    snapshot_id: StrictInt
-    assessment_id: StrictInt
+    snapshot_id: StrictInt = Field(gt=0)
+    assessment_id: StrictInt = Field(gt=0)
     fingerprint: Fingerprint
     groups: list[SolverGroup]
     vehicles: list[SolverVehicle]
@@ -327,11 +336,11 @@ class PlanSummary(DTO):
 
 
 class Allocation(DTO):
-    group_id: StrictInt
+    group_id: StrictInt = Field(gt=0)
     group_name: str
-    vehicle_id: StrictInt
+    vehicle_id: StrictInt = Field(gt=0)
     vehicle_label: str
-    shelter_id: StrictInt
+    shelter_id: StrictInt = Field(gt=0)
     shelter_name: str
     count: StrictInt = Field(gt=0)
 
@@ -342,7 +351,7 @@ class UnallocatedReason(DTO):
 
 
 class Unallocated(DTO):
-    group_id: StrictInt
+    group_id: StrictInt = Field(gt=0)
     group_name: str
     priority: Literal[1, 2, 3] | None
     verified_count: StrictInt = Field(ge=0)
@@ -360,7 +369,7 @@ class SummaryDelta(DTO):
 
 
 class GroupChange(DTO):
-    group_id: StrictInt
+    group_id: StrictInt = Field(gt=0)
     group_name: str
     prev_allocated: StrictInt
     next_allocated: StrictInt
@@ -376,7 +385,7 @@ class ConstraintChange(DTO):
 
 
 class PlanDiff(DTO):
-    parent_plan_id: StrictInt
+    parent_plan_id: StrictInt = Field(gt=0)
     summary_delta: SummaryDelta
     group_changes: list[GroupChange]
     constraint_changes: list[ConstraintChange]
@@ -390,10 +399,10 @@ class SolverResult(DTO):
 
 
 class Plan(DTO):
-    id: StrictInt
-    parent_plan_id: StrictInt | None
-    snapshot_id: StrictInt
-    assessment_id: StrictInt
+    id: StrictInt = Field(gt=0)
+    parent_plan_id: StrictInt | None = Field(gt=0)
+    snapshot_id: StrictInt = Field(gt=0)
+    assessment_id: StrictInt = Field(gt=0)
     volcano_code: str
     fingerprint: Fingerprint
     source_modes: SourceModes
@@ -406,7 +415,7 @@ class Plan(DTO):
     allocations: list[Allocation]
     unallocated: list[Unallocated]
     diff_vs_parent: PlanDiff | None
-    created_by: StrictInt
+    created_by: StrictInt = Field(gt=0)
     created_at: datetime
-    approved_by: StrictInt | None
+    approved_by: StrictInt | None = Field(gt=0)
     approved_at: datetime | None
