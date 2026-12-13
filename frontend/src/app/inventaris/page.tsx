@@ -91,8 +91,8 @@ export default function InventoryPage() {
   return (
     <AppShell
       activeNav="inventaris"
-      title="Inventaris & Aturan Akses"
-      subtitle="Kelola kelompok ternak, armada angkut, kandang pengungsian, serta aturan pengecualian."
+      title="Inventaris & Laporan Peternak"
+      subtitle="Daftarkan kelompok peternak, verifikasi laporan jumlah & titik kumpul, serta kelola armada dan shelter."
       user={user}
       onLogout={logout}
       health={health}
@@ -151,9 +151,9 @@ export default function InventoryPage() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/verifikasi"
-                  className="font-semibold text-[#063B36] underline"
+                  className="ap-btn min-h-[34px] px-3.5 text-xs"
                 >
-                  Verifikasi Ulang →
+                  Selaraskan Rencana Evakuasi →
                 </Link>
                 <button
                   type="button"
@@ -187,7 +187,7 @@ export default function InventoryPage() {
                 <span>Kelompok Ternak ({groups.length})</span>
                 {pendingStagingCount > 0 && (
                   <span className="rounded-full bg-[#F7DF6B] px-2 py-0.5 text-[10.5px] font-bold text-[#11221E] tabular-nums">
-                    {pendingStagingCount} staging
+                    {pendingStagingCount} laporan
                   </span>
                 )}
               </button>
@@ -240,6 +240,9 @@ export default function InventoryPage() {
             <GroupsPanel
               token={token}
               groups={groups}
+              vehicles={vehicles}
+              shelters={shelters}
+              snapshot={snapshot}
               portalEnabled={portalEnabled}
               onChanged={handleChanged}
               onError={(err) => {

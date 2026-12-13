@@ -334,6 +334,16 @@ export default function PeternakPortalPage() {
                 {authSubmitting ? "Memeriksa PIN…" : "Masuk ke Kelompok"}
               </button>
             </form>
+
+            <p className="border-t border-[#EDF0E9] pt-4 text-center text-xs text-[#7E8B86]">
+              Petugas atau Koordinator?{" "}
+              <Link
+                href="/login/koordinator"
+                className="font-semibold text-[#063B36] hover:underline"
+              >
+                Masuk sebagai Koordinator
+              </Link>
+            </p>
           </section>
         ) : (
           <>
@@ -377,6 +387,27 @@ export default function PeternakPortalPage() {
                 </p>
               )}
             </section>
+
+            {/* Onboarding Banner when newly registered by coordinator and awaiting first report */}
+            {statusData.group.verified_count === 0 &&
+              !statusData.group.is_ready &&
+              statusData.group.staging?.status === "NONE" && (
+                <div
+                  role="status"
+                  className="rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] p-4 text-xs leading-relaxed text-[#11221E]"
+                >
+                  <p className="font-semibold text-[#063B36]">
+                    Akun kelompok Anda sudah terdaftar
+                  </p>
+                  <p className="mt-1 text-[#5C6B66]">
+                    Lengkapi <strong>jumlah sapi saat ini</strong>, tandai{" "}
+                    <strong>kesiapan</strong>, dan pilih{" "}
+                    <strong>titik kumpul di peta</strong> pada formulir di bawah
+                    agar Koordinator dapat memverifikasi dan mengalokasikan
+                    armada.
+                  </p>
+                </div>
+              )}
 
             {/* Pickup Plan or STALE Notice */}
             <section className="ap-card p-5" aria-label="Status penjemputan">

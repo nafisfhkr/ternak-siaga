@@ -21,10 +21,15 @@ from app.config import Settings
 from app.errors import ApiError
 from app.models import MagmaSnapshot
 from app.services.contracts import MagmaSnapshot as SnapshotDTO
-from app.services.magma_transport import HttpxTransport, MagmaHttpError, MagmaTransport
+from app.services.magma_transport import (
+    HttpxTransport,
+    MagmaHttpError,
+    MagmaTransport,
+    MagmaTransportError,
+)
 from app.services.planning_integration import PlanningIntegration
 from app.services.planning_state import PlanningStateBoundary, SnapshotChange
-from app.services.token_manager import MagmaTokenManager
+from app.services.token_manager import MagmaAuthCooldown, MagmaTokenManager
 
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "magma_mock.json"
 DISCLAIMER = "TernakSiaga bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis."
@@ -89,6 +94,8 @@ class MagmaAdapter:
             return {"volcano_code": code, "volcano_name": match.get("ga_nama_gapi", ""), "volcano_lat": match.get("ga_lat_gapi"), "volcano_lng": match.get("ga_lon_gapi"), "status_level": normalize_status_level(match.get("ga_status")), "recommendation_text": None, "published_date": published_date.isoformat() if published_date else None, "geometry_geojson": None}
         except MagmaHttpError as exc:
             raise ApiError(503, "MAGMA_UNAVAILABLE", "Data MAGMA tidak tersedia.", {"upstream_code": exc.code}) from exc
+        except (MagmaTransportError, MagmaAuthCooldown) as exc:
+            raise ApiError(503, "MAGMA_UNAVAILABLE", "Data MAGMA sedang tidak dapat dihubungi. Coba lagi beberapa saat.") from exc
 
     def _dto(self, row: MagmaSnapshot) -> dict[str, Any]:
         payload = dict(row.normalized_payload)

@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { UnifiedLoginView } from "@/components/UnifiedLoginView";
 
-export default function LoginRedirectPage() {
-  redirect("/peternak");
+export default function LoginPage() {
+  return <UnifiedLoginView initialRole="peternak" />;
 }

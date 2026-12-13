@@ -18,8 +18,7 @@ const COORDINATOR_NAV_ITEMS = [
   { label: "Beranda", href: "#beranda", isRoute: false },
   { label: "Dashboard", href: "/dashboard", isRoute: true },
   { label: "Inventaris", href: "/inventaris", isRoute: true },
-  { label: "Verifikasi", href: "/verifikasi", isRoute: true },
-  { label: "Rencana", href: "/rencana", isRoute: true },
+  { label: "Rencana Evakuasi", href: "/rencana", isRoute: true },
 ] as const;
 
 export default function Home() {
@@ -118,7 +117,7 @@ export default function Home() {
     ? "/dashboard"
     : peternakLoggedIn
       ? "/peternak"
-      : "/peternak";
+      : "/login";
 
   return (
     <div id="top" className="relative min-h-screen w-full bg-[#FFFFFF]">
@@ -231,7 +230,7 @@ export default function Home() {
                 ? "Buka Dashboard"
                 : peternakLoggedIn
                   ? "Buka Pengajuan"
-                  : "Masuk sebagai Peternak"}
+                  : "Masuk ke Aplikasi"}
             </Link>
           </div>
         </section>

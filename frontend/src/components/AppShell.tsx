@@ -16,7 +16,6 @@ import {
   MenuIcon,
   PlanAnalyticsIcon,
   SearchIcon,
-  VerifyCheckIcon,
 } from "./AppIcons";
 import { CloseIcon } from "./BentoIcons";
 import { BrandLogo } from "./BrandLogo";
@@ -43,7 +42,7 @@ interface AppShellProps {
 }
 
 const NAV_LINKS: Array<{
-  key: AppNavKey;
+  key: "dashboard" | "inventaris" | "rencana";
   label: string;
   href: string;
   icon: (cls?: string) => ReactNode;
@@ -56,19 +55,13 @@ const NAV_LINKS: Array<{
   },
   {
     key: "inventaris",
-    label: "Inventaris",
+    label: "Inventaris & Laporan",
     href: "/inventaris",
     icon: (c) => <InventoryBoxIcon className={c} />,
   },
   {
-    key: "verifikasi",
-    label: "Verifikasi & Hitung",
-    href: "/verifikasi",
-    icon: (c) => <VerifyCheckIcon className={c} />,
-  },
-  {
     key: "rencana",
-    label: "Hasil Rencana",
+    label: "Rencana Evakuasi",
     href: "/rencana",
     icon: (c) => <PlanAnalyticsIcon className={c} />,
   },
@@ -144,7 +137,9 @@ export function AppShell({
       <nav aria-label="Navigasi operasional">
         <ul className="ap-nav-list">
           {NAV_LINKS.map((item) => {
-            const active = item.key === activeNav;
+            const active =
+              item.key === activeNav ||
+              (item.key === "rencana" && activeNav === "verifikasi");
             return (
               <li key={item.key}>
                 <Link
@@ -251,7 +246,7 @@ export function AppShell({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari inventaris, verifikasi, atau rencana…"
+                placeholder="Cari inventaris, laporan, atau rencana…"
               />
             </form>
 
