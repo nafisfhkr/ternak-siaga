@@ -124,6 +124,7 @@ function VerificationContent() {
   const [loading, setLoading] = useState(false);
   const [refreshingMagma, setRefreshingMagma] = useState(false);
   const [refreshingLocations, setRefreshingLocations] = useState(false);
+  const [mobileMagmaPeek, setMobileMagmaPeek] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedAssessmentId, setConfirmedAssessmentId] = useState<
     number | null
@@ -494,9 +495,41 @@ function VerificationContent() {
             </div>
           )}
 
-          {/* Side-by-Side Workspace */}
+          {/* Compact Sticky Mobile MAGMA Bar (< lg) so recommendation stays reachable while scrolling */}
+          <div className="sticky top-2 z-20 lg:hidden">
+            <div className="rounded-2xl border border-[#063B36]/20 bg-[#063B36] px-4 py-2.5 text-white shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-xs font-bold">
+                    {evaluation.snapshot?.volcano_name ?? "MAGMA"}
+                  </span>
+                  {evaluation.snapshot?.status_level && (
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[#F7DF6B] px-2 py-0.5 text-[10.5px] font-bold text-[#11221E]">
+                      {evaluation.snapshot.status_level}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMagmaPeek((v) => !v)}
+                  className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/25"
+                >
+                  {mobileMagmaPeek ? "Tutup Acuan" : "Intip Acuan"}
+                </button>
+              </div>
+              {mobileMagmaPeek && (
+                <p className="mt-2 border-t border-white/15 pt-2 text-xs leading-relaxed text-white/90">
+                  {evaluation.source_text ??
+                    evaluation.snapshot?.recommendation_text ??
+                    "Teks rekomendasi tidak tersedia. Tinjau secara manual dari kanal resmi PVMBG/BPBD."}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Side-by-Side Workspace — sticky applied directly on the left grid column */}
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-6 lg:col-span-5">
               <MagmaEvidencePanel
                 evaluation={evaluation}
                 locationAwarenessEnabled={

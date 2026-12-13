@@ -29,7 +29,7 @@ export function KpiDonutCard({
         <span className="block truncate text-xs font-semibold text-[#11221E]">
           {label}
         </span>
-        <p className="mt-2 text-2xl font-bold tracking-tight text-[#11221E] tabular-nums">
+        <p className="mt-2 whitespace-nowrap text-xl font-bold tracking-tight text-[#11221E] tabular-nums sm:text-2xl">
           {valueText}
         </p>
         <p className="mt-1 truncate text-[11px] text-[#7E8B86] tabular-nums">
@@ -114,85 +114,95 @@ export function CapacityBarChart({
 
   return (
     <div>
-      <div className="relative flex h-60 items-stretch gap-3 pt-8">
-        {/* Y-Axis Ticks */}
-        <div className="flex w-10 shrink-0 flex-col justify-between pb-7 text-right text-[11px] font-medium text-[#7E8B86] tabular-nums">
-          {ticks.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </div>
-
-        {/* Chart Area */}
-        <div className="relative flex flex-1 flex-col justify-end">
-          {/* Horizontal dashed grid lines */}
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between"
-            aria-hidden="true"
-          >
+      <div className="overflow-x-auto pb-1">
+        <div className="relative flex h-60 min-w-[320px] items-stretch gap-2.5 pt-9 sm:gap-3">
+          {/* Y-Axis Ticks */}
+          <div className="flex w-9 shrink-0 flex-col justify-between pb-7 text-right text-[11px] font-medium text-[#7E8B86] tabular-nums sm:w-10">
             {ticks.map((t) => (
-              <div
-                key={t}
-                className="w-full border-b border-dashed border-[#EDF0E9]"
-              />
+              <span key={t}>{t}</span>
             ))}
           </div>
 
-          {/* Paired Vertical Bars */}
-          <div className="relative z-10 flex h-full items-end justify-around gap-2">
-            {data.map((item, idx) => {
-              const pPct = Math.max(4, Math.round((item.primaryValue / maxVal) * 100));
-              const sPct = Math.max(
-                4,
-                Math.round((item.secondaryValue / maxVal) * 100)
-              );
-              const isHighlighted = hoveredIdx === idx;
+          {/* Chart Area */}
+          <div className="relative flex min-w-0 flex-1 flex-col justify-end">
+            {/* Horizontal dashed grid lines */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between"
+              aria-hidden="true"
+            >
+              {ticks.map((t) => (
+                <div
+                  key={t}
+                  className="w-full border-b border-dashed border-[#EDF0E9]"
+                />
+              ))}
+            </div>
 
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onFocus={() => setHoveredIdx(idx)}
-                  onClick={() => setHoveredIdx(idx)}
-                  className="group relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end focus:outline-none"
-                  aria-label={`${item.label}: ${item.tooltipText}`}
-                >
-                  {/* Floating dark forest-teal tooltip pill (Air Pay signature) */}
-                  {isHighlighted && (
-                    <span className="pointer-events-none absolute -top-7 z-20 whitespace-nowrap rounded-lg bg-[#063B36] px-2.5 py-1 text-[11px] font-semibold text-white shadow-md tabular-nums">
-                      {item.tooltipText}
-                    </span>
-                  )}
+            {/* Paired Vertical Bars */}
+            <div className="relative z-10 flex h-full items-end justify-around gap-1.5 sm:gap-2">
+              {data.map((item, idx) => {
+                const pPct = Math.max(4, Math.round((item.primaryValue / maxVal) * 100));
+                const sPct = Math.max(
+                  4,
+                  Math.round((item.secondaryValue / maxVal) * 100)
+                );
+                const isHighlighted = hoveredIdx === idx;
+                const tooltipPos =
+                  idx === 0
+                    ? "left-0"
+                    : idx === data.length - 1
+                      ? "right-0"
+                      : "left-1/2 -translate-x-1/2";
 
-                  <div className="flex h-[calc(100%-28px)] w-full items-end justify-center gap-2 pb-1">
-                    <span
-                      className="w-2.5 rounded-full bg-[#F7DF6B] transition-all duration-300 sm:w-3"
-                      style={{ height: `${pPct}%` }}
-                    />
-                    <span
-                      className="w-2.5 rounded-full bg-[#063B36] transition-all duration-300 sm:w-3"
-                      style={{ height: `${sPct}%` }}
-                    />
-                  </div>
-
-                  <span
-                    className={`mt-1.5 max-w-[84px] truncate text-[11px] transition-colors ${
-                      isHighlighted
-                        ? "font-semibold text-[#11221E]"
-                        : "font-medium text-[#7E8B86]"
-                    }`}
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onFocus={() => setHoveredIdx(idx)}
+                    onClick={() => setHoveredIdx(idx)}
+                    className="group relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end focus:outline-none"
+                    aria-label={`${item.label}: ${item.tooltipText}`}
                   >
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
+                    {/* Floating dark forest-teal tooltip pill — clamped inside card bounds */}
+                    {isHighlighted && (
+                      <span
+                        className={`pointer-events-none absolute -top-8 z-20 whitespace-nowrap rounded-lg bg-[#063B36] px-2.5 py-1 text-[11px] font-semibold text-white shadow-md tabular-nums ${tooltipPos}`}
+                      >
+                        {item.tooltipText}
+                      </span>
+                    )}
+
+                    <div className="flex h-[calc(100%-28px)] w-full items-end justify-center gap-1.5 pb-1 sm:gap-2">
+                      <span
+                        className="w-2.5 rounded-full bg-[#F7DF6B] transition-all duration-300 sm:w-3"
+                        style={{ height: `${pPct}%` }}
+                      />
+                      <span
+                        className="w-2.5 rounded-full bg-[#063B36] transition-all duration-300 sm:w-3"
+                        style={{ height: `${sPct}%` }}
+                      />
+                    </div>
+
+                    <span
+                      className={`mt-1.5 w-full truncate text-center text-[10px] transition-colors sm:text-[11px] ${
+                        isHighlighted
+                          ? "font-semibold text-[#11221E]"
+                          : "font-medium text-[#7E8B86]"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Bottom Legend */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-[#11221E]">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[#11221E]">
         <span className="inline-flex items-center gap-2">
           <span
             className="h-2.5 w-4 rounded-full bg-[#F7DF6B]"

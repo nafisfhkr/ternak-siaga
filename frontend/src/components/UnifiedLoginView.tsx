@@ -121,26 +121,26 @@ export function UnifiedLoginView({
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center py-6">
         <div className="grid grid-cols-1 overflow-hidden rounded-[28px] border border-[#E8ECE4] bg-white p-3 shadow-[0_14px_44px_rgba(17,34,30,0.04)] md:grid-cols-12">
-          {/* Left Deep Forest-Teal Aurora Panel */}
-          <div className="ap-aurora-card flex flex-col justify-between p-7 sm:p-9 md:col-span-5">
+          {/* Left Deep Forest-Teal Aurora Panel — compact on mobile so login form stays above the fold */}
+          <div className="ap-aurora-card flex flex-col justify-between p-5 sm:p-7 md:col-span-5 md:p-9">
             <div>
               <span className="inline-flex rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#F7DF6B]">
                 {isKoordinator ? "Akses Koordinator" : "Portal Kelompok Ternak"}
               </span>
 
-              <h1 className="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h1 className="mt-3 text-xl font-bold tracking-tight text-white sm:mt-5 sm:text-2xl md:text-3xl">
                 {isKoordinator
                   ? "Koordinasi Evakuasi Ternak Terverifikasi"
                   : "Laporkan Kesiapan & Titik Kumpul Ternak"}
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-white/75">
+              <p className="mt-2 text-xs leading-relaxed text-white/75 sm:mt-3 sm:text-sm">
                 {isKoordinator
                   ? "Verifikasi laporan jumlah sapi dan titik kumpul dari peternak, cocokkan dengan rekomendasi MAGMA, lalu sahkan rencana penugasan armada & shelter."
                   : "Masukkan kode kelompok dan PIN 6 digit dari koordinator untuk melaporkan jumlah sapi, menandai titik kumpul di peta, serta memantau rencana penjemputan."}
               </p>
             </div>
 
-            <div className="mt-8 space-y-3 border-t border-white/12 pt-5 text-xs text-white/80">
+            <div className="mt-8 hidden space-y-3 border-t border-white/12 pt-5 text-xs text-white/80 md:block">
               {isKoordinator ? (
                 <>
                   <div className="flex items-center gap-2.5">
@@ -188,7 +188,7 @@ export function UnifiedLoginView({
           </div>
 
           {/* Right Clean White Login Form with Role Selector */}
-          <div className="flex flex-col justify-center p-6 sm:p-10 md:col-span-7">
+          <div className="flex flex-col justify-center p-5 sm:p-8 md:col-span-7 md:p-10">
             <div className="flex items-center gap-3">
               <span className="ap-icon-box">
                 <VerifyCheckIcon className="h-5 w-5" />
@@ -278,7 +278,7 @@ export function UnifiedLoginView({
                       required
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="mis. koordinator_merapi"
+                      placeholder="mis. putra"
                       className="mt-1.5 h-11 w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-sm text-[#11221E] placeholder:text-[#7E8B86] focus:bg-white"
                     />
                   </div>
@@ -354,7 +354,7 @@ export function UnifiedLoginView({
                       required
                       value={groupCode}
                       onChange={(e) => setGroupCode(e.target.value)}
-                      placeholder="mis. KLP-DEMO-01"
+                      placeholder="mis. KLP-RAU-01"
                       className="mt-1.5 h-11 w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-sm text-[#11221E] placeholder:text-[#7E8B86] focus:bg-white"
                     />
                   </div>

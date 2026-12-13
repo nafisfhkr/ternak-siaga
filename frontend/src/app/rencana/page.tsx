@@ -166,7 +166,7 @@ function PlansContent() {
       planMode={selectedPlan?.source_modes.plan_mode ?? health?.plan_mode}
       actions={
         token && planList.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
             <label htmlFor="plan-version-select" className="sr-only">
               Pilih versi riwayat rencana
             </label>
@@ -174,7 +174,7 @@ function PlansContent() {
               id="plan-version-select"
               value={selectedPlan?.id ?? planList[0].id}
               onChange={(e) => void handleSelectPlan(Number(e.target.value))}
-              className="h-10 cursor-pointer rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-xs font-semibold text-[#11221E] tabular-nums focus:bg-white"
+              className="h-10 min-w-0 flex-1 cursor-pointer truncate rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3 text-xs font-semibold text-[#11221E] tabular-nums focus:bg-white sm:flex-none sm:px-3.5"
             >
               {planList.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -192,7 +192,7 @@ function PlansContent() {
               disabled={loading}
               title="Segarkan riwayat rencana"
               aria-label="Segarkan riwayat rencana"
-              className="ap-btn-secondary h-10 w-10 px-0"
+              className="ap-btn-secondary h-10 w-10 shrink-0 px-0"
             >
               <RefreshIcon
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}

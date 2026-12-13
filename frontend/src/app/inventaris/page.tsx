@@ -166,28 +166,28 @@ export default function InventoryPage() {
             </div>
           )}
 
-          {/* Air Pay Segmented Pill Tabs */}
+          {/* Air Pay Segmented Pill Tabs — tidy 2x2 grid on mobile, inline row on sm+ */}
           <div
-            className="flex flex-wrap items-center justify-between gap-3"
+            className="w-full"
             role="tablist"
             aria-label="Kategori inventaris"
           >
-            <div className="inline-flex flex-wrap gap-1.5 rounded-2xl bg-[#F3F5F0] p-1.5">
+            <div className="grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-[#F3F5F0] p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap">
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === "groups"}
                 onClick={() => setActiveTab("groups")}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 ${
                   activeTab === "groups"
                     ? "bg-[#063B36] text-white shadow-xs"
                     : "text-[#5C6B66] hover:text-[#11221E]"
                 }`}
               >
-                <span>Kelompok Ternak ({groups.length})</span>
+                <span>Kelompok ({groups.length})</span>
                 {pendingStagingCount > 0 && (
-                  <span className="rounded-full bg-[#F7DF6B] px-2 py-0.5 text-[10.5px] font-bold text-[#11221E] tabular-nums">
-                    {pendingStagingCount} laporan
+                  <span className="rounded-full bg-[#F7DF6B] px-1.5 py-0.5 text-[10px] font-bold text-[#11221E] tabular-nums">
+                    {pendingStagingCount} baru
                   </span>
                 )}
               </button>
@@ -197,13 +197,13 @@ export default function InventoryPage() {
                 role="tab"
                 aria-selected={activeTab === "vehicles"}
                 onClick={() => setActiveTab("vehicles")}
-                className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 ${
                   activeTab === "vehicles"
                     ? "bg-[#063B36] text-white shadow-xs"
                     : "text-[#5C6B66] hover:text-[#11221E]"
                 }`}
               >
-                Armada Angkut ({vehicles.length})
+                Armada ({vehicles.length})
               </button>
 
               <button
@@ -211,13 +211,13 @@ export default function InventoryPage() {
                 role="tab"
                 aria-selected={activeTab === "shelters"}
                 onClick={() => setActiveTab("shelters")}
-                className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 ${
                   activeTab === "shelters"
                     ? "bg-[#063B36] text-white shadow-xs"
                     : "text-[#5C6B66] hover:text-[#11221E]"
                 }`}
               >
-                Kandang Pengungsian ({shelters.length})
+                Shelter ({shelters.length})
               </button>
 
               <button
@@ -225,13 +225,13 @@ export default function InventoryPage() {
                 role="tab"
                 aria-selected={activeTab === "exclusions"}
                 onClick={() => setActiveTab("exclusions")}
-                className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 ${
                   activeTab === "exclusions"
                     ? "bg-[#063B36] text-white shadow-xs"
                     : "text-[#5C6B66] hover:text-[#11221E]"
                 }`}
               >
-                Aturan Pengecualian ({exclusions.length})
+                Pengecualian ({exclusions.length})
               </button>
             </div>
           </div>
@@ -268,6 +268,7 @@ export default function InventoryPage() {
             <SheltersPanel
               token={token}
               shelters={shelters}
+              snapshot={snapshot}
               onChanged={handleChanged}
               onError={(err) => {
                 setNotice(null);

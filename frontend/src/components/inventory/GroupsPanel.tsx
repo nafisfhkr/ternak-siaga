@@ -538,7 +538,7 @@ export function GroupsPanel({
                       </div>
                     )}
 
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                    <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                       <input
                         type="text"
                         maxLength={INPUT_BOUNDS.MAX_NOTE_LEN}
@@ -550,24 +550,26 @@ export function GroupsPanel({
                           }))
                         }
                         placeholder="Catatan verifikasi (wajib diisi jika menolak)"
-                        className="min-h-[38px] min-w-[220px] flex-1 rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3 text-xs text-[#11221E] focus:bg-white"
+                        className="min-h-[40px] w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3 text-xs text-[#11221E] focus:bg-white sm:min-w-[220px] sm:flex-1"
                       />
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleAcceptStaging(g)}
-                        className="ap-btn min-h-[38px] text-xs"
-                      >
-                        {busy ? "Memproses…" : "Terima & Verifikasi"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleRejectStaging(g)}
-                        className="ap-btn-secondary min-h-[38px] border-[#F3C0C0] text-xs text-[#8F1D1D]"
-                      >
-                        Tolak
-                      </button>
+                      <div className="flex items-center gap-2 sm:shrink-0">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleAcceptStaging(g)}
+                          className="ap-btn min-h-[40px] flex-1 text-xs sm:flex-none"
+                        >
+                          {busy ? "Memproses…" : "Terima & Verifikasi"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleRejectStaging(g)}
+                          className="ap-btn-secondary min-h-[40px] border-[#F3C0C0] text-xs text-[#8F1D1D]"
+                        >
+                          Tolak
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -578,7 +580,7 @@ export function GroupsPanel({
       )}
 
       {/* Groups List + Streamlined Registration Form */}
-      <section className="ap-card p-6" aria-label="Daftar kelompok ternak">
+      <section className="ap-card p-4 sm:p-6" aria-label="Daftar kelompok ternak">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-[#11221E]">
@@ -592,7 +594,7 @@ export function GroupsPanel({
             type="button"
             onClick={openCreate}
             disabled={groups.length >= INPUT_BOUNDS.MAX_GROUPS}
-            className="ap-btn"
+            className="ap-btn w-full sm:w-auto"
           >
             + Daftarkan Kelompok
           </button>
@@ -829,29 +831,116 @@ export function GroupsPanel({
           </form>
         )}
 
-        <div className="mt-5 overflow-x-auto">
+        {/* Mobile Stacked Cards (< md) */}
+        <div className="mt-4 space-y-3 md:hidden">
+          {groups.length === 0 ? (
+            <p className="rounded-2xl bg-[#F3F5F0] px-4 py-8 text-center text-sm text-[#7E8B86]">
+              Belum ada kelompok ternak terdaftar.
+            </p>
+          ) : (
+            groups.map((g) => {
+              const awaitingFirstReport =
+                g.verified_count === 0 && !g.is_ready;
+              return (
+                <article
+                  key={`m-group-${g.id}`}
+                  className="rounded-2xl border border-[#EDF0E9] bg-[#F3F5F0]/45 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="whitespace-nowrap font-mono text-xs font-bold text-[#063B36]">
+                        {g.group_code}
+                      </span>
+                      <span className="rounded-md bg-[#E7F0E2] px-1.5 py-0.5 text-[11px] font-bold text-[#063B36] tabular-nums">
+                        P{g.priority}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-pill ${
+                        g.is_ready
+                          ? ""
+                          : awaitingFirstReport
+                            ? "px-pill-neutral"
+                            : "px-pill-stale"
+                      }`}
+                    >
+                      {g.is_ready
+                        ? "Siap Evakuasi"
+                        : awaitingFirstReport
+                          ? "Menunggu Laporan"
+                          : "Belum Siap"}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 text-sm font-semibold leading-snug text-[#11221E]">
+                    {g.name}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#7E8B86] tabular-nums">
+                    {awaitingFirstReport
+                      ? "Titik kumpul belum ditetapkan"
+                      : `${g.lat.toFixed(4)}, ${g.lng.toFixed(4)}`}
+                  </p>
+
+                  {g.staging?.status === "PENDING_REVIEW" && (
+                    <p className="mt-1.5 rounded-xl bg-[#FEFBEB] px-2.5 py-1.5 text-xs font-medium text-[#6D5100] tabular-nums">
+                      Laporan baru: {g.staging.reported_count} ekor menunggu
+                      verifikasi
+                    </p>
+                  )}
+
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#E6EAE1] pt-3">
+                    <span className="whitespace-nowrap text-sm font-bold text-[#11221E] tabular-nums">
+                      {awaitingFirstReport ? "Belum dilaporkan" : `${g.verified_count} ekor`}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(g)}
+                        className="cursor-pointer py-1 text-xs font-semibold text-[#063B36] hover:underline"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(g)}
+                        className="cursor-pointer py-1 text-xs font-semibold text-[#8F1D1D] hover:underline"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop & Tablet Crisp Table (md+) */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Tabel daftar kelompok ternak sapi"
+          className="ap-table-wrap mt-5 hidden md:block"
+        >
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[#EDF0E9] text-[11px] font-semibold tracking-wider text-[#7E8B86] uppercase">
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="whitespace-nowrap py-3 pr-3 pl-2">
                   Kode
                 </th>
                 <th scope="col" className="px-3 py-3">
-                  Kelompok
+                  Kelompok &amp; Lokasi
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">
                   Jumlah
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="whitespace-nowrap px-3 py-3">
                   Status
                 </th>
-                <th scope="col" className="px-3 py-3">
+                <th scope="col" className="whitespace-nowrap px-3 py-3 text-center">
                   Prioritas
                 </th>
-                <th scope="col" className="px-3 py-3">
-                  Koordinat
-                </th>
-                <th scope="col" className="px-3 py-3 text-right">
+                <th scope="col" className="whitespace-nowrap py-3 pr-2 pl-3 text-right">
                   Aksi
                 </th>
               </tr>
@@ -860,7 +949,7 @@ export function GroupsPanel({
               {groups.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={6}
                     className="px-3 py-8 text-center text-sm text-[#7E8B86]"
                   >
                     Belum ada kelompok ternak terdaftar.
@@ -875,11 +964,18 @@ export function GroupsPanel({
                       key={g.id}
                       className="transition-colors hover:bg-[#F3F5F0]/60"
                     >
-                      <td className="px-3 py-3.5 font-semibold text-[#11221E]">
+                      <td className="whitespace-nowrap py-3.5 pr-3 pl-2 font-mono text-xs font-semibold text-[#063B36]">
                         {g.group_code}
                       </td>
-                      <td className="px-3 py-3.5">
-                        <p className="font-semibold text-[#11221E]">{g.name}</p>
+                      <td className="min-w-[200px] px-3 py-3.5">
+                        <p className="font-semibold leading-snug text-[#11221E]">
+                          {g.name}
+                        </p>
+                        <p className="mt-0.5 text-[11.5px] text-[#7E8B86]">
+                          {awaitingFirstReport
+                            ? "Titik kumpul belum ditetapkan"
+                            : `${g.lat.toFixed(4)}, ${g.lng.toFixed(4)}`}
+                        </p>
                         {g.staging?.status === "PENDING_REVIEW" && (
                           <p className="mt-0.5 text-xs font-medium text-[#6D5100]">
                             Laporan baru: {g.staging.reported_count} ekor
@@ -887,10 +983,10 @@ export function GroupsPanel({
                           </p>
                         )}
                       </td>
-                      <td className="px-3 py-3.5 font-semibold text-[#11221E]">
+                      <td className="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-[#11221E]">
                         {awaitingFirstReport ? "—" : `${g.verified_count} ekor`}
                       </td>
-                      <td className="px-3 py-3.5">
+                      <td className="whitespace-nowrap px-3 py-3.5">
                         <span
                           className={`px-pill ${
                             g.is_ready
@@ -903,20 +999,17 @@ export function GroupsPanel({
                           {g.is_ready
                             ? "Siap Evakuasi"
                             : awaitingFirstReport
-                              ? "Menunggu Laporan Peternak"
+                              ? "Menunggu Laporan"
                               : "Belum Siap"}
                         </span>
                       </td>
-                      <td className="px-3 py-3.5 font-semibold text-[#063B36]">
-                        P{g.priority}
+                      <td className="whitespace-nowrap px-3 py-3.5 text-center">
+                        <span className="inline-flex rounded-lg bg-[#F3F5F0] px-2 py-1 text-xs font-bold text-[#063B36]">
+                          P{g.priority}
+                        </span>
                       </td>
-                      <td className="px-3 py-3.5 text-xs text-[#7E8B86]">
-                        {awaitingFirstReport
-                          ? "Belum ditetapkan"
-                          : `${g.lat.toFixed(4)}, ${g.lng.toFixed(4)}`}
-                      </td>
-                      <td className="px-3 py-3.5 text-right">
-                        <div className="inline-flex gap-3">
+                      <td className="whitespace-nowrap py-3.5 pr-2 pl-3 text-right">
+                        <div className="inline-flex items-center gap-3">
                           <button
                             type="button"
                             onClick={() => openEdit(g)}

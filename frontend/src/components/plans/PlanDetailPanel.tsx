@@ -251,24 +251,24 @@ export function PlanDetailPanel({
     <div className="space-y-5">
       {/* Unified Dark Forest-Teal Aurora Hero Card */}
       <section
-        className="ap-aurora-card p-6"
+        className="ap-aurora-card p-5 sm:p-6"
         aria-label="Ringkasan rencana alokasi evakuasi ternak"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold tracking-wider text-[#F7DF6B] uppercase">
               Rencana Alokasi Evakuasi Ternak · {volcanoTitle}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <h2 className="text-2xl font-bold tracking-tight text-white tabular-nums">
+              <h2 className="text-xl font-bold tracking-tight text-white tabular-nums sm:text-2xl">
                 Rencana #{plan.id}
               </h2>
               <span
-                className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold ${statusPill.cls}`}
+                className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${statusPill.cls}`}
               >
                 {statusPill.label}
               </span>
-              <span className="inline-flex rounded-full bg-white/12 px-2.5 py-1 text-[11px] font-medium text-white/85">
+              <span className="inline-flex whitespace-nowrap rounded-full bg-white/12 px-2.5 py-1 text-[11px] font-medium text-white/85">
                 {plan.solver_meta.overall_status === "OPTIMAL"
                   ? "Optimal"
                   : "Solusi Valid"}
@@ -287,13 +287,13 @@ export function PlanDetailPanel({
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2.5 md:w-auto">
             {canApprove && (
               <button
                 type="button"
                 disabled={approving}
                 onClick={onApprove}
-                className="inline-flex h-10 cursor-pointer items-center rounded-xl bg-[#F7DF6B] px-5 text-xs font-bold text-[#11221E] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl bg-[#F7DF6B] px-5 text-xs font-bold text-[#11221E] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50 md:flex-none"
               >
                 {approving ? "Mengesahkan…" : "Sahkan Rencana"}
               </button>
@@ -301,7 +301,7 @@ export function PlanDetailPanel({
 
             <Link
               href={`/verifikasi?parent_plan_id=${plan.id}`}
-              className={`inline-flex h-10 items-center rounded-xl px-4 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-xl px-4 text-xs font-semibold transition-colors md:flex-none ${
                 isStale
                   ? "bg-[#F7DF6B] font-bold text-[#11221E] hover:bg-[#f2d655]"
                   : "bg-white/15 text-white hover:bg-white/25"
@@ -481,12 +481,12 @@ export function PlanDetailPanel({
 
       {/* Unified Tabbed Operational Detail Card */}
       <section
-        className="ap-card p-6"
+        className="ap-card p-4 sm:p-6"
         aria-label="Rincian penugasan rencana evakuasi"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF0E9] pb-4">
+        <div className="border-b border-[#EDF0E9] pb-4">
           <div
-            className="inline-flex flex-wrap rounded-xl bg-[#F3F5F0] p-1"
+            className="grid w-full grid-cols-2 gap-1 rounded-xl bg-[#F3F5F0] p-1 sm:inline-flex sm:w-auto sm:flex-wrap"
             role="tablist"
             aria-label="Sudut pandang rencana evakuasi"
           >
@@ -495,13 +495,13 @@ export function PlanDetailPanel({
               role="tab"
               aria-selected={activeTab === "groups"}
               onClick={() => setTab("groups")}
-              className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors tabular-nums sm:px-3.5 sm:py-1.5 ${
                 activeTab === "groups"
                   ? "bg-[#063B36] text-white"
-                  : "text-[#7E8B86] hover:text-[#11221E]"
+                  : "text-[#5C6B66] hover:text-[#11221E]"
               }`}
             >
-              Penjemputan per Kelompok ({groupedPickups.length})
+              Per Kelompok ({groupedPickups.length})
             </button>
 
             <button
@@ -509,14 +509,13 @@ export function PlanDetailPanel({
               role="tab"
               aria-selected={activeTab === "resources"}
               onClick={() => setTab("resources")}
-              className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors tabular-nums sm:px-3.5 sm:py-1.5 ${
                 activeTab === "resources"
                   ? "bg-[#063B36] text-white"
-                  : "text-[#7E8B86] hover:text-[#11221E]"
+                  : "text-[#5C6B66] hover:text-[#11221E]"
               }`}
             >
-              Armada &amp; Shelter ({vehicleLoads.length} /{" "}
-              {shelterLoads.length})
+              Armada &amp; Shelter ({vehicleLoads.length}/{shelterLoads.length})
             </button>
 
             <button
@@ -524,10 +523,10 @@ export function PlanDetailPanel({
               role="tab"
               aria-selected={activeTab === "unallocated"}
               onClick={() => setTab("unallocated")}
-              className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors tabular-nums sm:px-3.5 sm:py-1.5 ${
                 activeTab === "unallocated"
                   ? "bg-[#063B36] text-white"
-                  : "text-[#7E8B86] hover:text-[#11221E]"
+                  : "text-[#5C6B66] hover:text-[#11221E]"
               }`}
             >
               Belum Teralokasi ({plan.unallocated.length})
@@ -539,10 +538,10 @@ export function PlanDetailPanel({
                 role="tab"
                 aria-selected={activeTab === "diff"}
                 onClick={() => setTab("diff")}
-                className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+                className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors tabular-nums sm:px-3.5 sm:py-1.5 ${
                   activeTab === "diff"
                     ? "bg-[#063B36] text-white"
-                    : "text-[#7E8B86] hover:text-[#11221E]"
+                    : "text-[#5C6B66] hover:text-[#11221E]"
                 }`}
               >
                 Perbandingan (#{plan.diff_vs_parent.parent_plan_id})
@@ -594,26 +593,26 @@ export function PlanDetailPanel({
                       {grp.rows.map((r, idx) => (
                         <li
                           key={`${r.vehicle_id}-${r.shelter_id}-${idx}`}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:text-sm"
+                          className="flex items-start justify-between gap-3 px-3.5 py-3 text-xs sm:items-center sm:px-4 sm:text-sm"
                         >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-[#11221E]">
+                          <div className="min-w-0 flex-1 space-y-0.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:space-y-0">
+                            <span className="block font-semibold text-[#11221E] sm:inline">
                               {r.vehicle_label}
                             </span>
                             <span
-                              className="text-[#7E8B86]"
+                              className="hidden text-[#7E8B86] sm:inline"
                               aria-hidden="true"
                             >
                               →
                             </span>
-                            <span className="text-[#4F5D58]">
+                            <span className="block text-[#4F5D58] sm:inline">
                               Tujuan:{" "}
                               <strong className="font-semibold text-[#11221E]">
                                 {r.shelter_name}
                               </strong>
                             </span>
                           </div>
-                          <span className="font-bold text-[#063B36] tabular-nums">
+                          <span className="shrink-0 whitespace-nowrap font-bold text-[#063B36] tabular-nums">
                             {r.count} ekor
                           </span>
                         </li>
@@ -671,16 +670,19 @@ export function PlanDetailPanel({
                               />
                             </div>
                           )}
-                          <ul className="mt-3 space-y-1.5 text-xs text-[#5C6B66]">
+                          <ul className="mt-3 space-y-2 text-xs text-[#5C6B66]">
                             {v.assignments.map((a, idx) => (
                               <li
                                 key={idx}
-                                className="flex items-center justify-between gap-2"
+                                className="flex items-start justify-between gap-3"
                               >
-                                <span className="truncate">
-                                  {a.group_name} → {a.shelter_name}
+                                <span className="min-w-0 leading-snug">
+                                  <strong className="font-medium text-[#11221E]">
+                                    {a.group_name}
+                                  </strong>{" "}
+                                  → {a.shelter_name}
                                 </span>
-                                <span className="shrink-0 font-semibold text-[#11221E] tabular-nums">
+                                <span className="shrink-0 whitespace-nowrap font-semibold text-[#11221E] tabular-nums">
                                   {a.count} ekor
                                 </span>
                               </li>
@@ -738,14 +740,16 @@ export function PlanDetailPanel({
                               />
                             </div>
                           )}
-                          <ul className="mt-3 space-y-1.5 text-xs text-[#5C6B66]">
+                          <ul className="mt-3 space-y-2 text-xs text-[#5C6B66]">
                             {s.groups.map((g) => (
                               <li
                                 key={g.name}
-                                className="flex items-center justify-between gap-2"
+                                className="flex items-start justify-between gap-3"
                               >
-                                <span className="truncate">Dari {g.name}</span>
-                                <span className="shrink-0 font-semibold text-[#11221E] tabular-nums">
+                                <span className="min-w-0 leading-snug">
+                                  Dari {g.name}
+                                </span>
+                                <span className="shrink-0 whitespace-nowrap font-semibold text-[#11221E] tabular-nums">
                                   {g.count} ekor
                                 </span>
                               </li>

@@ -104,6 +104,22 @@ function isEntityBlockedFromInclude(
   return null;
 }
 
+type ReviewCategory = "GROUP" | "VEHICLE" | "SHELTER" | "OTHER";
+
+const CATEGORY_TABS: Array<{ key: ReviewCategory; label: string }> = [
+  { key: "GROUP", label: "Kelompok" },
+  { key: "VEHICLE", label: "Armada" },
+  { key: "SHELTER", label: "Shelter" },
+  { key: "OTHER", label: "Aturan" },
+];
+
+function getItemCategory(item: ReviewItem): ReviewCategory {
+  if (item.entity_type === "GROUP") return "GROUP";
+  if (item.entity_type === "VEHICLE") return "VEHICLE";
+  if (item.entity_type === "SHELTER") return "SHELTER";
+  return "OTHER";
+}
+
 export function ExceptionReviewPanel({
   evaluation,
   drafts,
@@ -116,6 +132,7 @@ export function ExceptionReviewPanel({
   onSubmit,
 }: ExceptionReviewPanelProps) {
   const [showReusable, setShowReusable] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<ReviewCategory>("GROUP");
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>(
     {}
   );
@@ -131,6 +148,23 @@ export function ExceptionReviewPanel({
   ).length;
   const allInspected =
     needsReviewItems.length > 0 && inspectedCount === needsReviewItems.length;
+
+  const availableTabs = CATEGORY_TABS.map((t) => {
+    const items = needsReviewItems.filter((i) => getItemCategory(i) === t.key);
+    const done = items.filter((i) => drafts[i.item_key]?.inspected).length;
+    return { ...t, items, done, total: items.length };
+  }).filter((t) => t.total > 0);
+
+  const currentTab =
+    availableTabs.find((t) => t.key === activeCategory) ??
+    availableTabs[0] ??
+    null;
+
+  const nextIncompleteTab = currentTab
+    ? (availableTabs.find(
+        (t) => t.key !== currentTab.key && t.done < t.total
+      ) ?? null)
+    : null;
 
   function renderChecklistRow(item: ReviewItem, forceExpanded: boolean) {
     const draft = drafts[item.item_key];
@@ -337,7 +371,7 @@ export function ExceptionReviewPanel({
       aria-label="Checklist komando penyelarasan rencana"
     >
       {/* Card 1: Compact Command Checklist */}
-      <div className="ap-card p-6">
+      <div className="ap-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="ap-section-kicker">
@@ -359,7 +393,50 @@ export function ExceptionReviewPanel({
           )}
         </div>
 
-        <div className="mt-4 divide-y divide-[#EDF0E9]">
+        {/* Category Tabs so long checklists stay compact alongside sticky MAGMA panel */}
+        {availableTabs.length > 1 && currentTab && (
+          <div
+            className="mt-4 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3F5F0] p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap"
+            role="tablist"
+            aria-label="Kategori checklist verifikasi"
+          >
+            {availableTabs.map((tab) => {
+              const selected = tab.key === currentTab.key;
+              const tabDone = tab.done === tab.total;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveCategory(tab.key)}
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+                    selected
+                      ? "bg-[#063B36] text-white shadow-xs"
+                      : "text-[#5C6B66] hover:text-[#11221E]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      selected
+                        ? tabDone
+                          ? "bg-[#5B8731] text-white"
+                          : "bg-white/20 text-white"
+                        : tabDone
+                          ? "bg-[#E7F0E2] text-[#1C4A21]"
+                          : "bg-[#E6EAE1] text-[#4F5D58]"
+                    }`}
+                  >
+                    {tab.done}/{tab.total}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="mt-4 divide-y divide-[#EDF0E9] lg:max-h-[520px] lg:overflow-y-auto lg:pr-1">
           {needsReviewItems.length === 0 ? (
             <div className="rounded-2xl bg-[#F3F5F0] p-4 text-xs text-[#063B36]">
               Seluruh data kelompok, armada, dan shelter sudah selaras dengan
@@ -367,9 +444,30 @@ export function ExceptionReviewPanel({
               rencana.
             </div>
           ) : (
-            needsReviewItems.map((item) => renderChecklistRow(item, true))
+            (currentTab ? currentTab.items : needsReviewItems).map((item) =>
+              renderChecklistRow(item, true)
+            )
           )}
         </div>
+
+        {/* Quick next-category jump when current tab is 100% checked */}
+        {currentTab &&
+          currentTab.done === currentTab.total &&
+          nextIncompleteTab && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#EEF5EA] px-3.5 py-2.5 text-xs text-[#1C4A21]">
+              <span>
+                Semua item <strong>{currentTab.label}</strong> sudah diperiksa.
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveCategory(nextIncompleteTab.key)}
+                className="cursor-pointer whitespace-nowrap font-bold text-[#063B36] hover:underline"
+              >
+                Lanjut ke {nextIncompleteTab.label} ({nextIncompleteTab.done}/
+                {nextIncompleteTab.total}) →
+              </button>
+            </div>
+          )}
 
         {overriddenReusable.length > 0 && (
           <div className="mt-4 divide-y divide-[#EDF0E9] border-t border-[#EDF0E9] pt-4">
@@ -449,7 +547,7 @@ export function ExceptionReviewPanel({
       </div>
 
       {/* Card 2: Directive Confirmation & Run Optimization */}
-      <div className="ap-card p-6">
+      <div className="ap-card p-4 sm:p-6">
         <h3 className="ap-section-kicker">Konfirmasi Arahan &amp; Hitung</h3>
         <div className="mt-3.5 space-y-3.5">
           <div>
@@ -503,7 +601,7 @@ export function ExceptionReviewPanel({
             type="button"
             disabled={submitting || !evaluation.can_confirm}
             onClick={onSubmit}
-            className="ap-btn h-11 px-6"
+            className="ap-btn h-11 w-full px-6 sm:w-auto"
           >
             {submitting ? "Menghitung Alokasi…" : "Hitung Rencana Evakuasi"}
           </button>

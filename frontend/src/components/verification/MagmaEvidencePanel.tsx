@@ -69,11 +69,11 @@ export function MagmaEvidencePanel({
 
   return (
     <section
-      className="space-y-4 lg:sticky lg:top-6"
+      className="space-y-4"
       aria-label="Rekomendasi MAGMA sebagai acuan penyelarasan"
     >
       {/* Official MAGMA Recommendation Card */}
-      <div className="ap-aurora-card p-6">
+      <div className="ap-aurora-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-semibold tracking-wider text-white/70 uppercase">

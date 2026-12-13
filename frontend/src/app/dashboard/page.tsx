@@ -178,7 +178,7 @@ export default function DashboardPage() {
           : 0;
       return {
         key: `grp-${g.id}`,
-        label: g.group_code,
+        label: g.group_code.replace(/^KLP-/, ""),
         primaryValue: g.verified_count,
         secondaryValue: capShare,
         tooltipText: `${g.group_code}: ${capShare}/${g.verified_count} ekor`,
@@ -564,7 +564,9 @@ export default function DashboardPage() {
                 <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <KpiDonutCard
                     label="Kapasitas Shelter"
-                    valueText={loading && !evaluation ? "—" : `${totalShelterCap}`}
+                    valueText={
+                      loading && !evaluation ? "—" : `${totalShelterCap} ekor`
+                    }
                     sublabel={`${verifiedShelters.length}/${shelters.length} shelter terverifikasi`}
                     percent={shelterCoveragePct}
                     accent="green"
@@ -572,7 +574,9 @@ export default function DashboardPage() {
 
                   <KpiDonutCard
                     label="Kapasitas Armada"
-                    valueText={loading && !evaluation ? "—" : `${totalVehicleCap}`}
+                    valueText={
+                      loading && !evaluation ? "—" : `${totalVehicleCap} ekor`
+                    }
                     sublabel={`${availableVehicles.length} armada · ${totalTrips} trip`}
                     percent={vehicleCoveragePct}
                     accent="yellow"
@@ -593,7 +597,7 @@ export default function DashboardPage() {
                   </h2>
 
                   <div
-                    className="inline-flex rounded-xl bg-[#F3F5F0] p-1"
+                    className="grid w-full grid-cols-2 rounded-xl bg-[#F3F5F0] p-1 sm:inline-flex sm:w-auto"
                     role="tablist"
                     aria-label="Pilih tampilan visual"
                   >
@@ -602,7 +606,7 @@ export default function DashboardPage() {
                       role="tab"
                       aria-selected={visualTab === "chart"}
                       onClick={() => setVisualTab("chart")}
-                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         visualTab === "chart"
                           ? "bg-[#063B36] text-white"
                           : "text-[#7E8B86] hover:text-[#11221E]"
@@ -615,7 +619,7 @@ export default function DashboardPage() {
                       role="tab"
                       aria-selected={visualTab === "map"}
                       onClick={() => setVisualTab("map")}
-                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         visualTab === "map"
                           ? "bg-[#063B36] text-white"
                           : "text-[#7E8B86] hover:text-[#11221E]"
