@@ -30,6 +30,12 @@ Ketentuan operasional:
 
 Temuan dependency `cryptography` dan `postcss` dari Phase 0.1 masih **outstanding** dan belum dimitigasi.
 
+## Mode MAGMA untuk deployment
+
+Backend sudah mendukung `LIVE`; tidak perlu migrasi kode untuk mengganti mode ketika deploy. Gunakan `.env.example` sebagai dokumentasi nama variabel. Di hosting, masukkan konfigurasi dan secret melalui environment-variable manager platform—jangan unggah file `.env`.
+
+`MAGMA_SOURCE_MODE=LIVE` harus dipasangkan dengan `USE_MAGMA_MOCK=false`, kredensial resmi, token-encryption key, dan pacing minimal 3 detik. LIVE hanya boleh digunakan setelah NDA/akses resmi, mapping payload, retensi data, dan controlled smoke test disetujui Nafis. `INVENTORY_SOURCE_MODE` adalah mode terpisah: gunakan `VERIFIED_FIELD` hanya setelah inventaris nyata diverifikasi. Perubahan mode dilakukan lewat konfigurasi deployment, bukan perubahan kode atau migrasi database.
+
 ## Prasyarat
 
 - Python 3.11+, Node.js 20+, npm.
@@ -50,15 +56,15 @@ Direkomendasikan untuk development tim dan deployment online.
 4. Salin connection string. Ganti driver menjadi `postgresql+psycopg`.
 5. Tambahkan `?sslmode=require` sebagai minimum enkripsi transport. Untuk verifikasi identitas server yang lebih kuat, gunakan `sslmode=verify-full` dengan CA certificate. Jangan memaksakan SSL pada PostgreSQL lokal yang tidak dikonfigurasi TLS.
 6. Perhatikan URL encoding password: `@` → `%40`, `:` → `%3A`, `/` → `%2F`, `#` → `%23`, `?` → `%3F`, `&` → `%26`, spasi → `%20`. Password alfanumerik lebih aman untuk development.
-7. Salin `.env.example` menjadi `backend/.env` dan isi **satu** `DATABASE_URL` Supabase. Jangan pernah commit `backend/.env`.
+7. Salin `.env.example` menjadi `.env` di root repo dan isi **satu** `DATABASE_URL` Supabase. Backend membaca file root ini meski dijalankan dari folder `backend`. Jangan pernah commit `.env`.
 
    ```powershell
-   Copy-Item .env.example backend\.env
-   # lalu edit backend/.env dengan editor teks
+   Copy-Item .env.example .env
+   # lalu edit .env di root dengan editor teks
    ```
 
    ```sh
-   cp .env.example backend/.env
+   cp .env.example .env
    ```
 
 8. **Nonaktifkan Supabase Data API** bila tidak dipakai, atau pastikan tabel aplikasi tidak dapat diakses oleh role `anon`/`authenticated` melalui public API. Perubahan permission cloud hanya oleh Nafis.
@@ -112,14 +118,14 @@ Direkomendasikan untuk juri, pengujian terisolasi, dan instalasi mandiri. **Juri
    docker compose up -d db
    ```
 
-2. `.env.example` sudah memuat `DATABASE_URL` lokal yang aktif. Salin ke `backend/.env`:
+2. `.env.example` sudah memuat `DATABASE_URL` lokal yang aktif. Salin ke `.env` di root repo:
 
    ```powershell
-   Copy-Item .env.example backend\.env
+   Copy-Item .env.example .env
    ```
 
    ```sh
-   cp .env.example backend/.env
+   cp .env.example .env
    ```
 
    Backend yang dijalankan **langsung** di komputer memakai `localhost:5432`. Backend di dalam Docker Compose memakai hostname `db:5432` (sudah diatur di `docker-compose.yml`). Keduanya memakai database yang sama, bukan dua engine berbeda.

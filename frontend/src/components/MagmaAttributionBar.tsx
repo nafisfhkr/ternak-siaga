@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { HealthResponse, PlanMode, SourceMeta } from "@/lib/types";
 import { BrandLogo } from "./BrandLogo";
 
@@ -28,6 +27,16 @@ function formatTimestamp(iso: string | null | undefined): string | null {
   );
 }
 
+function formatPublishedDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleDateString("id-ID", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+}
+
 function formatFreshnessText(
   freshness: SourceMeta["freshness"] | null
 ): string | null {
@@ -51,7 +60,8 @@ export function MagmaAttributionBar({
     source?.source_label ??
     (isMock ? "SIMULASI — bukan data resmi MAGMA" : "MAGMA Indonesia, PVMBG");
   const freshnessText = formatFreshnessText(source?.freshness ?? null);
-  const publishedText = formatTimestamp(source?.published_at);
+  const publishedText = formatPublishedDate(source?.published_date) ??
+    formatTimestamp(source?.published_at);
   const fetchedText = formatTimestamp(source?.fetched_at);
   const disclaimerText = source?.disclaimer ?? DEFAULT_DISCLAIMER;
 
@@ -98,14 +108,6 @@ export function MagmaAttributionBar({
         >
           <BrandLogo className="h-7 w-auto" />
         </a>
-
-        <nav className="px-f-links" aria-label="Footer">
-          <Link href="/">Beranda</Link>
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/inventaris">Inventaris</Link>
-          <Link href="/verifikasi">Verifikasi</Link>
-          <Link href="/rencana">Rencana</Link>
-        </nav>
 
         <p className="text-xs font-medium text-[#1d240c] md:justify-self-end">
           © 2026 Tim TernakSiaga

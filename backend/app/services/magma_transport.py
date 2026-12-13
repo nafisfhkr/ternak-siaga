@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
@@ -17,6 +18,10 @@ import httpx
 
 ALLOWED_HOST = "vsi.esdm.go.id"
 ALLOWED_BASE_PATH = "/data"
+
+# Shared by all transport/adapter instances in this single-worker service.
+_PACING_LOCK = threading.Lock()
+_NEXT_ALLOWED_REQUEST_AT = 0.0
 
 Method = Literal["GET", "POST"]
 
@@ -115,8 +120,6 @@ class MagmaTransport:
         self.transport = transport
         self.min_pacing_sec = min_pacing_sec
         self.timeout_sec = timeout_sec
-        self._lock = asyncio.Lock()
-        self._last_request_at: float | None = None
 
     @staticmethod
     def allowed_path(method: str, path: str) -> bool:
@@ -154,13 +157,16 @@ class MagmaTransport:
         if not self.allowed_params(method, path, params):
             raise MagmaTransportError("Parameter MAGMA tidak diizinkan.")
         url = self.build_url(method, path)
-        async with self._lock:
-            now = time.monotonic()
-            if pace and self._last_request_at is not None:
-                wait = self.min_pacing_sec - (now - self._last_request_at)
-                if wait > 0:
-                    await asyncio.sleep(wait)
-            self._last_request_at = time.monotonic()
+        global _NEXT_ALLOWED_REQUEST_AT
+        wait = 0.0
+        if pace and self.min_pacing_sec > 0:
+            with _PACING_LOCK:
+                now = time.monotonic()
+                scheduled_at = max(now, _NEXT_ALLOWED_REQUEST_AT)
+                _NEXT_ALLOWED_REQUEST_AT = scheduled_at + self.min_pacing_sec
+                wait = scheduled_at - now
+        if wait > 0:
+            await asyncio.sleep(wait)
         response = await self.transport.request(method, url, params, headers or {}, self.timeout_sec)
         if response.status_code == 429:
             retry_raw = response.headers.get("retry-after")

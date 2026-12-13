@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 from urllib.parse import parse_qs, urlparse
 
@@ -7,7 +8,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Root .env is the single file source for the monorepo, independent of cwd.
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[2] / ".env",
+        extra="ignore",
+    )
 
     database_url: str = "postgresql+psycopg://ternak:ternak_local_only@localhost:5432/ternak_siaga"
     magma_app_id: str = ""
@@ -71,6 +76,8 @@ class Settings(BaseSettings):
                 raise ValueError("Mode LIVE tidak boleh bersamaan dengan USE_MAGMA_MOCK=true")
             if not (self.magma_app_id and self.magma_secret_key and self.token_encryption_key):
                 raise ValueError("Mode LIVE memerlukan kredensial dan kunci enkripsi yang dikonfigurasi")
+            if self.magma_min_pacing_sec < 3.0:
+                raise ValueError("Mode LIVE memerlukan pacing MAGMA minimal 3 detik")
         return self
 
     @property

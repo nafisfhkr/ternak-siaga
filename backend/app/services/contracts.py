@@ -1,6 +1,6 @@
 """DTO murni lintas service. Tidak bergantung pada ORM, FastAPI, atau jaringan."""
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any, Literal
 
@@ -79,6 +79,7 @@ class SourceMeta(DTO):
     attribution: str | None
     source_label: str
     source_ref: str | None
+    published_date: date | None = None
     published_at: datetime | None
     fetched_at: datetime | None
     last_checked_at: datetime | None

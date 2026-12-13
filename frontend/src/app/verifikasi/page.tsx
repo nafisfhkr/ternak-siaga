@@ -17,6 +17,7 @@ import {
   evaluatePlan,
   formatPendingBackendError,
   refreshLocationAssessments,
+  refreshMagma,
   solvePlan,
 } from "@/lib/api";
 import type {
@@ -121,7 +122,9 @@ function VerificationContent() {
   const [initialDirectiveReason, setInitialDirectiveReason] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [refreshingMagma, setRefreshingMagma] = useState(false);
   const [refreshingLocations, setRefreshingLocations] = useState(false);
+  const [mobileMagmaPeek, setMobileMagmaPeek] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedAssessmentId, setConfirmedAssessmentId] = useState<
     number | null
@@ -161,6 +164,20 @@ function VerificationContent() {
       void loadEvaluation();
     }
   }, [ready, token, loadEvaluation]);
+
+  async function handleRefreshMagma() {
+    if (!token) return;
+    setRefreshingMagma(true);
+    setError(null);
+    try {
+      await refreshMagma(token, evaluation?.snapshot?.volcano_code);
+      await loadEvaluation();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setRefreshingMagma(false);
+    }
+  }
 
   async function handleRefreshLocations() {
     if (!token || !evaluation) return;
@@ -344,8 +361,8 @@ function VerificationContent() {
   return (
     <AppShell
       activeNav="verifikasi"
-      title="Verifikasi & Hitung Rencana"
-      subtitle="Tinjau rekomendasi MAGMA, periksa item terdampak, lalu hitung alokasi evakuasi."
+      title="Selaraskan Rencana dengan MAGMA"
+      subtitle="Cocokkan perubahan data kelompok, armada, dan shelter terhadap rekomendasi resmi MAGMA terbaru sebelum menghitung ulang alokasi evakuasi."
       user={user}
       onLogout={logout}
       health={health}
@@ -354,14 +371,19 @@ function VerificationContent() {
       planMode={evaluation?.plan_mode ?? health?.plan_mode}
       actions={
         token ? (
-          <button
-            type="button"
-            disabled={loading || submitting}
-            onClick={() => void loadEvaluation()}
-            className="ap-btn-secondary"
-          >
-            {loading ? "Memuat…" : "Muat Ulang"}
-          </button>
+          <>
+            <Link href="/rencana" className="ap-btn-secondary">
+              ← Rencana Evakuasi
+            </Link>
+            <button
+              type="button"
+              disabled={loading || submitting}
+              onClick={() => void loadEvaluation()}
+              className="ap-btn-secondary"
+            >
+              {loading ? "Memuat…" : "Muat Ulang"}
+            </button>
+          </>
         ) : null
       }
     >
@@ -379,8 +401,8 @@ function VerificationContent() {
             petugas terautentikasi.
           </p>
           <div className="mt-5 flex justify-center">
-            <Link href="/login" className="ap-btn">
-              Masuk sebagai Petugas
+            <Link href="/login/koordinator" className="ap-btn">
+              Masuk sebagai Koordinator
             </Link>
           </div>
         </div>
@@ -398,23 +420,40 @@ function VerificationContent() {
         <div className="space-y-5">
           {parentPlanId !== null && (
             <div className="rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] px-4 py-3 text-xs text-[#11221E]">
-              <strong className="text-[#063B36]">Mode Hitung Ulang:</strong>{" "}
-              Rencana baru akan dibandingkan terhadap{" "}
-              <strong>Rencana #{parentPlanId}</strong>.
+              <strong className="text-[#063B36]">Penyelarasan Versi Baru:</strong>{" "}
+              Hasil perhitungan baru akan dibandingkan langsung terhadap{" "}
+              <strong>Rencana Evakuasi #{parentPlanId}</strong>.
             </div>
           )}
 
           {evaluation.blockers.length > 0 && (
             <div className="space-y-2">
-              {evaluation.blockers.map((b) => (
-                <div
-                  key={b.code}
-                  role="alert"
-                  className="rounded-2xl border border-[#F3C0C0] bg-[#FDF2F2] px-4 py-3 text-xs text-[#8F1D1D]"
-                >
-                  {getUserMessage(b.code)}
-                </div>
-              ))}
+              {evaluation.blockers.map((b) => {
+                const canFixWithMagmaRefresh =
+                  b.code === "MAGMA_STALE" ||
+                  b.code === "MAGMA_SNAPSHOT_UNAVAILABLE";
+                return (
+                  <div
+                    key={b.code}
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3C0C0] bg-[#FDF2F2] px-4 py-3 text-xs text-[#8F1D1D]"
+                  >
+                    <span>{getUserMessage(b.code)}</span>
+                    {canFixWithMagmaRefresh && (
+                      <button
+                        type="button"
+                        disabled={refreshingMagma || loading}
+                        onClick={() => void handleRefreshMagma()}
+                        className="ap-btn min-h-[34px] px-3.5 text-xs"
+                      >
+                        {refreshingMagma
+                          ? "Menyegarkan MAGMA…"
+                          : "Segarkan Data MAGMA"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -456,14 +495,48 @@ function VerificationContent() {
             </div>
           )}
 
-          {/* Side-by-Side Workspace */}
+          {/* Compact Sticky Mobile MAGMA Bar (< lg) so recommendation stays reachable while scrolling */}
+          <div className="sticky top-2 z-20 lg:hidden">
+            <div className="rounded-2xl border border-[#063B36]/20 bg-[#063B36] px-4 py-2.5 text-white shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-xs font-bold">
+                    {evaluation.snapshot?.volcano_name ?? "MAGMA"}
+                  </span>
+                  {evaluation.snapshot?.status_level && (
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[#F7DF6B] px-2 py-0.5 text-[10.5px] font-bold text-[#11221E]">
+                      {evaluation.snapshot.status_level}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMagmaPeek((v) => !v)}
+                  className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/25"
+                >
+                  {mobileMagmaPeek ? "Tutup Acuan" : "Intip Acuan"}
+                </button>
+              </div>
+              {mobileMagmaPeek && (
+                <p className="mt-2 border-t border-white/15 pt-2 text-xs leading-relaxed text-white/90">
+                  {evaluation.source_text ??
+                    evaluation.snapshot?.recommendation_text ??
+                    "Teks rekomendasi tidak tersedia. Tinjau secara manual dari kanal resmi PVMBG/BPBD."}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Side-by-Side Workspace — sticky applied directly on the left grid column */}
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-6 lg:col-span-5">
               <MagmaEvidencePanel
                 evaluation={evaluation}
                 locationAwarenessEnabled={
                   health?.features.location_awareness ?? false
                 }
+                refreshingMagma={refreshingMagma}
+                onRefreshMagma={() => void handleRefreshMagma()}
                 refreshingLocations={refreshingLocations}
                 onRefreshLocations={() => void handleRefreshLocations()}
               />

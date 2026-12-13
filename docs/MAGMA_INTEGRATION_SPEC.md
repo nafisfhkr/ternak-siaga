@@ -63,9 +63,9 @@ The reference adapter obtains the official code from `/api/v2/volcano/list`; it 
 | `ga_status` | `status_level` | Map integer 1–4 to the existing DTO string without changing official meaning: `1 → Level I (Normal)`, `2 → Level II (Waspada)`, `3 → Level III (Siaga)`, `4 → Level IV (Awas)`. Preserve the source integer in adapter provenance if needed; do not reinterpret or reorder levels. |
 | `ga_prov_gapi`, `ga_kab_gapi`, `ga_elev_gapi`, `url` | source/provenance extension or adapter metadata | Do not add shared DTO fields in this phase. |
 | `gunung_api.code`, `.nama`, `.status`, `.koordinat.*` | same normalized identity/location | Used by VAR responses. |
-| `laporan_terakhir.noticenumber`, `.tanggal` | latest report metadata | Date is a date; do not invent publication time. |
+| `laporan_terakhir.noticenumber`, `.tanggal` | latest report metadata | Preserve the date in `SourceMeta.published_date`; do not invent publication time. |
 
-The VAR report describes monitoring and a recommendation, but the PDF field table for the latest-report shape does not explicitly name the recommendation field (pp. 11–14). Therefore `recommendation_text` remains nullable and its exact upstream field is **PENDING LIVE PAYLOAD VERIFICATION**. No `recommendation`, `rekomendasi`, geometry field, or publication timestamp may be invented.
+The VAR report describes monitoring and a recommendation, but the PDF field table for the latest-report shape does not explicitly name the recommendation field (pp. 11–14). Therefore `recommendation_text` remains nullable and its exact upstream field is **PENDING LIVE PAYLOAD VERIFICATION**. No `recommendation`, `rekomendasi`, geometry field, or publication timestamp may be invented. A verified `laporan_terakhir.tanggal` is date-only; the internal DTO carries it as `published_date` and leaves `published_at` null unless the source later provides a timestamp.
 
 ## 7. Location Awareness
 

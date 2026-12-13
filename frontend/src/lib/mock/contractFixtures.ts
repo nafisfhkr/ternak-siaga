@@ -66,6 +66,7 @@ export const MOCK_MAGMA_SNAPSHOT: MagmaSnapshot = {
     attribution: null,
     source_label: "SIMULASI — bukan data resmi MAGMA",
     source_ref: "fixture:activity-v1",
+    published_date: null,
     published_at: null,
     fetched_at: "2026-12-10T05:55:00Z",
     last_checked_at: "2026-12-10T05:55:00Z",
