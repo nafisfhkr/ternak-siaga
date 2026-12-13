@@ -94,6 +94,7 @@ export interface SourceMeta {
   attribution: string | null;
   source_label: string;
   source_ref: string | null;
+  published_date: string | null;
   published_at: string | null;
   fetched_at: string | null;
   last_checked_at: string | null;

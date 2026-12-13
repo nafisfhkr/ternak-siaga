@@ -300,7 +300,7 @@ export default function PeternakPortalPage() {
                   required
                   value={groupCode}
                   onChange={(e) => setGroupCode(e.target.value)}
-                  placeholder="mis. KLP-DEMO-01"
+                  placeholder="mis. KLP-RAU-01"
                   className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#DCE2D8] bg-[#F3F5F0] px-3.5 text-sm text-[#11221E] focus:bg-white"
                 />
               </div>
@@ -334,6 +334,16 @@ export default function PeternakPortalPage() {
                 {authSubmitting ? "Memeriksa PIN…" : "Masuk ke Kelompok"}
               </button>
             </form>
+
+            <p className="border-t border-[#EDF0E9] pt-4 text-center text-xs text-[#7E8B86]">
+              Petugas atau Koordinator?{" "}
+              <Link
+                href="/login/koordinator"
+                className="font-semibold text-[#063B36] hover:underline"
+              >
+                Masuk sebagai Koordinator
+              </Link>
+            </p>
           </section>
         ) : (
           <>
@@ -354,18 +364,18 @@ export default function PeternakPortalPage() {
                 {statusData.group.name}
               </h1>
 
-              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-white/10 p-4 text-sm tabular-nums">
-                <div>
+              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-white/10 p-3.5 text-sm tabular-nums sm:p-4">
+                <div className="min-w-0">
                   <dt className="text-[11px] text-white/75">
                     Jumlah Terverifikasi
                   </dt>
-                  <dd className="mt-0.5 text-2xl font-bold text-white">
+                  <dd className="mt-0.5 whitespace-nowrap text-xl font-bold text-white sm:text-2xl">
                     {statusData.group.verified_count} ekor
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] text-white/75">Status Kesiapan</dt>
-                  <dd className="mt-0.5 text-base font-bold text-[#F7DF6B]">
+                  <dd className="mt-0.5 text-sm font-bold text-[#F7DF6B] sm:text-base">
                     {statusData.group.is_ready ? "Siap Evakuasi" : "Belum Siap"}
                   </dd>
                 </div>
@@ -377,6 +387,27 @@ export default function PeternakPortalPage() {
                 </p>
               )}
             </section>
+
+            {/* Onboarding Banner when newly registered by coordinator and awaiting first report */}
+            {statusData.group.verified_count === 0 &&
+              !statusData.group.is_ready &&
+              statusData.group.staging?.status === "NONE" && (
+                <div
+                  role="status"
+                  className="rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0] p-4 text-xs leading-relaxed text-[#11221E]"
+                >
+                  <p className="font-semibold text-[#063B36]">
+                    Akun kelompok Anda sudah terdaftar
+                  </p>
+                  <p className="mt-1 text-[#5C6B66]">
+                    Lengkapi <strong>jumlah sapi saat ini</strong>, tandai{" "}
+                    <strong>kesiapan</strong>, dan pilih{" "}
+                    <strong>titik kumpul di peta</strong> pada formulir di bawah
+                    agar Koordinator dapat memverifikasi dan mengalokasikan
+                    armada.
+                  </p>
+                </div>
+              )}
 
             {/* Pickup Plan or STALE Notice */}
             <section className="ap-card p-5" aria-label="Status penjemputan">
@@ -401,9 +432,9 @@ export default function PeternakPortalPage() {
                     {statusData.pickup_plan.assignments.map((a, idx) => (
                       <li
                         key={`${a.vehicle_label}-${idx}`}
-                        className="flex items-center justify-between rounded-xl bg-[#F3F5F0] px-3.5 py-2.5 text-sm"
+                        className="flex items-start justify-between gap-3 rounded-xl bg-[#F3F5F0] px-3.5 py-2.5 text-sm sm:items-center"
                       >
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-semibold text-[#11221E]">
                             {a.vehicle_label}
                           </p>
@@ -411,7 +442,7 @@ export default function PeternakPortalPage() {
                             Tujuan: {a.shelter_name}
                           </p>
                         </div>
-                        <span className="font-bold text-[#063B36] tabular-nums">
+                        <span className="shrink-0 whitespace-nowrap font-bold text-[#063B36] tabular-nums">
                           {a.count} ekor
                         </span>
                       </li>

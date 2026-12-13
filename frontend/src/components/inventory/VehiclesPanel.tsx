@@ -120,7 +120,7 @@ export function VehiclesPanel({
   }
 
   return (
-    <section className="px-card p-6" aria-label="Daftar armada angkut">
+    <section className="ap-card p-4 sm:p-6" aria-label="Daftar armada angkut">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-[#11221E]">Armada Angkut</h2>
@@ -132,7 +132,7 @@ export function VehiclesPanel({
           type="button"
           onClick={openCreate}
           disabled={vehicles.length >= INPUT_BOUNDS.MAX_VEHICLES}
-          className="px-btn"
+          className="ap-btn w-full sm:w-auto"
         >
           + Tambah Armada
         </button>
@@ -141,9 +141,9 @@ export function VehiclesPanel({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-5 rounded-2xl border border-[#EDF0E9] bg-white p-5"
+          className="mt-5 rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0]/60 p-4 sm:p-5"
         >
-          <h3 className="text-sm font-semibold text-[#11221E]">
+          <h3 className="text-sm font-bold text-[#11221E]">
             {editing ? `Edit Armada: ${editing.label}` : "Tambah Armada Baru"}
           </h3>
 
@@ -163,7 +163,7 @@ export function VehiclesPanel({
                 value={form.label}
                 onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
                 placeholder="mis. Truk Angkut 06"
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm"
               />
             </div>
 
@@ -184,7 +184,7 @@ export function VehiclesPanel({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, capacity_per_trip: e.target.value }))
                 }
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm tabular-nums"
               />
             </div>
 
@@ -208,7 +208,7 @@ export function VehiclesPanel({
                     remaining_permitted_trips: e.target.value,
                   }))
                 }
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm tabular-nums"
               />
             </div>
           </div>
@@ -226,7 +226,7 @@ export function VehiclesPanel({
           </label>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="submit" disabled={submitting} className="px-btn">
+            <button type="submit" disabled={submitting} className="ap-btn">
               {submitting
                 ? "Menyimpan…"
                 : editing
@@ -239,7 +239,7 @@ export function VehiclesPanel({
                 setShowForm(false);
                 setEditing(null);
               }}
-              className="px-btn-secondary"
+              className="ap-btn-secondary"
             >
               Batal
             </button>
@@ -247,52 +247,120 @@ export function VehiclesPanel({
         </form>
       )}
 
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
+      {/* Mobile Stacked Cards (< md) */}
+      <div className="mt-4 space-y-3 md:hidden">
+        {vehicles.length === 0 ? (
+          <p className="rounded-2xl bg-[#F3F5F0] px-4 py-8 text-center text-sm text-[#7E8B86]">
+            Belum ada armada terdaftar.
+          </p>
+        ) : (
+          vehicles.map((v) => (
+            <article
+              key={`m-veh-${v.id}`}
+              className="rounded-2xl border border-[#EDF0E9] bg-[#F3F5F0]/45 p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-semibold leading-snug text-[#11221E]">
+                  {v.label}
+                </p>
+                <span className={`px-pill ${v.is_available ? "" : "px-pill-stale"}`}>
+                  {v.is_available ? "Tersedia" : "Nonaktif"}
+                </span>
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C6B66] tabular-nums">
+                <span className="whitespace-nowrap">
+                  {v.capacity_per_trip} ekor/trip
+                </span>
+                <span className="whitespace-nowrap">
+                  {v.remaining_permitted_trips} trip
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#E6EAE1] pt-3">
+                <span className="whitespace-nowrap text-sm font-bold text-[#063B36] tabular-nums">
+                  Total {v.total_effective_capacity} ekor
+                </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(v)}
+                    className="cursor-pointer py-1 text-xs font-semibold text-[#063B36] hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(v)}
+                    className="cursor-pointer py-1 text-xs font-semibold text-[#8F1D1D] hover:underline"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop & Tablet Clean Table (md+) */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Tabel daftar armada angkut"
+        className="ap-table-wrap mt-5 hidden md:block"
+      >
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
-              <th scope="col" className="px-4 py-3 font-semibold">Armada</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Kap / Trip</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Sisa Trip</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Total Efektif</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-              <th scope="col" className="px-4 py-3 font-semibold text-right">Aksi</th>
+            <tr className="border-b border-[#EDF0E9] text-[11px] font-semibold tracking-wider text-[#7E8B86] uppercase">
+              <th scope="col" className="py-3 pr-3 pl-2">Armada</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Kap / Trip</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Sisa Trip</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Total Efektif</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-3">Status</th>
+              <th scope="col" className="whitespace-nowrap py-3 pr-2 pl-3 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
             {vehicles.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-[#7E8B86]">
+                <td colSpan={6} className="px-3 py-8 text-center text-sm text-[#7E8B86]">
                   Belum ada armada terdaftar.
                 </td>
               </tr>
             ) : (
               vehicles.map((v) => (
-                <tr key={v.id}>
-                  <td className="px-4 py-3 font-semibold text-[#11221E]">{v.label}</td>
-                  <td className="px-4 py-3">{v.capacity_per_trip} ekor</td>
-                  <td className="px-4 py-3">{v.remaining_permitted_trips}</td>
-                  <td className="px-4 py-3 font-semibold text-[#063B36]">
+                <tr key={v.id} className="transition-colors hover:bg-[#F3F5F0]/60">
+                  <td className="min-w-[180px] py-3.5 pr-3 pl-2 font-semibold text-[#11221E]">
+                    {v.label}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-right text-[#4F5D58]">
+                    {v.capacity_per_trip} ekor
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-right text-[#4F5D58]">
+                    {v.remaining_permitted_trips} trip
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-[#063B36]">
                     {v.total_effective_capacity} ekor
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-3 py-3.5">
                     <span className={`px-pill ${v.is_available ? "" : "px-pill-stale"}`}>
                       {v.is_available ? "Tersedia" : "Tidak tersedia"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex gap-2">
+                  <td className="whitespace-nowrap py-3.5 pr-2 pl-3 text-right">
+                    <div className="inline-flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => openEdit(v)}
-                        className="px-btn-secondary min-h-[34px] px-3 text-xs"
+                        className="cursor-pointer text-xs font-semibold text-[#063B36] hover:underline"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleDelete(v)}
-                        className="px-btn-secondary min-h-[34px] border-[#F3C0C0] px-3 text-xs text-[#8F1D1D]"
+                        className="cursor-pointer text-xs font-semibold text-[#8F1D1D] hover:underline"
                       >
                         Hapus
                       </button>

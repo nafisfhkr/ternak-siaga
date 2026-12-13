@@ -14,12 +14,26 @@ const VIDEO_URL =
 
 const FADE_DURATION = 0.5;
 
+const PUBLIC_NAV_ITEMS = [
+  { label: "Beranda", href: "#beranda", isRoute: false },
+  { label: "Urgensi & Solusi", href: "#tentang", isRoute: false },
+  { label: "Alur Kerja", href: "#alur", isRoute: false },
+  { label: "Simulasi", href: "#inventaris", isRoute: false },
+] as const;
+
 const COORDINATOR_NAV_ITEMS = [
   { label: "Beranda", href: "#beranda", isRoute: false },
+  { label: "Alur Kerja", href: "#alur", isRoute: false },
   { label: "Dashboard", href: "/dashboard", isRoute: true },
   { label: "Inventaris", href: "/inventaris", isRoute: true },
-  { label: "Verifikasi", href: "/verifikasi", isRoute: true },
-  { label: "Rencana", href: "/rencana", isRoute: true },
+  { label: "Rencana Evakuasi", href: "/rencana", isRoute: true },
+] as const;
+
+const PETERNAK_NAV_ITEMS = [
+  { label: "Beranda", href: "#beranda", isRoute: false },
+  { label: "Alur Kerja", href: "#alur", isRoute: false },
+  { label: "Simulasi", href: "#inventaris", isRoute: false },
+  { label: "Portal Peternak", href: "/peternak", isRoute: true },
 ] as const;
 
 export default function Home() {
@@ -112,8 +126,8 @@ export default function Home() {
   const navItems = isCoordinator
     ? COORDINATOR_NAV_ITEMS
     : peternakLoggedIn
-      ? [{ label: "Pengajuan", href: "/peternak", isRoute: true }]
-      : [];
+      ? PETERNAK_NAV_ITEMS
+      : PUBLIC_NAV_ITEMS;
   const appEntryHref = isCoordinator
     ? "/dashboard"
     : peternakLoggedIn
@@ -156,7 +170,7 @@ export default function Home() {
                 ) : (
                   <a
                     href={item.href}
-                    className="text-sm text-[#000000] transition-colors hover:text-[#000000]"
+                    className="text-sm text-[#6F6F6F] transition-colors hover:text-[#000000]"
                   >
                     {item.label}
                   </a>
@@ -164,15 +178,17 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          {isCoordinator ? (
-            <span className="hidden text-sm text-[#6F6F6F] md:block">
-              Masuk sebagai {staffUser.username}
-            </span>
-          ) : !peternakLoggedIn ? (
-            <span className="hidden text-sm text-[#6F6F6F] md:block">
-              Siap untuk setiap skenario
-            </span>
-          ) : null}
+
+          <Link
+            href={appEntryHref}
+            className="inline-flex items-center justify-center rounded-full bg-[#000000] px-5 py-2 text-xs font-medium text-[#FFFFFF] transition-transform duration-200 hover:scale-[1.03] sm:px-6 sm:py-2.5 sm:text-sm"
+          >
+            {isCoordinator
+              ? "Dashboard"
+              : peternakLoggedIn
+                ? "Portal Peternak"
+                : "Masuk"}
+          </Link>
         </nav>
       </header>
 
@@ -231,7 +247,7 @@ export default function Home() {
                 ? "Buka Dashboard"
                 : peternakLoggedIn
                   ? "Buka Pengajuan"
-                  : "Pilih peran untuk masuk"}
+                  : "Masuk ke Aplikasi"}
             </Link>
           </div>
         </section>

@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { createShelter, deleteShelter, patchShelter } from "@/lib/api";
 import { INPUT_BOUNDS, isValidCoordinatePair } from "@/lib/contractUtils";
-import type { Shelter } from "@/lib/types";
+import type { MagmaSnapshot, Shelter } from "@/lib/types";
 
 interface SheltersPanelProps {
   token: string;
   shelters: Shelter[];
+  snapshot?: MagmaSnapshot | null;
   onChanged: (notice: string) => Promise<void>;
   onError: (err: unknown) => void;
 }
@@ -20,28 +21,44 @@ interface ShelterFormState {
   is_verified: boolean;
 }
 
-const EMPTY_FORM: ShelterFormState = {
-  name: "",
-  lat: "-7.6600",
-  lng: "110.4200",
-  remaining_capacity: "40",
-  is_verified: true,
-};
-
 export function SheltersPanel({
   token,
   shelters,
+  snapshot = null,
   onChanged,
   onError,
 }: SheltersPanelProps) {
+  const defaultLat = String(
+    snapshot?.volcano_lat != null
+      ? Number((snapshot.volcano_lat - 0.18).toFixed(4))
+      : -8.308
+  );
+  const defaultLng = String(
+    snapshot?.volcano_lng != null
+      ? Number((snapshot.volcano_lng + 0.15).toFixed(4))
+      : 114.294
+  );
+
   const [editing, setEditing] = useState<Shelter | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<ShelterFormState>(EMPTY_FORM);
+  const [form, setForm] = useState<ShelterFormState>({
+    name: "",
+    lat: defaultLat,
+    lng: defaultLng,
+    remaining_capacity: "40",
+    is_verified: true,
+  });
   const [submitting, setSubmitting] = useState(false);
 
   function openCreate() {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    setForm({
+      name: "",
+      lat: defaultLat,
+      lng: defaultLng,
+      remaining_capacity: "40",
+      is_verified: true,
+    });
     setShowForm(true);
   }
 
@@ -122,7 +139,7 @@ export function SheltersPanel({
   }
 
   return (
-    <section className="px-card p-6" aria-label="Daftar kandang pengungsian">
+    <section className="ap-card p-4 sm:p-6" aria-label="Daftar kandang pengungsian">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-[#11221E]">
@@ -137,7 +154,7 @@ export function SheltersPanel({
           type="button"
           onClick={openCreate}
           disabled={shelters.length >= INPUT_BOUNDS.MAX_SHELTERS}
-          className="px-btn"
+          className="ap-btn w-full sm:w-auto"
         >
           + Tambah Shelter
         </button>
@@ -146,9 +163,9 @@ export function SheltersPanel({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-5 rounded-2xl border border-[#EDF0E9] bg-white p-5"
+          className="mt-5 rounded-2xl border border-[#DCE6D4] bg-[#F3F5F0]/60 p-4 sm:p-5"
         >
-          <h3 className="text-sm font-semibold text-[#11221E]">
+          <h3 className="text-sm font-bold text-[#11221E]">
             {editing ? `Edit Shelter: ${editing.name}` : "Tambah Shelter Baru"}
           </h3>
 
@@ -167,7 +184,7 @@ export function SheltersPanel({
                 maxLength={INPUT_BOUNDS.MAX_NAME_LEN}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm"
               />
             </div>
 
@@ -188,7 +205,7 @@ export function SheltersPanel({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, remaining_capacity: e.target.value }))
                 }
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm tabular-nums"
               />
             </div>
 
@@ -206,7 +223,7 @@ export function SheltersPanel({
                 required
                 value={form.lat}
                 onChange={(e) => setForm((f) => ({ ...f, lat: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm tabular-nums"
               />
             </div>
 
@@ -224,7 +241,7 @@ export function SheltersPanel({
                 required
                 value={form.lng}
                 onChange={(e) => setForm((f) => ({ ...f, lng: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#DCE2D8] px-3 py-2 text-sm tabular-nums"
+                className="mt-1 h-10 w-full rounded-xl border border-[#DCE2D8] bg-white px-3 text-sm tabular-nums"
               />
             </div>
           </div>
@@ -242,7 +259,7 @@ export function SheltersPanel({
           </label>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="submit" disabled={submitting} className="px-btn">
+            <button type="submit" disabled={submitting} className="ap-btn">
               {submitting
                 ? "Menyimpan…"
                 : editing
@@ -255,7 +272,7 @@ export function SheltersPanel({
                 setShowForm(false);
                 setEditing(null);
               }}
-              className="px-btn-secondary"
+              className="ap-btn-secondary"
             >
               Batal
             </button>
@@ -263,52 +280,110 @@ export function SheltersPanel({
         </form>
       )}
 
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
+      {/* Mobile Stacked Cards (< md) */}
+      <div className="mt-4 space-y-3 md:hidden">
+        {shelters.length === 0 ? (
+          <p className="rounded-2xl bg-[#F3F5F0] px-4 py-8 text-center text-sm text-[#7E8B86]">
+            Belum ada shelter terdaftar.
+          </p>
+        ) : (
+          shelters.map((s) => (
+            <article
+              key={`m-shl-${s.id}`}
+              className="rounded-2xl border border-[#EDF0E9] bg-[#F3F5F0]/45 p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-semibold leading-snug text-[#11221E]">
+                  {s.name}
+                </p>
+                <span className={`px-pill ${s.is_verified ? "" : "px-pill-stale"}`}>
+                  {s.is_verified ? "Terverifikasi" : "Belum Verifikasi"}
+                </span>
+              </div>
+
+              <p className="mt-1 text-[11.5px] text-[#7E8B86] tabular-nums">
+                {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
+              </p>
+
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#E6EAE1] pt-3">
+                <span className="whitespace-nowrap text-sm font-bold text-[#063B36] tabular-nums">
+                  Kapasitas {s.remaining_capacity} ekor
+                </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(s)}
+                    className="cursor-pointer py-1 text-xs font-semibold text-[#063B36] hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(s)}
+                    className="cursor-pointer py-1 text-xs font-semibold text-[#8F1D1D] hover:underline"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop & Tablet Clean Table (md+) */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Tabel daftar kandang pengungsian"
+        className="ap-table-wrap mt-5 hidden md:block"
+      >
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
-              <th scope="col" className="px-4 py-3 font-semibold">Nama Shelter</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Sisa Kapasitas</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Kelayakan</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Koordinat</th>
-              <th scope="col" className="px-4 py-3 font-semibold text-right">Aksi</th>
+            <tr className="border-b border-[#EDF0E9] text-[11px] font-semibold tracking-wider text-[#7E8B86] uppercase">
+              <th scope="col" className="py-3 pr-3 pl-2">Nama Shelter &amp; Lokasi</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Sisa Kapasitas</th>
+              <th scope="col" className="whitespace-nowrap px-3 py-3">Kelayakan</th>
+              <th scope="col" className="whitespace-nowrap py-3 pr-2 pl-3 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
             {shelters.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-[#7E8B86]">
+                <td colSpan={4} className="px-3 py-8 text-center text-sm text-[#7E8B86]">
                   Belum ada shelter terdaftar.
                 </td>
               </tr>
             ) : (
               shelters.map((s) => (
-                <tr key={s.id}>
-                  <td className="px-4 py-3 font-semibold text-[#11221E]">{s.name}</td>
-                  <td className="px-4 py-3 font-semibold text-[#11221E]">
+                <tr key={s.id} className="transition-colors hover:bg-[#F3F5F0]/60">
+                  <td className="min-w-[200px] py-3.5 pr-3 pl-2">
+                    <p className="font-semibold leading-snug text-[#11221E]">{s.name}</p>
+                    <p className="mt-0.5 text-[11.5px] text-[#7E8B86]">
+                      {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
+                    </p>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-[#063B36]">
                     {s.remaining_capacity} ekor
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-3 py-3.5">
                     <span className={`px-pill ${s.is_verified ? "" : "px-pill-stale"}`}>
                       {s.is_verified ? "Terverifikasi" : "Belum terverifikasi"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#7E8B86]">
-                    {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex gap-2">
+                  <td className="whitespace-nowrap py-3.5 pr-2 pl-3 text-right">
+                    <div className="inline-flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => openEdit(s)}
-                        className="px-btn-secondary min-h-[34px] px-3 text-xs"
+                        className="cursor-pointer text-xs font-semibold text-[#063B36] hover:underline"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleDelete(s)}
-                        className="px-btn-secondary min-h-[34px] border-[#F3C0C0] px-3 text-xs text-[#8F1D1D]"
+                        className="cursor-pointer text-xs font-semibold text-[#8F1D1D] hover:underline"
                       >
                         Hapus
                       </button>

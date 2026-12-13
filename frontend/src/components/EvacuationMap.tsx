@@ -38,23 +38,27 @@ export function EvacuationMap({
   }, []);
 
   return (
-    <section className="px-card p-6" aria-label="Peta dan tabel sebaran lokasi">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-[#11221E]">
-            Sebaran Kelompok Ternak &amp; Kandang Pengungsian
-          </h2>
-          <p className="text-xs text-[#7E8B86]">
-            Base layer OpenStreetMap untuk orientasi posisi; gunakan fallback
-            tabel bila tile peta terganggu.
-          </p>
-        </div>
+    <div aria-label="Peta dan tabel sebaran lokasi">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs leading-relaxed text-[#7E8B86]">
+          Base layer OpenStreetMap untuk orientasi posisi; gunakan tabel bila
+          tile peta terganggu.
+        </p>
 
-        <div className="px-toggle" role="group" aria-label="Pilih tampilan lokasi">
+        <div
+          className="inline-flex rounded-xl bg-[#F3F5F0] p-1"
+          role="group"
+          aria-label="Pilih tampilan lokasi"
+        >
           <button
             type="button"
             aria-pressed={viewMode === "map"}
             onClick={() => setViewMode("map")}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              viewMode === "map"
+                ? "bg-[#063B36] text-white"
+                : "text-[#5C6B66] hover:text-[#11221E]"
+            }`}
           >
             Peta
           </button>
@@ -62,8 +66,13 @@ export function EvacuationMap({
             type="button"
             aria-pressed={viewMode === "table"}
             onClick={() => setViewMode("table")}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              viewMode === "table"
+                ? "bg-[#063B36] text-white"
+                : "text-[#5C6B66] hover:text-[#11221E]"
+            }`}
           >
-            Tabel Fallback
+            Tabel
           </button>
         </div>
       </div>
@@ -120,56 +129,125 @@ export function EvacuationMap({
           </div>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#EDF0E9] bg-white">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#EDF0E9] bg-[#F3F5F0] text-xs text-[#063B36] uppercase">
-                <th scope="col" className="px-4 py-3 font-semibold">Jenis</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Kapasitas / Jumlah</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Koordinat</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
-              {groups.map((g) => (
-                <tr key={`g-${g.id}`}>
-                  <td className="px-4 py-2.5 text-xs font-semibold text-[#063B36]">
-                    Kelompok ({g.group_code})
-                  </td>
-                  <td className="px-4 py-2.5 font-medium text-[#11221E]">{g.name}</td>
-                  <td className="px-4 py-2.5">{g.verified_count} ekor (P{g.priority})</td>
-                  <td className="px-4 py-2.5">
-                    <span className={`px-pill ${g.is_ready ? "" : "px-pill-stale"}`}>
-                      {g.is_ready ? "Siap" : "Belum siap"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2.5 text-xs text-[#7E8B86]">
+        <div>
+          {/* Mobile Stacked Cards (< md) */}
+          <div className="space-y-2.5 md:hidden">
+            {groups.map((g) => (
+              <div
+                key={`mg-${g.id}`}
+                className="rounded-2xl border border-[#EDF0E9] bg-[#F3F5F0]/50 p-3.5 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap font-mono font-semibold text-[#063B36]">
+                    {g.group_code}
+                  </span>
+                  <span className={`px-pill ${g.is_ready ? "" : "px-pill-stale"}`}>
+                    {g.is_ready ? "Siap" : "Belum siap"}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-sm font-semibold text-[#11221E]">
+                  {g.name}
+                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[#5C6B66] tabular-nums">
+                  <span className="whitespace-nowrap font-semibold text-[#11221E]">
+                    {g.verified_count} ekor (P{g.priority})
+                  </span>
+                  <span className="whitespace-nowrap text-[11px] text-[#7E8B86]">
                     {g.lat.toFixed(4)}, {g.lng.toFixed(4)}
-                  </td>
-                </tr>
-              ))}
-              {shelters.map((s) => (
-                <tr key={`s-${s.id}`}>
-                  <td className="px-4 py-2.5 text-xs font-semibold text-[#1d4ed8]">
-                    Shelter
-                  </td>
-                  <td className="px-4 py-2.5 font-medium text-[#11221E]">{s.name}</td>
-                  <td className="px-4 py-2.5">{s.remaining_capacity} ekor</td>
-                  <td className="px-4 py-2.5">
-                    <span className={`px-pill ${s.is_verified ? "" : "px-pill-stale"}`}>
-                      {s.is_verified ? "Terverifikasi" : "Belum terverifikasi"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2.5 text-xs text-[#7E8B86]">
+                  </span>
+                </div>
+              </div>
+            ))}
+            {shelters.map((s) => (
+              <div
+                key={`ms-${s.id}`}
+                className="rounded-2xl border border-[#EDF0E9] bg-[#F3F5F0]/50 p-3.5 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#1d4ed8]">Shelter</span>
+                  <span className={`px-pill ${s.is_verified ? "" : "px-pill-stale"}`}>
+                    {s.is_verified ? "Terverifikasi" : "Belum terverifikasi"}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-sm font-semibold text-[#11221E]">
+                  {s.name}
+                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[#5C6B66] tabular-nums">
+                  <span className="whitespace-nowrap font-semibold text-[#11221E]">
+                    {s.remaining_capacity} ekor
+                  </span>
+                  <span className="whitespace-nowrap text-[11px] text-[#7E8B86]">
                     {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
-                  </td>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop & Tablet Table (md+) */}
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Tabel koordinat kelompok dan shelter"
+            className="ap-table-wrap hidden md:block"
+          >
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#EDF0E9] text-[11px] font-semibold tracking-wider text-[#7E8B86] uppercase">
+                  <th scope="col" className="whitespace-nowrap py-2.5 pr-3 pl-2">Jenis</th>
+                  <th scope="col" className="px-3 py-2.5">Nama &amp; Koordinat</th>
+                  <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right">Kapasitas</th>
+                  <th scope="col" className="whitespace-nowrap py-2.5 pr-2 pl-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#EDF0E9] tabular-nums">
+                {groups.map((g) => (
+                  <tr key={`g-${g.id}`} className="transition-colors hover:bg-[#F3F5F0]/60">
+                    <td className="whitespace-nowrap py-3 pr-3 pl-2 font-mono text-xs font-semibold text-[#063B36]">
+                      {g.group_code}
+                    </td>
+                    <td className="px-3 py-3">
+                      <p className="font-medium leading-snug text-[#11221E]">{g.name}</p>
+                      <p className="mt-0.5 text-[11px] text-[#7E8B86]">
+                        {g.lat.toFixed(4)}, {g.lng.toFixed(4)}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-[#11221E]">
+                      {g.verified_count} ekor (P{g.priority})
+                    </td>
+                    <td className="whitespace-nowrap py-3 pr-2 pl-3">
+                      <span className={`px-pill ${g.is_ready ? "" : "px-pill-stale"}`}>
+                        {g.is_ready ? "Siap" : "Belum siap"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {shelters.map((s) => (
+                  <tr key={`s-${s.id}`} className="transition-colors hover:bg-[#F3F5F0]/60">
+                    <td className="whitespace-nowrap py-3 pr-3 pl-2 text-xs font-semibold text-[#1d4ed8]">
+                      Shelter
+                    </td>
+                    <td className="px-3 py-3">
+                      <p className="font-medium leading-snug text-[#11221E]">{s.name}</p>
+                      <p className="mt-0.5 text-[11px] text-[#7E8B86]">
+                        {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-[#11221E]">
+                      {s.remaining_capacity} ekor
+                    </td>
+                    <td className="whitespace-nowrap py-3 pr-2 pl-3">
+                      <span className={`px-pill ${s.is_verified ? "" : "px-pill-stale"}`}>
+                        {s.is_verified ? "Terverifikasi" : "Belum terverifikasi"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

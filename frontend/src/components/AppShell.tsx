@@ -16,7 +16,6 @@ import {
   MenuIcon,
   PlanAnalyticsIcon,
   SearchIcon,
-  VerifyCheckIcon,
 } from "./AppIcons";
 import { CloseIcon } from "./BentoIcons";
 import { BrandLogo } from "./BrandLogo";
@@ -43,7 +42,7 @@ interface AppShellProps {
 }
 
 const NAV_LINKS: Array<{
-  key: AppNavKey;
+  key: "dashboard" | "inventaris" | "rencana";
   label: string;
   href: string;
   icon: (cls?: string) => ReactNode;
@@ -56,19 +55,13 @@ const NAV_LINKS: Array<{
   },
   {
     key: "inventaris",
-    label: "Inventaris",
+    label: "Inventaris & Laporan",
     href: "/inventaris",
     icon: (c) => <InventoryBoxIcon className={c} />,
   },
   {
-    key: "verifikasi",
-    label: "Verifikasi & Hitung",
-    href: "/verifikasi",
-    icon: (c) => <VerifyCheckIcon className={c} />,
-  },
-  {
     key: "rencana",
-    label: "Hasil Rencana",
+    label: "Rencana Evakuasi",
     href: "/rencana",
     icon: (c) => <PlanAnalyticsIcon className={c} />,
   },
@@ -144,7 +137,9 @@ export function AppShell({
       <nav aria-label="Navigasi operasional">
         <ul className="ap-nav-list">
           {NAV_LINKS.map((item) => {
-            const active = item.key === activeNav;
+            const active =
+              item.key === activeNav ||
+              (item.key === "rencana" && activeNav === "verifikasi");
             return (
               <li key={item.key}>
                 <Link
@@ -178,28 +173,50 @@ export function AppShell({
         <aside className="ap-sidebar hidden lg:flex">{sidebarContent}</aside>
 
         {/* Mobile Top Strip */}
-        <div className="flex items-center justify-between rounded-2xl bg-[#FFFFFF] px-4 py-3 lg:hidden">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E8ECE4] bg-[#FFFFFF] px-3.5 py-2.5 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F3F5F0] text-[#11221E]"
+              className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#F3F5F0] text-[#11221E] transition-colors hover:bg-[#E7ECE2]"
             >
               <MenuIcon />
             </button>
             <Link
               href="/"
               aria-label="TernakSiaga Beranda"
-              className="inline-flex items-center"
+              className="inline-flex shrink-0 items-center"
             >
               <BrandLogo className="h-6 w-auto sm:h-7" priority />
             </Link>
           </div>
+
           {user ? (
-            <span className="ap-avatar" title={user.username}>
-              {getInitials(user.username)}
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden text-right leading-tight sm:block">
+                <span className="block text-xs font-semibold text-[#11221E]">
+                  {user.username}
+                </span>
+                <span className="block text-[10.5px] font-medium text-[#7E8B86]">
+                  {user.role === "coordinator" ? "Koordinator" : "Operator"}
+                </span>
+              </div>
+              <span className="ap-avatar" title={user.username}>
+                {getInitials(user.username)}
+              </span>
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  aria-label="Keluar dari sesi petugas"
+                  title="Keluar"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#F3F5F0] text-[#5C6B66] transition-colors hover:bg-[#E7ECE2] hover:text-[#11221E]"
+                >
+                  <LogoutIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           ) : null}
         </div>
 
@@ -215,13 +232,13 @@ export function AppShell({
               className="fixed inset-0 bg-[#063B36]/35 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
-            <div className="relative z-10 flex w-[264px] max-w-[82vw] flex-col bg-[#F2F4EF] p-4 shadow-2xl">
+            <div className="relative z-10 flex w-[272px] max-w-[85vw] flex-col bg-[#F2F4EF] p-4 shadow-2xl">
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Tutup menu navigasi"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#11221E]"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-white text-[#11221E]"
                 >
                   <CloseIcon />
                 </button>
@@ -229,13 +246,43 @@ export function AppShell({
               <div className="flex-1 overflow-y-auto pl-2">
                 {sidebarContent}
               </div>
+              {user && (
+                <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl border border-[#E2E8DC] bg-white p-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="ap-avatar shrink-0" aria-hidden="true">
+                      {getInitials(user.username)}
+                    </span>
+                    <div className="min-w-0 leading-tight">
+                      <span className="block truncate text-xs font-semibold text-[#11221E]">
+                        {user.username}
+                      </span>
+                      <span className="block text-[10.5px] font-medium text-[#7E8B86]">
+                        {user.role === "coordinator"
+                          ? "Koordinator"
+                          : "Operator"}
+                      </span>
+                    </div>
+                  </div>
+                  {onLogout && (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      aria-label="Keluar dari sesi petugas"
+                      title="Keluar"
+                      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7E8B86] transition-colors hover:bg-[#F3F5F0] hover:text-[#11221E]"
+                    >
+                      <LogoutIcon className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
 
         {/* Right Crisp White Inset Rounded Workspace */}
         <div className="ap-workspace">
-          {/* Top Utility Bar (Search + User Profile only — zero filler pills) */}
+          {/* Top Utility Bar (Search + Desktop User Profile — zero duplicate mobile avatar) */}
           <header className="ap-topbar">
             <form
               onSubmit={handleQuickSearch}
@@ -251,11 +298,11 @@ export function AppShell({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari inventaris, verifikasi, atau rencana…"
+                placeholder="Cari inventaris, laporan, atau rencana…"
               />
             </form>
 
-            <div className="flex items-center gap-2.5">
+            <div className="hidden items-center gap-2.5 lg:flex">
               {user ? (
                 <div className="ap-user-pill">
                   <span className="ap-avatar" aria-hidden="true">
@@ -286,20 +333,20 @@ export function AppShell({
           </header>
 
           {/* Main Workspace Content */}
-          <main id="main-content" className="flex-1">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-[#11221E] sm:text-[26px]">
+          <main id="main-content" className="min-w-0 flex-1">
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="text-xl font-bold tracking-tight text-[#11221E] sm:text-2xl lg:text-[26px]">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#7E8B86]">
+                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#7E8B86] sm:text-sm">
                     {subtitle}
                   </p>
                 )}
               </div>
               {actions && (
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
                   {actions}
                 </div>
               )}

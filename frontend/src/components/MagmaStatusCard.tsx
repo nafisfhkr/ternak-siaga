@@ -10,8 +10,8 @@ interface MagmaStatusCardProps {
   refreshing?: boolean;
 }
 
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "Tidak tersedia dari sumber";
+function formatTimestamp(iso: string | null | undefined): string | null {
+  if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return (
@@ -21,6 +21,13 @@ function formatDate(iso: string | null | undefined): string {
       timeZone: "Asia/Jakarta",
     }) + " WIB"
   );
+}
+
+function formatPublishedDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const d = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "UTC" });
 }
 
 export function MagmaStatusCard({
@@ -126,13 +133,16 @@ export function MagmaStatusCard({
             Waktu Publikasi Sumber
           </dt>
           <dd className="mt-0.5 tabular-nums">
-            {formatDate(snapshot.source.published_at)}
+            {formatPublishedDate(snapshot.source.published_date) ??
+              formatTimestamp(snapshot.source.published_at) ??
+              "Tidak tersedia dari sumber"}
           </dd>
         </div>
         <div>
           <dt className="font-semibold text-[#11221E]">Terakhir Diambil</dt>
           <dd className="mt-0.5 tabular-nums">
-            {formatDate(snapshot.source.fetched_at)}
+            {formatTimestamp(snapshot.source.fetched_at) ??
+              "Tidak tersedia dari sumber"}
           </dd>
         </div>
       </dl>
