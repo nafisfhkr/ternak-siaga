@@ -1,224 +1,124 @@
 # TernakSiaga
 
-TernakSiaga adalah fondasi DSS untuk perencanaan **alokasi agregat** logistik evakuasi sapi pada satu pilot. Aplikasi ini bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis. Keselamatan manusia didahulukan. Fase 0/0.1 menyediakan `/health`, model/DTO, migration eksplisit, fixture simulasi, dan shell frontend; endpoint bisnis belum aktif.
+TernakSiaga adalah aplikasi pendukung keputusan untuk **alokasi agregat** logistik evakuasi sapi pada satu pilot. Petugas dapat melihat aktivitas gunung api, mengelola inventaris, memverifikasi bukti, menghitung rencana, dan memberi persetujuan. Portal peternak tersedia jika diaktifkan pada backend.
 
-Rujukan integrasi upstream MAGMA ada di [`docs/MAGMA_INTEGRATION_SPEC.md`](docs/MAGMA_INTEGRATION_SPEC.md), berdasarkan PDF resmi lokal [`docs/MAGMA OPEN API V2.pdf`](docs/MAGMA%20OPEN%20API%20V2.pdf) dan [dokumentasi resmi Postman](https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW#intro). Dokumen tersebut memisahkan API upstream dari kontrak internal FastAPI dan menandai field yang masih menunggu verifikasi payload live.
+**TernakSiaga bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis. Keselamatan manusia selalu didahulukan.** Rencana berlabel `SIMULATION` bukan arahan lapangan.
 
-**Status Phase 0.2:** dukungan Supabase sebagai hosted PostgreSQL ditambahkan **tanpa** menghilangkan PostgreSQL lokal. Keduanya memakai satu codebase, satu engine SQLAlchemy, satu set model, satu riwayat Alembic, dan satu `DATABASE_URL` aktif per environment. Koneksi SQLAlchemy dan migration ke Supabase belum diverifikasi — menunggu eksekusi manual oleh Nafis (lihat checklist di bawah). Supabase MCP adalah alat development read-only, **bukan** dependency runtime.
+## Kondisi proyek
 
-## Stack dan struktur
+- Backend FastAPI memiliki autentikasi staff, cache dan refresh MAGMA, inventaris, assessment, solver, rencana, dan portal peternak kondisional. Frontend Next.js memiliki dashboard, inventaris, verifikasi, rencana, dan portal peternak.
+- Deployment yang diperiksa pada 13 Desember 2026: [frontend Vercel](https://ternak-siaga.vercel.app/), [backend Railway](https://ternak-siaga-production.up.railway.app/health), dan PostgreSQL Supabase. Endpoint `/health` Railway mengembalikan `status: ok`, `magma_source_mode: LIVE`, `inventory_source_mode: SIMULATION`, dan `plan_mode: SIMULATION`. Liveness ini tidak membuktikan koneksi database atau MAGMA.
+- Preflight CORS Railway telah menerima origin `https://ternak-siaga.vercel.app`. Frontend tetap memerlukan `NEXT_PUBLIC_API_BASE_URL` yang benar pada build Vercel.
+- `GET /api/magma/latest` membaca snapshot yang tersimpan. `POST /api/magma/refresh` melakukan refresh upstream secara terproteksi. Snapshot menjadi `STALE` setelah 300 detik menurut konfigurasi default; ini adalah umur cache aplikasi, bukan perubahan status resmi gunung api.
+- Adapter LIVE saat ini mengisi `recommendation_text: null` karena field rekomendasi pada payload upstream belum terverifikasi. UI menampilkan teks pengganti ketika field kosong. Teks pengganti itu bukan rekomendasi PVMBG.
 
-- Backend: Python 3.11+, FastAPI, Pydantic, SQLAlchemy/Alembic, PostgreSQL 16/17 (lokal), Supabase hosted PostgreSQL (development/deployment). Dependency engine dan integrasi tersedia untuk fase berikutnya.
-- Frontend: Next.js App Router, TypeScript, Tailwind CSS. shadcn/ui dan Leaflet dipakai saat UI fitur dibangun; peta kelak client-only dengan fallback tabel.
-- `backend/app`: API, konfigurasi, model, DTO, placeholder router/service.
-- `backend/alembic`: migration awal; `backend/fixtures`: data sintetis; `backend/tests`: tes foundation.
-- `frontend/src`: shell dan typed API client; `docs`: PRD, kontrak, kepatuhan, dan laporan fase.
+Status kode lokal dan deployment dapat berbeda. README ini tidak mengklaim seluruh alur live atau rencana operasional sudah teruji end-to-end.
 
-Supabase hanya menyediakan hosting PostgreSQL. Aplikasi **tidak** memakai Supabase Auth, Data API/REST, GraphQL, SDK, Edge Functions, atau Realtime sebagai runtime. FastAPI tetap satu-satunya application API.
+## Arsitektur dan stack
 
-## Keamanan database (Phase 0.2 hardening)
+| Bagian | Teknologi | Peran |
+|---|---|---|
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS, Leaflet | Antarmuka dan API client |
+| Backend | Python 3.11+, FastAPI, Pydantic, SQLAlchemy, Alembic | API internal, autentikasi, cache, assessment, rencana |
+| Engine | OR-Tools, Shapely | Alokasi agregat dan pengolahan bukti geospasial |
+| Database | PostgreSQL 16 pada Compose/CI; Supabase PostgreSQL pada deployment | Penyimpanan melalui satu `DATABASE_URL` aktif |
+| Hosting saat ini | Vercel, Railway, Supabase | Frontend, backend, database |
 
-Revision `0002_database_security` mengaktifkan RLS pada 12 tabel aplikasi dan `alembic_version` tanpa `FORCE ROW LEVEL SECURITY` dan tanpa policy publik, lalu mencabut privilege `anon`, `authenticated`, `service_role`, dan `PUBLIC` pada tabel serta sequence aplikasi. Role Supabase hanya disentuh bila benar-benar ada, sehingga migration tetap berjalan pada PostgreSQL lokal/CI yang tidak memiliki role tersebut. Downgrade hanya menonaktifkan RLS dan **tidak** memulihkan grant publik — akses harus diberikan ulang secara eksplisit.
+FastAPI adalah satu-satunya application API. Aplikasi tidak memakai Supabase Auth, Data API, SDK, Edge Functions, atau Realtime sebagai runtime. PostgreSQL lokal melalui Docker Compose tetap didukung untuk instalasi mandiri. Riwayat Alembic saat ini berakhir pada `0003_raw_magma_responses`.
 
-Ketentuan operasional:
+## Menjalankan secara lokal
 
-- **Data API harus tetap dinonaktifkan** atau aksesnya tetap diamankan. Akses database langsung hanya lewat backend FastAPI.
-- Koneksi `postgres.<PROJECT_REF>` yang dipakai sekarang adalah **owner sementara untuk development**. Role ini bypass RLS karena ownership, bukan karena policy publik.
-- **Production release gate:** buat dedicated least-privilege runtime role untuk backend (CRUD hanya pada 12 tabel aplikasi + USAGE sequence) dan pisahkan dari role migration/admin. Migration role dan runtime role wajib dipisah sebelum production.
-- Setiap migration baru yang membuat tabel harus segera mencabut grant publik/role Supabase dan mengaktifkan RLS; jangan mengandalkan default Supabase.
-- Advisor `RLS Enabled No Policy` pada 13 tabel adalah kondisi yang **disengaja** untuk desain backend-only: tidak ada akses publik, owner backend tetap berfungsi. Jangan menonaktifkan advisor untuk menyembunyikannya.
+Pengembangan dan CI memakai data MAGMA sintetis: `USE_MAGMA_MOCK=true`, `MAGMA_SOURCE_MODE=MOCK`, dan `INVENTORY_SOURCE_MODE=SIMULATION`. Jangan memakai kredensial MAGMA live untuk tes lokal.
 
-Temuan dependency `cryptography` dan `postcss` dari Phase 0.1 masih **outstanding** dan belum dimitigasi.
+Prasyarat: Python 3.11+, Node.js 20+, npm, serta Docker Compose atau PostgreSQL lokal. Salin `.env.example` ke `.env` di root proyek. Jangan commit `.env`.
 
-## Mode MAGMA untuk deployment
+```powershell
+Copy-Item .env.example .env
+docker compose up -d db
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+Set-Location backend
+..\.venv\Scripts\alembic.exe upgrade head
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
 
-Backend sudah mendukung `LIVE`; tidak perlu migrasi kode untuk mengganti mode ketika deploy. Gunakan `.env.example` sebagai dokumentasi nama variabel. Di hosting, masukkan konfigurasi dan secret melalui environment-variable manager platform—jangan unggah file `.env`.
+Pada macOS/Linux gunakan `.venv/bin/python` dan `.venv/bin/alembic`. Jalankan frontend di terminal kedua:
 
-`MAGMA_SOURCE_MODE=LIVE` harus dipasangkan dengan `USE_MAGMA_MOCK=false`, kredensial resmi, token-encryption key, dan pacing minimal 3 detik. LIVE hanya boleh digunakan setelah NDA/akses resmi, mapping payload, retensi data, dan controlled smoke test disetujui Nafis. `INVENTORY_SOURCE_MODE` adalah mode terpisah: gunakan `VERIFIED_FIELD` hanya setelah inventaris nyata diverifikasi. Perubahan mode dilakukan lewat konfigurasi deployment, bukan perubahan kode atau migrasi database.
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-## Prasyarat
+Frontend lokal memakai `http://localhost:8000` bila `NEXT_PUBLIC_API_BASE_URL` tidak diatur. `/health` hanya menguji liveness backend.
 
-- Python 3.11+, Node.js 20+, npm.
-- **Opsi A:** akun Supabase dan akses ke project tim (credential dimasukkan manual oleh Nafis).
-- **Opsi B:** Docker Compose **atau** PostgreSQL 16/17 native.
+Jika memakai Supabase untuk development, isi satu `DATABASE_URL` dengan URL PostgreSQL ber-driver `postgresql+psycopg`, misalnya session pooler dengan `sslmode=require`. Pastikan URL mengarah ke database yang benar sebelum menjalankan migrasi. Jangan menyalin password atau connection string asli ke source, log, atau chat.
 
-Jangan menggunakan kredensial MAGMA asli pada Phase 0; lokal/CI wajib mode MOCK.
+### Docker Compose dan data simulasi
 
----
+`docker-compose.yml` menjalankan PostgreSQL 16 dan backend dalam mode MOCK. Frontend dijalankan terpisah.
 
-## Opsi A — Supabase PostgreSQL
+```sh
+docker compose up --build -d
+docker compose exec backend alembic upgrade head
+```
 
-Direkomendasikan untuk development tim dan deployment online.
+Seeder `backend/app/seed.py` hanya menerima mode `MOCK` + `SIMULATION`. Seeder tidak boleh dijalankan pada deployment LIVE. Akun staff seed membutuhkan `SEED_OPERATOR_PASSWORD` dan `SEED_COORDINATOR_PASSWORD` yang diisi sendiri pada lingkungan lokal.
 
-1. **Buat/akses project Supabase** milik tim. Jangan memakai project atau kredensial pihak lain.
-2. Buka menu **Connect** pada dashboard project.
-3. Pilih **Session pooler** (port `5432`). Direct connection hanya bila jaringan mendukung IPv6; untuk Render dan development tim, prioritaskan session pooler.
-4. Salin connection string. Ganti driver menjadi `postgresql+psycopg`.
-5. Tambahkan `?sslmode=require` sebagai minimum enkripsi transport. Untuk verifikasi identitas server yang lebih kuat, gunakan `sslmode=verify-full` dengan CA certificate. Jangan memaksakan SSL pada PostgreSQL lokal yang tidak dikonfigurasi TLS.
-6. Perhatikan URL encoding password: `@` → `%40`, `:` → `%3A`, `/` → `%2F`, `#` → `%23`, `?` → `%3F`, `&` → `%26`, spasi → `%20`. Password alfanumerik lebih aman untuk development.
-7. Salin `.env.example` menjadi `.env` di root repo dan isi **satu** `DATABASE_URL` Supabase. Backend membaca file root ini meski dijalankan dari folder `backend`. Jangan pernah commit `.env`.
+## Konfigurasi deployment
 
-   ```powershell
-   Copy-Item .env.example .env
-   # lalu edit .env di root dengan editor teks
-   ```
+### Backend Railway
 
-   ```sh
-   cp .env.example .env
-   ```
+Backend dijalankan dari `backend/Dockerfile` sebagai satu worker FastAPI. Simpan nilai di **Variables** Railway, bukan di Git:
 
-8. **Nonaktifkan Supabase Data API** bila tidak dipakai, atau pastikan tabel aplikasi tidak dapat diakses oleh role `anon`/`authenticated` melalui public API. Perubahan permission cloud hanya oleh Nafis.
-9. Jalankan migrasi (hanya setelah `DATABASE_URL` mengarah ke project development yang benar):
+| Variabel | Aturan |
+|---|---|
+| `DATABASE_URL` | PostgreSQL Supabase dengan driver `postgresql+psycopg`; rahasia server |
+| `JWT_SECRET` | Rahasia JWT internal |
+| `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY` | Rahasia server untuk mode LIVE |
+| `MAGMA_SOURCE_MODE`, `USE_MAGMA_MOCK` | `LIVE` dan `false` hanya ketika gate akses resmi terpenuhi |
+| `INVENTORY_SOURCE_MODE` | `SIMULATION` sampai inventaris lapangan terverifikasi |
+| `DEFAULT_VOLCANO_CODE` | Kode pilot terverifikasi; deployment saat pemeriksaan memakai `RAU` |
+| `CORS_ORIGINS` | JSON array origin frontend, misalnya `["https://ternak-siaga.vercel.app"]` |
+| `ENABLE_PETERNAK_PORTAL`, `ENABLE_LOCATION_AWARENESS` | Aktifkan hanya bila kontrol fitur dan sumber data siap |
 
-   ```powershell
-   Set-Location backend
-   .venv\Scripts\python.exe -m pip install -r requirements.txt
-   alembic upgrade head
-   alembic current
-   ```
+Simpan perubahan Variables dan pastikan deployment terbaru sukses. Jangan taruh secret pada `NEXT_PUBLIC_*`, screenshot, issue, fixture, atau prompt agent. Konfigurasi LIVE membutuhkan pacing MAGMA minimal tiga detik. Akses MAGMA live hanya melalui gate yang berlaku.
 
-   ```sh
-   cd backend
-   .venv/bin/python -m pip install -r requirements.txt
-   alembic upgrade head
-   alembic current
-   ```
+### Frontend Vercel
 
-10. Verifikasi koneksi dan schema: `alembic current` harus `0001_foundation`. Cek keberadaan 12 tabel aplikasi hanya melalui metadata (`information_schema`), bukan dengan membaca data sensitif. Koneksi MCP yang berhasil **tidak** membuktikan koneksi SQLAlchemy berhasil; keduanya diverifikasi terpisah.
-11. Jalankan backend: `uvicorn app.main:app --reload` lalu buka `http://localhost:8000/health`. `/health` hanya liveness — tidak melakukan request MAGMA maupun koneksi cloud.
-12. Jalankan frontend di terminal lain:
+Set `NEXT_PUBLIC_API_BASE_URL=https://ternak-siaga-production.up.railway.app` dan `NEXT_PUBLIC_USE_MOCK_API=false` pada environment Vercel yang digunakan. Nilai `NEXT_PUBLIC_*` masuk ke bundle saat **build**; perubahan memerlukan redeploy frontend. URL API publik boleh berada pada frontend, sedangkan kredensial MAGMA, JWT secret, dan URL database tidak boleh.
 
-    ```powershell
-    Set-Location frontend
-    npm ci
-    .\node_modules\.bin\next dev
-    ```
+Jika domain Vercel berubah atau preview deployment digunakan, tambahkan origin tepatnya ke `CORS_ORIGINS` Railway. CORS memakai daftar eksplisit tanpa wildcard.
 
-    ```sh
-    cd frontend
-    npm ci
-    npm run dev
-    ```
+## Pengujian
 
-Tidak ada silent fallback dari Supabase ke PostgreSQL lokal. Jika koneksi Supabase gagal, perbaiki `DATABASE_URL`/jaringan; jangan mengganti ke database lain tanpa keputusan eksplisit.
-
----
-
-## Opsi B — PostgreSQL lokal
-
-Direkomendasikan untuk juri, pengujian terisolasi, dan instalasi mandiri. **Juri tidak perlu akun Supabase, Render, Vercel, OpenCode, MCP, atau kredensial MAGMA.**
-
-1. Prasyarat: Docker Compose **atau** PostgreSQL 16/17 native.
-
-   ```powershell
-   docker compose up -d db
-   ```
-
-   ```sh
-   docker compose up -d db
-   ```
-
-2. `.env.example` sudah memuat `DATABASE_URL` lokal yang aktif. Salin ke `.env` di root repo:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-   ```sh
-   cp .env.example .env
-   ```
-
-   Backend yang dijalankan **langsung** di komputer memakai `localhost:5432`. Backend di dalam Docker Compose memakai hostname `db:5432` (sudah diatur di `docker-compose.yml`). Keduanya memakai database yang sama, bukan dua engine berbeda.
-
-3. Buat virtual environment dan instal dependency:
-
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   python -m pip install -r backend\requirements.txt
-   ```
-
-   ```sh
-   python3 -m venv .venv
-   . .venv/bin/activate
-   python -m pip install -r backend/requirements.txt
-   ```
-
-4. Jalankan migrasi:
-
-   ```powershell
-   Set-Location backend
-   alembic upgrade head
-   alembic current
-   uvicorn app.main:app --reload
-   ```
-
-   ```sh
-   cd backend
-   alembic upgrade head
-   alembic current
-   uvicorn app.main:app --reload
-   ```
-
-5. Frontend (terminal lain):
-
-   ```powershell
-   Set-Location frontend
-   npm ci
-   npm run dev
-   ```
-
-   ```sh
-   cd frontend
-   npm ci
-   npm run dev
-   ```
-
-6. Pengujian:
-
-   ```sh
-   cd backend
-   python -m ruff check .
-   python -m pytest -v
-   ```
-
-   Tes database hanya berjalan bila `TEST_DATABASE_URL` di-set ke PostgreSQL **test terisolasi**; tanpa itu tes ditandai **BLOCKED** (skipped dengan alasan), bukan lulus. Jangan mengarahkan tes ke database development Supabase.
-
-7. Seluruh stack lewat Compose:
-
-   ```sh
-   docker compose up --build -d
-   docker compose exec backend alembic upgrade head
-   ```
-
-   Build memerlukan Docker daemon aktif; bila tidak tersedia, laporkan BLOCKED.
-
----
-
-## Verifikasi
-
-Dari root (sesuaikan path virtual environment):
+Jalankan tes backend dari `backend/` dalam mode MOCK. Tes database memerlukan `TEST_DATABASE_URL` ke PostgreSQL tes yang terisolasi; tanpa itu tes tersebut dilewati. Jangan mengarahkannya ke database Supabase development atau production.
 
 ```sh
 cd backend
 python -m ruff check .
 python -m pytest -v
-alembic upgrade head
-alembic current
-cd ../frontend
+```
+
+```sh
+cd frontend
 npm ci
 npm run typecheck
 npm run build
-cd ..
-docker compose config
 ```
 
-`npm ci` memakai `frontend/package-lock.json` yang sudah direview; gunakan `npm install` hanya saat memperbarui dependency secara sengaja. Tidak ada secret pada `NEXT_PUBLIC_*`.
+[GitHub Actions](.github/workflows/ci.yml) menjalankan lint, migrasi dan tes backend pada PostgreSQL 16, serta typecheck dan build frontend. CI memakai mode MOCK dan tidak menghubungi MAGMA.
 
-GitHub Actions pada [.github/workflows/ci.yml](.github/workflows/ci.yml) menjalankan Ruff, migrasi PostgreSQL 16, pytest (termasuk tes DB terisolasi lewat `TEST_DATABASE_URL`), typecheck, dan build. CI **tidak** memakai akun/credential Supabase, tidak mengakses database cloud, dan tidak menghubungi MAGMA. Status workflow remote belum diverifikasi bila tidak ada push yang diizinkan.
+## Keamanan dan keterbatasan
 
-## Kolaborasi
+- Mode `LIVE` bersama inventaris `SIMULATION` tetap menghasilkan `plan_mode: SIMULATION`, bukan rencana operasional.
+- Data aktivitas `STALE` tidak boleh ditampilkan sebagai kondisi terkini atau dipakai untuk persetujuan yang membutuhkan bukti segar. Tombol refresh dashboard memanggil endpoint terproteksi dengan cooldown; membuka halaman tidak memanggil upstream.
+- Field rekomendasi asli, geometri resmi, dan beberapa metadata payload live masih menunggu verifikasi sesuai [spesifikasi integrasi MAGMA](docs/MAGMA_INTEGRATION_SPEC.md). Jangan membuat rekomendasi atau zona bahaya sendiri.
+- [Catatan kepatuhan dan lisensi](docs/COMPLIANCE_AND_LICENSES.md) merekam audit fase sebelumnya. Temuan keamanan dan gate database di sana perlu ditinjau ulang sebelum menyatakan kesiapan produksi penuh.
 
-Workflow target yang **menunggu persetujuan tim**: `main` release, `dev` integrasi, `feat/project-foundation` foundation, lalu `feat/backend-core`, `feat/engine-solver`, `feat/inventory-ops`, `feat/frontend-ui`. Untuk Phase 0.2, branch lokal `feat/supabase-integration` dipakai untuk integrasi database sesuai instruksi ketua; ini bukan perubahan workflow permanen. Detail ownership dan prosedur PR ada di [AGENTS.md](AGENTS.md) dan [CONTRIBUTING.md](CONTRIBUTING.md).
+## Dokumentasi dan penggunaan AI
 
-Perubahan file milik Echa (`README.md`, `docs/COMPLIANCE_AND_LICENSES.md`) dan shared files dilakukan dalam scope Phase 0.2 atas instruksi ketua dan perlu review owner saat integrasi.
+[PRD](docs/PRD.md) menjelaskan scope, [kontrak API](docs/API_CONTRACT.md) menjelaskan DTO internal, dan [AGENTS.md](AGENTS.md) serta [CONTRIBUTING.md](CONTRIBUTING.md) menjelaskan kontribusi proyek.
+
+Pengembangan proyek dibantu AI agent **Codex, OpenCode, Antigravity, dan Clean** untuk analisis, implementasi, debugging, dan dokumentasi. Hasil kerja agent ditinjau dan menjadi tanggung jawab tim. Tidak ada LLM yang dijalankan sebagai bagian dari runtime aplikasi.
+'
