@@ -118,7 +118,7 @@ export default function Home() {
     ? "/dashboard"
     : peternakLoggedIn
       ? "/peternak"
-      : "/login";
+      : "/peternak";
 
   return (
     <div id="top" className="relative min-h-screen w-full bg-[#FFFFFF]">
@@ -231,7 +231,7 @@ export default function Home() {
                 ? "Buka Dashboard"
                 : peternakLoggedIn
                   ? "Buka Pengajuan"
-                  : "Pilih peran untuk masuk"}
+                  : "Masuk sebagai Peternak"}
             </Link>
           </div>
         </section>

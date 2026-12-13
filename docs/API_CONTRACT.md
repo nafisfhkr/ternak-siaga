@@ -1,6 +1,6 @@
 # API_CONTRACT.md — Kontrak Antarmuka Backend ↔ Frontend (TernakSiaga)
 
-**Versi:** 1.1 — Post-Briefing (10 Desember 2026)  
+**Versi:** 1.1 — Post-Briefing (10 Desember 2026; additive `published_date`, 12 Desember 2026)
 **Status:** Proposed for team review / siap dijadikan dasar shared DTO setelah disepakati  
 **Companion:** `docs/PRD.md` V1.1, `AGENTS.md` V1.1, `CONTRIBUTING.md` (pedoman kontribusi)  
 **Base URL Dev:** `http://localhost:8000`  
@@ -186,7 +186,7 @@ Request:
 
 ### A. DTO sumber
 
-`SourceMeta` (embedded object): `magma_source_mode`, `freshness`, `attribution:string|null`, `source_label:string`, `source_ref:string|null` (referensi aman dokumentasi/record, tanpa token/secret), `published_at:datetime|null`, `fetched_at:datetime|null`, `last_checked_at:datetime|null`, `sync_status:OK|ERROR|NOT_CHECKED`, `disclaimer:string`. Published timestamp tidak boleh diganti waktu fetch. MOCK → source_ref fixture internal, bukan URL resmi untuk data palsu.
+`SourceMeta` (embedded object): `magma_source_mode`, `freshness`, `attribution:string|null`, `source_label:string`, `source_ref:string|null` (referensi aman dokumentasi/record, tanpa token/secret), `published_date:date|null` (tanggal sumber tanpa waktu), `published_at:datetime|null`, `fetched_at:datetime|null`, `last_checked_at:datetime|null`, `sync_status:OK|ERROR|NOT_CHECKED`, `disclaimer:string`. Tanggal/waktu publikasi hanya diisi jika sumber menyediakannya; jangan mengarang jam atau mengganti metadata publikasi dengan waktu fetch. MOCK → source_ref fixture internal, bukan URL resmi untuk data palsu.
 
 `MagmaSnapshot`: `id:int`, `volcano_code:string`, `volcano_name:string`, `volcano_lat:number|null`, `volcano_lng:number|null`, `status_level:string|null` (teks asli), `recommendation_text:string|null` (teks asli), `geometry_geojson:object|null` (hanya geometri resmi relevan yang tervalidasi), `content_hash:string` (opaque), `source:SourceMeta`, `inventory_source_mode`, `plan_mode`. Null recommendation bukan izin; jika tidak cukup bukti/arah, review manual dan keluarkan item yang tidak valid. Field source mode/timestamp yang sebelumnya flat kini berada di `source`; FE menggunakan typed DTO baru.
 
@@ -205,7 +205,7 @@ Query opsional, default pilot. Cache/DB only; jika tidak ada cache → 503 `MAGM
 {
   "id":4,"volcano_code":"DEMO-MERAPI","volcano_name":"Gunung pilot (simulasi)","volcano_lat":null,"volcano_lng":null,
   "status_level":null,"recommendation_text":"Contoh fiktif: tinjau lokasi sektor selatan sejauh 5 km dan sungai A sejauh 7 km.","geometry_geojson":null,"content_hash":"fixture-v1",
-  "source":{"magma_source_mode":"MOCK","freshness":"FRESH","attribution":null,"source_label":"SIMULASI — bukan data resmi MAGMA","source_ref":"fixture:activity-v1","published_at":null,"fetched_at":"2026-12-10T05:55:00Z","last_checked_at":"2026-12-10T05:55:00Z","sync_status":"OK","disclaimer":"TernakSiaga bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis."},
+  "source":{"magma_source_mode":"MOCK","freshness":"FRESH","attribution":null,"source_label":"SIMULASI — bukan data resmi MAGMA","source_ref":"fixture:activity-v1","published_date":null,"published_at":null,"fetched_at":"2026-12-10T05:55:00Z","last_checked_at":"2026-12-10T05:55:00Z","sync_status":"OK","disclaimer":"TernakSiaga bukan kanal peringatan resmi PVMBG dan tidak menerbitkan perintah evakuasi otomatis."},
   "inventory_source_mode":"SIMULATION","plan_mode":"SIMULATION"
 }
 ```

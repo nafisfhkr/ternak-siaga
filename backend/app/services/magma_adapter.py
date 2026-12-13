@@ -9,7 +9,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from datetime import UTC, datetime
+import threading
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ GA_STATUS_LEVELS = {
     3: "Level III (Siaga)",
     4: "Level IV (Awas)",
 }
+_REFRESH_LOCK = threading.Lock()
 
 
 def normalize_status_level(value: Any) -> str | None:
@@ -77,14 +79,28 @@ class MagmaAdapter:
             var = asyncio.run(self.transport.request("GET", f"/data/api/v2/volcano/var/{code}", headers={"Authorization": f"Bearer {token}"}))
             item = var.payload.get("data", [None])[0] if isinstance(var.payload, dict) else None
             item = item if isinstance(item, dict) else {}
-            return {"volcano_code": code, "volcano_name": match.get("ga_nama_gapi", ""), "volcano_lat": match.get("ga_lat_gapi"), "volcano_lng": match.get("ga_lon_gapi"), "status_level": normalize_status_level(match.get("ga_status")), "recommendation_text": item.get("recommendation") or item.get("remark"), "geometry_geojson": None}
+            report = item.get("laporan_terakhir")
+            report = report if isinstance(report, dict) else {}
+            report_date = report.get("tanggal")
+            try:
+                published_date = date.fromisoformat(report_date) if isinstance(report_date, str) else None
+            except ValueError:
+                published_date = None
+            return {"volcano_code": code, "volcano_name": match.get("ga_nama_gapi", ""), "volcano_lat": match.get("ga_lat_gapi"), "volcano_lng": match.get("ga_lon_gapi"), "status_level": normalize_status_level(match.get("ga_status")), "recommendation_text": None, "published_date": published_date.isoformat() if published_date else None, "geometry_geojson": None}
         except MagmaHttpError as exc:
             raise ApiError(503, "MAGMA_UNAVAILABLE", "Data MAGMA tidak tersedia.", {"upstream_code": exc.code}) from exc
 
     def _dto(self, row: MagmaSnapshot) -> dict[str, Any]:
         payload = dict(row.normalized_payload)
+        source = dict(row.source_meta or {})
         payload["status_level"] = normalize_status_level(payload.get("status_level"))
-        payload.update({"id": row.id, "content_hash": row.content_hash, "source": row.source_meta, "inventory_source_mode": row.inventory_source_mode, "plan_mode": row.plan_mode})
+        if row.fetched_at is None:
+            source["freshness"] = "UNAVAILABLE"
+        elif source.get("sync_status") != "OK" or row.fetched_at.tzinfo is None or datetime.now(UTC) - row.fetched_at > timedelta(seconds=self.settings.magma_activity_ttl_sec):
+            source["freshness"] = "STALE"
+        else:
+            source["freshness"] = "FRESH"
+        payload.update({"id": row.id, "content_hash": row.content_hash, "source": source, "inventory_source_mode": row.inventory_source_mode, "plan_mode": row.plan_mode})
         return SnapshotDTO.model_validate(payload).model_dump(mode="json")
 
     def _save(self, code: str, payload: dict[str, Any]) -> tuple[dict[str, Any], bool]:
@@ -93,7 +109,7 @@ class MagmaAdapter:
         digest = hashlib.sha256(json.dumps(material, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         previous = self.session.execute(select(MagmaSnapshot).where(MagmaSnapshot.volcano_code == code).order_by(desc(MagmaSnapshot.created_at))).scalars().first()
         changed = previous is None or previous.content_hash != digest
-        source = {"magma_source_mode": self.settings.magma_source_mode, "freshness": "FRESH", "attribution": None if self.settings.magma_source_mode == "MOCK" else "MAGMA Indonesia, PVMBG", "source_label": "SIMULASI — bukan data resmi MAGMA" if self.settings.magma_source_mode == "MOCK" else "MAGMA Indonesia, PVMBG", "source_ref": "fixture:activity-v1" if self.settings.magma_source_mode == "MOCK" else "magma:/api/v2/volcano/var", "published_at": None, "fetched_at": now.isoformat(), "last_checked_at": now.isoformat(), "sync_status": "OK", "disclaimer": DISCLAIMER}
+        source = {"magma_source_mode": self.settings.magma_source_mode, "freshness": "FRESH", "attribution": None if self.settings.magma_source_mode == "MOCK" else "MAGMA Indonesia, PVMBG", "source_label": "SIMULASI — bukan data resmi MAGMA" if self.settings.magma_source_mode == "MOCK" else "MAGMA Indonesia, PVMBG", "source_ref": "fixture:activity-v1" if self.settings.magma_source_mode == "MOCK" else "magma:/api/v2/volcano/var", "published_date": payload.get("published_date"), "published_at": None, "fetched_at": now.isoformat(), "last_checked_at": now.isoformat(), "sync_status": "OK", "disclaimer": DISCLAIMER}
         if changed:
             self.planning.apply_snapshot(SnapshotChange(code, self.settings.plan_mode, 0, digest, True))
         row = MagmaSnapshot(volcano_code=code, content_hash=digest, normalized_payload=material, source_meta=source, magma_source_mode=self.settings.magma_source_mode, inventory_source_mode=self.settings.inventory_source_mode, plan_mode=self.settings.plan_mode, fetched_at=now)
@@ -102,8 +118,15 @@ class MagmaAdapter:
 
     def refresh(self, code: str | None):
         code = code or self.settings.default_volcano_code
-        snapshot, changed = self._save(code, self._payload(code))
-        return {"snapshot": snapshot, "content_changed": changed, "invalidated_plan_ids": []}
+        with _REFRESH_LOCK:
+            latest = self.session.execute(select(MagmaSnapshot).where(MagmaSnapshot.volcano_code == code).order_by(desc(MagmaSnapshot.created_at))).scalars().first()
+            if self.settings.magma_source_mode == "LIVE" and latest and latest.fetched_at and latest.fetched_at.tzinfo is not None:
+                elapsed = (datetime.now(UTC) - latest.fetched_at).total_seconds()
+                if elapsed < self.settings.magma_refresh_cooldown_sec:
+                    retry_after = max(1, int(self.settings.magma_refresh_cooldown_sec - elapsed))
+                    raise ApiError(429, "MAGMA_REFRESH_COOLDOWN", "Data MAGMA baru saja diperbarui. Coba lagi sebentar.", {"retry_after": retry_after}, {"Retry-After": str(retry_after)})
+            snapshot, changed = self._save(code, self._payload(code))
+            return {"snapshot": snapshot, "content_changed": changed, "invalidated_plan_ids": []}
 
     def latest(self, code: str | None):
         code = code or self.settings.default_volcano_code

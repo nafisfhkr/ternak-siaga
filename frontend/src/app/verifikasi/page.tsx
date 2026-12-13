@@ -379,8 +379,8 @@ function VerificationContent() {
             petugas terautentikasi.
           </p>
           <div className="mt-5 flex justify-center">
-            <Link href="/login" className="ap-btn">
-              Masuk sebagai Petugas
+            <Link href="/login/koordinator" className="ap-btn">
+              Masuk sebagai Koordinator
             </Link>
           </div>
         </div>
